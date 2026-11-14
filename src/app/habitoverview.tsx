@@ -15,6 +15,7 @@ import CalendarCell, {
     CALENDAR_HEIGHT,
 } from "./components/CalendarCell";
 import MeasurableMarkMenu from "./components/MeasurableMarkMenu";
+import UnexpectedError from "./components/UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { useFlagsStore } from "@/stores/habitData";
 import { calculateTotalUnits } from "@/helper/helperfn";
@@ -38,6 +39,7 @@ export default function HabitOverview() {
     const [optionsActive, setOptionsActive] = useState(false)
     const [editingHabit, setEditingHabit] = useState(false)
     const [measurableDate, setMeasurableDate] = useState<string | null>(null)
+    const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const [totalH, setTotalH] = useState(totalUnits ? totalUnits : -1)
     const historyCheckout = useFlagsStore((s) => s.flags)
     const [habitData, setHabitData] = useState<HabitData>({
@@ -78,14 +80,20 @@ export default function HabitOverview() {
                 habitType,
                 targetGoal,
             }));
+            return true;
         }
 
-        return res.success;
+        setSpawnExceptionMessage(res.error);
+        return false;
     }
 
     const onDelete = async () => {
         const res = await deleteHabit(Number(id));
-        if (res.success) router.replace("/habits");
+        if (res.success) {
+            router.replace("/habits");
+        } else {
+            setSpawnExceptionMessage(res.error);
+        }
     }
 
     const isoDateRange = (start = new Date(createdAt), end = new Date()) => {
@@ -117,6 +125,9 @@ export default function HabitOverview() {
             setMeasurableDate(null)
             setTotalH(calculateTotalUnits(res.data.newHistory))
 
+        } else {
+            setMeasurableDate(null)
+            setSpawnExceptionMessage(res.error)
         }
     }
 
@@ -341,6 +352,13 @@ export default function HabitOverview() {
             )}
 
         </View>
+
+        {SpawnExceptionMessage !== null && (
+            <UnexpectedError
+                description={SpawnExceptionMessage}
+                onClose={() => setSpawnExceptionMessage(null)}
+            />
+        )}
 
     </>
     );

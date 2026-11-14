@@ -2,6 +2,7 @@ import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
 import { useState } from "react"
 import MeasurableMarkMenu from "./MeasurableMarkMenu";
+import UnexpectedError from "./UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { onMarkHabit } from "@/services/onMarkHabit"
 import { calculateTotalUnits, localISODate } from "@/helper/helperfn";
@@ -25,6 +26,7 @@ export default function HabitBody({
 
     const router = useRouter();
     const [markMenuOpen, setMarkMenuOpen] = useState(false);
+    const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
     const todayHistoryValue = habitHistory[localISODate()];
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
         ? todayHistoryValue
@@ -39,6 +41,9 @@ export default function HabitBody({
         if (res.success) {
             setMarkMenuOpen(false);
             updateUI();
+        } else {
+            setMarkMenuOpen(false);
+            setSpawnExceptionMessage(res.error);
         }
     }
 
@@ -51,6 +56,8 @@ export default function HabitBody({
         const res = await onMarkHabit(id, completed ? 0 : 1)
         if (res.success && typeof res.data === "object") {
             updateUI();
+        } else if (!res.success) {
+            setSpawnExceptionMessage(res.error);
         }
     }
 
@@ -116,6 +123,13 @@ export default function HabitBody({
                     initialAmount={initialMeasurableAmount}
                     onClose={() => setMarkMenuOpen(false)}
                     onSubmit={submitMeasurable}
+                />
+            )}
+
+            {SpawnExceptionMessage !== null && (
+                <UnexpectedError
+                    description={SpawnExceptionMessage}
+                    onClose={() => setSpawnExceptionMessage(null)}
                 />
             )}
         </>

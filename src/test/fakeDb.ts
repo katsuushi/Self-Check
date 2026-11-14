@@ -16,6 +16,8 @@ export class FakeDb {
     selectWhereArg: unknown = undefined;
     transactionCommitted = false;
     transactionRolledBack = false;
+    transactionDepth = 0;
+    nestedTransactionRolledBack = false;
 
     reset(rows: FakeRow[] = []) {
         this.rows = rows;
@@ -24,6 +26,8 @@ export class FakeDb {
         this.selectWhereArg = undefined;
         this.transactionCommitted = false;
         this.transactionRolledBack = false;
+        this.transactionDepth = 0;
+        this.nestedTransactionRolledBack = false;
     }
 
     select() {
@@ -70,18 +74,32 @@ export class FakeDb {
     }
 
     transaction(callback: (tx: FakeDb) => unknown) {
-        this.transactionCommitted = false;
-        this.transactionRolledBack = false;
+        const isTopLevel = this.transactionDepth === 0;
+        const updatesBefore = this.updates.slice();
+
+        if (isTopLevel) {
+            this.transactionCommitted = false;
+            this.transactionRolledBack = false;
+            this.nestedTransactionRolledBack = false;
+        }
+
+        this.transactionDepth += 1;
 
         try {
             const result = callback(this);
             if (result instanceof Promise) {
                 throw new Error("FakeDb.transaction expects a synchronous callback.");
             }
-            this.transactionCommitted = true;
+            this.transactionDepth -= 1;
+            if (isTopLevel) this.transactionCommitted = true;
         } catch (error) {
-            this.transactionRolledBack = true;
-            this.updates = [];
+            this.transactionDepth -= 1;
+            this.updates = updatesBefore;
+            if (isTopLevel) {
+                this.transactionRolledBack = true;
+            } else {
+                this.nestedTransactionRolledBack = true;
+            }
             throw error;
         }
     }

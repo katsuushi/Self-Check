@@ -4,13 +4,14 @@ import { useEffect } from "react"
 import "../../global.css"
 import Logo from "./components/Logo"
 import FirstTimePopup from "./components/FirstTimePopup"
+import UnexpectedError from "./components/UnexpectedError"
 
 import * as SystemUI from 'expo-system-ui'
 import useAppBootStrap from "../hooks/useAppBootstrap";
 import { useFirstLaunch } from "@/hooks/useFirstLaunch";
 
 export default function RootLayout() {
-    const { ready, error } = useAppBootStrap()
+    const { ready, migrationError, rerollError, dismissRerollError } = useAppBootStrap()
     const { isFirstLaunch, markLaunched } = useFirstLaunch()
 
     useEffect(() => {
@@ -24,9 +25,9 @@ export default function RootLayout() {
     }, [ready]);
 
 
-    if (error) {
+    if (migrationError) {
         SplashScreen.hideAsync();
-        return <View><Text>Error during useAppBootstrap: {error}</Text></View>;
+        return <View><Text>Error during useAppBootstrap: {migrationError}</Text></View>;
     }
 
     if (!ready) return null;
@@ -40,8 +41,14 @@ export default function RootLayout() {
                     animation: 'none',
                 }}
             />
-            {isFirstLaunch && (
+            {isFirstLaunch && !rerollError && (
                 <FirstTimePopup onClose={markLaunched} />
+            )}
+            {rerollError && (
+                <UnexpectedError
+                    description={rerollError}
+                    onClose={dismissRerollError}
+                />
             )}
         </>
     );

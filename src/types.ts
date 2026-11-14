@@ -69,6 +69,11 @@ export type FirstTimePopupProps = {
     onClose: () => void;
 };
 
+export type UnexpectedErrorProps = {
+    description: string;
+    onClose: () => void;
+};
+
 export type AddHabitProps = {
     updateUI: () => void;
 };
@@ -135,3 +140,4 @@ export type NewStreaks = {
     newStreak: number;
     newBestStreak: number;
 }
+

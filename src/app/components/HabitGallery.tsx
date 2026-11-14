@@ -4,16 +4,20 @@ import { ScrollView, View } from "react-native";
 import HabitBody from "./HabitBody";
 import { useFocusEffect } from "expo-router";
 import type { Habit, HabitDisplayProps } from "@/types";
+import UnexpectedError from "./UnexpectedError";
 
 export default function HabitGallery(props: HabitDisplayProps) {
-
     const [habits, setHabits] = useState<Habit[]>([])
+    const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
 
     const isFirstRender = useRef(true)
     const getHabits = async () => {
         const res = await listHabits()
-        if (res) { setHabits(res) }
-
+        if (Array.isArray(res)) {
+            setHabits(res)
+        } else {
+            setSpawnExceptionMessage("")
+        }
     }
 
     const incrementRefreshKey = () => {
@@ -26,7 +30,6 @@ export default function HabitGallery(props: HabitDisplayProps) {
         }, [])
     )
 
-
     useEffect(() => {
         if (isFirstRender.current) {
             isFirstRender.current = false
@@ -36,26 +39,34 @@ export default function HabitGallery(props: HabitDisplayProps) {
     }, [props.refreshKey])
 
     return (
-        <ScrollView className="p-4" contentContainerStyle={{ gap: 12 }}>
-            {habits.map(habit => (
-                <View key={habit.id}>
-                    <HabitBody
-                        key={habit.id}
-                        id={habit.id}
-                        title={habit.title}
-                        description={habit.description ?? undefined}
-                        color={habit.color}
-                        completed={habit.completed}
-                        streak={habit.streak}
-                        bestStreak={habit.bestStreak}
-                        habitType={habit.habitType}
-                        targetGoal={habit.targetGoal}
-                        createdAt={habit.createdAt}
-                        habitHistory={habit.habitHistory}
-                        updateUI={incrementRefreshKey}
-                    />
-                </View>
-            ))}
-        </ScrollView>
+        <>
+            <ScrollView className="p-4" contentContainerStyle={{ gap: 12 }}>
+                {habits.map(habit => (
+                    <View key={habit.id}>
+                        <HabitBody
+                            key={habit.id}
+                            id={habit.id}
+                            title={habit.title}
+                            description={habit.description ?? undefined}
+                            color={habit.color}
+                            completed={habit.completed}
+                            streak={habit.streak}
+                            bestStreak={habit.bestStreak}
+                            habitType={habit.habitType}
+                            targetGoal={habit.targetGoal}
+                            createdAt={habit.createdAt}
+                            habitHistory={habit.habitHistory}
+                            updateUI={incrementRefreshKey}
+                        />
+                    </View>
+                ))}
+            </ScrollView>
+            {SpawnExceptionMessage !== null && (
+                <UnexpectedError
+                    description={SpawnExceptionMessage}
+                    onClose={() => setSpawnExceptionMessage(null)}
+                />
+            )}
+        </>
     )
 }
