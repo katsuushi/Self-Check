@@ -19,7 +19,7 @@ export const applyHistoryValue = (
 ): HabitHistory => {
     const history = { ...habitHistory };
     if (value === 1) {
-        history[isoDate] = (amount && !Number.isNaN(amount) && amount > 0 ? amount : true);
+        history[isoDate] = (amount && Number.isFinite(amount) && amount > 0 ? amount : true);
     } else if (value === 0 && isoDate in history) {
         delete history[isoDate];
     } else if (value === 2) {

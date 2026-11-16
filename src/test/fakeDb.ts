@@ -92,6 +92,7 @@ export class FakeDb {
             }
             this.transactionDepth -= 1;
             if (isTopLevel) this.transactionCommitted = true;
+            return result;
         } catch (error) {
             this.transactionDepth -= 1;
             this.updates = updatesBefore;

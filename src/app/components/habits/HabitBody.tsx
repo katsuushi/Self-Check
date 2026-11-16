@@ -2,7 +2,7 @@ import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
 import { useState } from "react"
 import MeasurableMarkMenu from "./MeasurableMarkMenu";
-import UnexpectedError from "./UnexpectedError";
+import UnexpectedError from "../UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { onMarkHabit } from "@/services/onMarkHabit"
 import { calculateTotalUnits, localISODate } from "@/helper/helperfn";
@@ -64,7 +64,7 @@ export default function HabitBody({
     const onOverview = () => {
         useFlagsStore.getState().setFlags(habitHistory)
         router.push({
-            pathname: '../habitoverview',
+            pathname: '/pages/habitoverview',
             params: {
                 id: id,
                 title: title,

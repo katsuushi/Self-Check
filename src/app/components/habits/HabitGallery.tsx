@@ -4,7 +4,7 @@ import { ScrollView, View } from "react-native";
 import HabitBody from "./HabitBody";
 import { useFocusEffect } from "expo-router";
 import type { Habit, HabitDisplayProps } from "@/types";
-import UnexpectedError from "./UnexpectedError";
+import UnexpectedError from "../UnexpectedError";
 
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<Habit[]>([])

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import ColorPicker, { DEFAULT_COLOR } from "./ColorPicker";
+import ColorPicker, { DEFAULT_COLOR } from "../ColorPicker";
 import HabitTypeSelect, { DEFAULT_HABIT_TYPE } from "./HabitTypeSelect";
 import type { CreateHabitProps, HabitType } from "@/types";
 

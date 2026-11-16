@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { deleteHabit } from "@/services/deleteHabit";
 import { updateHabit } from "@/services/editHabit";
-import CreateHabit from "./components/CreateHabit";
+import CreateHabit from "../components/habits/CreateHabit";
 import type {
     DayStatus,
     HabitData,
@@ -13,9 +13,9 @@ import type {
 import CalendarCell, {
     CALENDAR_GAP,
     CALENDAR_HEIGHT,
-} from "./components/CalendarCell";
-import MeasurableMarkMenu from "./components/MeasurableMarkMenu";
-import UnexpectedError from "./components/UnexpectedError";
+} from "../components/habits/CalendarCell";
+import MeasurableMarkMenu from "../components/habits/MeasurableMarkMenu";
+import UnexpectedError from "../components/UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { useFlagsStore } from "@/stores/habitData";
 import { calculateTotalUnits } from "@/helper/helperfn";
@@ -90,7 +90,7 @@ export default function HabitOverview() {
     const onDelete = async () => {
         const res = await deleteHabit(Number(id));
         if (res.success) {
-            router.replace("/habits");
+            router.replace("/pages/habits");
         } else {
             setSpawnExceptionMessage(res.error);
         }
@@ -158,7 +158,7 @@ export default function HabitOverview() {
 
             <View className="w-full h-14 flex-row items-center justify-between px-4 bg-black">
                 <Pressable
-                    onPress={() => router.replace("/habits")}
+                    onPress={() => router.replace("/pages/habits")}
                     className="w-10 h-10 rounded-full items-center justify-center active:bg-white/10"
                     accessibilityLabel="Go back"
                 >
@@ -217,7 +217,7 @@ export default function HabitOverview() {
                         <View className="flex-1 items-center">
                             <View className="flex-row items-center gap-x-2">
                                 <Image
-                                    source={require("../../assets/images/fire.png")}
+                                    source={require("../../../assets/images/fire.png")}
                                     style={{ width: 24, height: 24 }}
                                     resizeMode="contain"
                                 />
@@ -233,7 +233,7 @@ export default function HabitOverview() {
                         <View className="flex-1 items-center">
                             <View className="flex-row items-center gap-x-2">
                                 <Image
-                                    source={require("../../assets/images/medal.png")}
+                                    source={require("../../../assets/images/medal.png")}
                                     style={{ width: 24, height: 24 }}
                                     resizeMode="contain"
                                 />
@@ -249,7 +249,7 @@ export default function HabitOverview() {
                         <View className="flex-1 items-center h-full">
                             <View className="flex-row items-center gap-x-2">
                                 <Image
-                                    source={require("../../assets/images/calendar.png")}
+                                    source={require("../../../assets/images/calendar.png")}
                                     style={{ width: 28, height: 28 }}
                                     resizeMode="contain"
                                 />
@@ -270,7 +270,7 @@ export default function HabitOverview() {
                             <View className="flex-1 items-center">
                                 <View className="flex-row items-center gap-x-2">
                                     <Image
-                                        source={require("../../assets/images/clock.png")}
+                                        source={require("../../../assets/images/clock.png")}
                                         style={{ width: 24, height: 24 }}
                                         resizeMode="contain"
                                     />

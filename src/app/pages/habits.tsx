@@ -1,6 +1,6 @@
 import { View, StyleSheet } from "react-native";
-import AddHabit from './components/AddHabit'
-import HabitGallery from "./components/HabitGallery";
+import AddHabit from '../components/habits/AddHabit'
+import HabitGallery from "../components/habits/HabitGallery";
 
 import { useState } from "react";
 

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { createHabit } from "../../services/createHabit";
+import { createHabit } from "@/services/createHabit";
 import CreateHabit from "./CreateHabit";
-import UnexpectedError from "./UnexpectedError";
+import UnexpectedError from "../UnexpectedError";
 import type { AddHabitProps } from "@/types";
 
 export default function AddHabit(props: AddHabitProps) {

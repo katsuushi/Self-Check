@@ -110,7 +110,7 @@ export default function MeasurableMarkMenu({
                             accessibilityLabel="Mark completed"
                         >
                             <Image
-                                source={require("../../../assets/images/right-arrow.png")}
+                                source={require("../../../../assets/images/right-arrow.png")}
                                 style={{ width: 24, height: 24 }}
                                 resizeMode="contain"
                             />
