@@ -13,10 +13,10 @@ export default function HabitGallery(props: HabitDisplayProps) {
     const isFirstRender = useRef(true)
     const getHabits = async () => {
         const res = await listHabits()
-        if (Array.isArray(res)) {
-            setHabits(res)
+        if (res.success) {
+            setHabits(res.data)
         } else {
-            setSpawnExceptionMessage("")
+            setSpawnExceptionMessage(res.error)
         }
     }
 
