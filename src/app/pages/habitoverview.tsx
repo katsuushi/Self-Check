@@ -124,7 +124,6 @@ export default function HabitOverview() {
             }))
             setMeasurableDate(null)
             setTotalH(calculateTotalUnits(res.data.newHistory))
-
         } else {
             setMeasurableDate(null)
             setSpawnExceptionMessage(res.error)
@@ -265,7 +264,7 @@ export default function HabitOverview() {
                             </Text>
                         </View>
                     </View>
-                    {habitType === "measurable" ?
+                    {habitData.habitType === "measurable" ?
                         <View className="flex-row justify-evenly items-center mt-8">
                             <View className="flex-1 items-center">
                                 <View className="flex-row items-center gap-x-2">
@@ -311,6 +310,7 @@ export default function HabitOverview() {
                                         key={i}
                                         date={d}
                                         status={getDayStatus(d)}
+                                        measurableValue={getMeasurableAmount(d)}
                                         onEditCell={updateCells}
                                         onPressCell={
                                             habitData.habitType === "measurable"

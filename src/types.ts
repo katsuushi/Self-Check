@@ -131,6 +131,7 @@ export type HabitOverviewParams = {
 export type CellData = {
     date: string;
     status: DayStatus;
+    measurableValue?: number;
     onEditCell: (date: string, status: DayStatus) => void;
     onPressCell?: (date: string) => void;
 };

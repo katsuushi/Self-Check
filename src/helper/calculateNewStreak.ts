@@ -14,7 +14,7 @@ export const calculateNewStreak = (
     if (Number.isNaN(createdAt.getTime())) throw new Error("The createdAt date is invalid!")
     const start = localISODate(createdAt)
     const date = new Date(Date.UTC(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()))
-    const today = localISODate()
+    const today = localISODate(date)
     let isoDate: string;
     do {
         isoDate = date.toISOString().slice(0, 10)

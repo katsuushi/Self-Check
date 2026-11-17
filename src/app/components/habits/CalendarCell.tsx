@@ -10,6 +10,7 @@ export const CALENDAR_HEIGHT =
 
 export default function CalendarCell(props: CellData) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [holdsMeasurable, setHoldsMeasurable] = useState(props.measurableValue && typeof props.measurableValue === "number" ? props.measurableValue : false)
     const day = props.date.slice(-2);
 
     const [year, month, dayNumber] = props.date.split("-").map(Number);
@@ -20,7 +21,7 @@ export default function CalendarCell(props: CellData) {
             year: "numeric",
         })
         : props.date;
-
+    console.log(holdsMeasurable)
     const statusLabel =
         props.status === 1
             ? "Completed"
@@ -29,6 +30,7 @@ export default function CalendarCell(props: CellData) {
                 : "Not completed";
 
     const editDay = (value: DayStatus) => {
+        if (holdsMeasurable) setHoldsMeasurable(false)
         props.onEditCell(props.date, value)
         setMenuOpen(false)
     }
@@ -75,6 +77,14 @@ export default function CalendarCell(props: CellData) {
                             <Text className="mt-1 text-center text-xs text-white/50">
                                 {statusLabel}
                             </Text>
+                            {
+                                holdsMeasurable && (
+                                    <Text className="mt-2 text-center text-xs text-[#cc0000]">
+                                        Warning: This day holds a value back from when the habit was set as measurable.
+                                        Editing it now will erase the numerical value from this day and the previous total.
+                                    </Text>
+                                )
+                            }
 
                             <View className="mt-4 flex-row items-center justify-between">
                                 <View className="flex-row items-center gap-2">
