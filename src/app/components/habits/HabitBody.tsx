@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
 import { useState } from "react"
-import MeasurableMarkMenu from "./MeasurableMarkMenu";
+import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { onMarkHabit } from "@/services/onMarkHabit"
@@ -36,19 +36,17 @@ export default function HabitBody({
         setMarkMenuOpen(true);
     }
 
-    const submitMeasurable = async (value: DayStatus, amount?: number) => {
+    const submitMark = async (value: DayStatus, amount?: number) => {
         const res = await editPastDay(id, localISODate(), value, amount);
+        setMarkMenuOpen(false);
         if (res.success) {
-            setMarkMenuOpen(false);
             updateUI();
         } else {
-            setMarkMenuOpen(false);
             setSpawnExceptionMessage(res.error);
         }
     }
 
     const onMark = async () => {
-        // onMark - opens the measurable menu or toggles a yes/no habit
         if (habitType === "measurable") {
             openMeasurableMark();
             return;
@@ -117,12 +115,13 @@ export default function HabitBody({
             </View>
 
             {markMenuOpen && (
-                <MeasurableMarkMenu
+                <DayMarkMenu
                     title={title}
+                    habitType={habitType}
                     targetGoal={targetGoal}
                     initialAmount={initialMeasurableAmount}
                     onClose={() => setMarkMenuOpen(false)}
-                    onSubmit={submitMeasurable}
+                    onSubmit={submitMark}
                 />
             )}
 

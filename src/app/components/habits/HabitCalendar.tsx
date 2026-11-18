@@ -18,9 +18,9 @@ const isoDateRange = (start: Date, end = new Date()) => {
 export default function HabitCalendar({
     createdAt,
     habitHistory,
+    habitType,
     targetGoal,
     onEditCell,
-    onPressCell,
 }: HabitCalendarProps) {
     const cellDates = useMemo(() => isoDateRange(createdAt), [createdAt]);
     const scrollRef = useRef<ScrollView>(null);
@@ -58,9 +58,10 @@ export default function HabitCalendar({
                             key={i}
                             date={d}
                             status={getDayStatus(d)}
+                            habitType={habitType}
+                            targetGoal={targetGoal}
                             measurableValue={getMeasurableAmount(d)}
                             onEditCell={onEditCell}
-                            onPressCell={onPressCell}
                         />
                     </View>
                 ))}

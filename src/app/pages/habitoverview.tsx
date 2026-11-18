@@ -11,7 +11,6 @@ import type {
     HabitOverviewParams,
 } from "@/types";
 import HabitCalendar from "../components/habits/HabitCalendar";
-import MeasurableMarkMenu from "../components/habits/MeasurableMarkMenu";
 import UnexpectedError from "../components/UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { useFlagsStore } from "@/stores/habitData";
@@ -35,7 +34,6 @@ export default function HabitOverview() {
 
     const [optionsActive, setOptionsActive] = useState(false)
     const [editingHabit, setEditingHabit] = useState(false)
-    const [measurableDate, setMeasurableDate] = useState<string | null>(null)
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const [totalH, setTotalH] = useState(totalUnits ? totalUnits : -1)
     const historyCheckout = useFlagsStore((s) => s.flags)
@@ -99,17 +97,10 @@ export default function HabitOverview() {
                 streak: res.data.newStreak,
                 bestStreak: res.data.newBestStreak
             }))
-            setMeasurableDate(null)
             setTotalH(calculateTotalUnits(res.data.newHistory))
         } else {
-            setMeasurableDate(null)
             setSpawnExceptionMessage(res.error)
         }
-    }
-
-    const getMeasurableAmount = (date: string) => {
-        const value = habitData.habitHistory[date];
-        return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
     }
 
     const createdOn = Number.isNaN(habitData.createdAt.getTime())
@@ -259,14 +250,11 @@ export default function HabitOverview() {
                     <HabitCalendar
                         createdAt={habitData.createdAt}
                         habitHistory={habitData.habitHistory}
+                        habitType={habitData.habitType}
                         targetGoal={habitData.targetGoal}
                         onEditCell={updateCells}
-                        onPressCell={
-                            habitData.habitType === "measurable"
-                                ? (date) => setMeasurableDate(date)
-                                : undefined
-                        }
                     />
+
                 </ScrollView>
 
 
@@ -283,16 +271,6 @@ export default function HabitOverview() {
                     initialTarget={habitData.targetGoal}
                     onClose={() => setEditingHabit(false)}
                     onSave={onUpdate}
-                />
-            )}
-
-            {measurableDate && (
-                <MeasurableMarkMenu
-                    title={habitData.title}
-                    targetGoal={habitData.targetGoal}
-                    initialAmount={getMeasurableAmount(measurableDate)}
-                    onClose={() => setMeasurableDate(null)}
-                    onSubmit={(value, amount) => updateCells(measurableDate, value, amount)}
                 />
             )}
 

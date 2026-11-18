@@ -57,10 +57,13 @@ export type HabitTypeSelectProps = {
     label?: string;
 };
 
-export type MeasurableMarkMenuProps = {
+export type DayMarkMenuProps = {
     title: string;
+    subtitle?: string;
+    habitType: HabitType;
     targetGoal: number;
     initialAmount?: number;
+    warning?: string;
     onClose: () => void;
     onSubmit: (value: DayStatus, amount?: number) => void | Promise<void>;
 };
@@ -131,17 +134,18 @@ export type HabitOverviewParams = {
 export type HabitCalendarProps = {
     createdAt: Date;
     habitHistory: HabitHistory;
+    habitType: HabitType;
     targetGoal: number;
-    onEditCell: (date: string, value: DayStatus) => void;
-    onPressCell?: (date: string) => void;
+    onEditCell: (date: string, value: DayStatus, amount?: number) => void;
 };
 
 export type CellData = {
     date: string;
     status: DayStatus;
+    habitType: HabitType;
+    targetGoal: number;
     measurableValue?: number;
-    onEditCell: (date: string, status: DayStatus) => void;
-    onPressCell?: (date: string) => void;
+    onEditCell: (date: string, status: DayStatus, amount?: number) => void;
 };
 
 
