@@ -3,17 +3,28 @@ import { db } from "../db/client"
 import migrations from "../../drizzle/migrations"
 import { dayReroll } from "@/services/dayReroll";
 import { useState, useEffect } from "react"
-export default function useAppBootStrap() {
 
+export default function useAppBootStrap() {
     const { success, error: migrationError } = useMigrations(db, migrations);
-    const [reroll, setReroll] = useState(false)
-    const [rerollError, setRerollError] = useState<string | null>(null)
+    const [rerollDone, setRerollDone] = useState(false)
+    const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
 
     const calendarReroll = async (isCancelled: () => boolean) => {
         const res = await dayReroll()
         if (isCancelled()) return;
-        if (res.success) return setReroll(true);
-        else setRerollError(res.error ?? "DayReroll failed");
+        setRerollDone(true)
+        if (!res.success) {
+            setSpawnExceptionMessage(res.error ?? "DayReroll failed")
+            return
+        }
+        if (res.data && typeof res.data === "object") {
+            const failedTitles = Object.values(res.data).filter(
+                (value): value is string => typeof value === "string"
+            )
+            if (failedTitles.length > 0) {
+                setSpawnExceptionMessage(`Failed to reroll habits: ${failedTitles.join(", ")}.`)
+            }
+        }
     }
 
     useEffect(() => {
@@ -31,8 +42,10 @@ export default function useAppBootStrap() {
 
 
     return {
-        ready: success && reroll,
-        error: migrationError?.message ?? rerollError
+        ready: success && rerollDone,
+        migrationError: migrationError?.message,
+        rerollError: SpawnExceptionMessage,
+        dismissRerollError: () => setSpawnExceptionMessage(null),
     }
 
 }

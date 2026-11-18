@@ -69,6 +69,11 @@ export type FirstTimePopupProps = {
     onClose: () => void;
 };
 
+export type UnexpectedErrorProps = {
+    description: string;
+    onClose: () => void;
+};
+
 export type AddHabitProps = {
     updateUI: () => void;
 };
@@ -126,6 +131,7 @@ export type HabitOverviewParams = {
 export type CellData = {
     date: string;
     status: DayStatus;
+    measurableValue?: number;
     onEditCell: (date: string, status: DayStatus) => void;
     onPressCell?: (date: string) => void;
 };
@@ -135,3 +141,4 @@ export type NewStreaks = {
     newStreak: number;
     newBestStreak: number;
 }
+

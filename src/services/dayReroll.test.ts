@@ -32,7 +32,6 @@ describe("dayReroll", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         vi.setSystemTime(NOW);
-        vi.spyOn(console, "log").mockImplementation(() => { });
         fakeDb.reset();
     });
 
@@ -47,9 +46,10 @@ describe("dayReroll", () => {
 
         const result = await dayReroll();
 
-        expect(result).toEqual({ success: true });
+        expect(result).toEqual({ success: true, data: {} });
         expect(fakeDb.transactionCommitted).toBe(true);
         expect(fakeDb.transactionRolledBack).toBe(false);
+        expect(fakeDb.nestedTransactionRolledBack).toBe(false);
         expect(fakeDb.updates).toHaveLength(1);
 
         const update = fakeDb.updates[0]!;
@@ -68,8 +68,9 @@ describe("dayReroll", () => {
 
         const result = await dayReroll();
 
-        expect(result).toEqual({ success: true });
+        expect(result).toEqual({ success: true, data: {} });
         expect(fakeDb.transactionCommitted).toBe(true);
+        expect(fakeDb.nestedTransactionRolledBack).toBe(false);
         expect(fakeDb.updates).toHaveLength(1);
 
         const update = fakeDb.updates[0]!;
@@ -86,40 +87,64 @@ describe("dayReroll", () => {
 
         const result = await dayReroll();
 
-        expect(result).toEqual({ success: true });
+        expect(result).toEqual({ success: true, data: {} });
         expect(fakeDb.transactionCommitted).toBe(true);
         expect(fakeDb.transactionRolledBack).toBe(false);
+        expect(fakeDb.nestedTransactionRolledBack).toBe(false);
         expect(fakeDb.updates).toHaveLength(0);
     });
 
-    it("rolls back when a latestMark is invalid", async () => {
-        fakeDb.reset([makeRow({ latestMark: new Date("not a date") })]);
-
-        const result = await dayReroll();
-
-        expect(result).toEqual({
-            success: false,
-            error: "The dayReroll transaction failed.",
-        });
-        expect(fakeDb.transactionRolledBack).toBe(true);
-        expect(fakeDb.transactionCommitted).toBe(false);
-        expect(fakeDb.updates).toHaveLength(0);
-    });
-
-    it("rolls back updates made before an invalid row", async () => {
+    it("records an invalid latestMark as failed without rolling back the outer transaction", async () => {
         fakeDb.reset([
-            makeRow({ id: 1, latestMark: new Date(2026, 10, 4, 12) }),
-            makeRow({ id: 2, latestMark: new Date("not a date") }),
+            makeRow({
+                id: 1,
+                title: "Broken habit",
+                latestMark: new Date("not a date"),
+            }),
         ]);
 
         const result = await dayReroll();
 
         expect(result).toEqual({
-            success: false,
-            error: "The dayReroll transaction failed.",
+            success: true,
+            data: { 1: "Broken habit" },
         });
-        expect(fakeDb.transactionRolledBack).toBe(true);
+        expect(fakeDb.transactionCommitted).toBe(true);
+        expect(fakeDb.transactionRolledBack).toBe(false);
+        expect(fakeDb.nestedTransactionRolledBack).toBe(true);
         expect(fakeDb.updates).toHaveLength(0);
+    });
+
+    it("keeps processing and commits valid habits after an invalid row", async () => {
+        const yesterday = new Date(2026, 10, 4, 12);
+        const twoDaysAgo = new Date(2026, 10, 3, 12);
+        const today = new Date(localISODate(new Date(2026, 10, 5, 12)))
+        fakeDb.reset([
+            makeRow({ id: 1, title: "Yesterday habit", latestMark: yesterday }),
+            makeRow({ id: 2, title: "Broken habit", latestMark: new Date("not a date") }),
+            makeRow({ id: 3, title: "Old habit", latestMark: twoDaysAgo }),
+        ]);
+
+        const result = await dayReroll();
+
+        expect(result).toEqual({
+            success: true,
+            data: { 2: "Broken habit" },
+        });
+        expect(fakeDb.transactionCommitted).toBe(true);
+        expect(fakeDb.transactionRolledBack).toBe(false);
+        expect(fakeDb.nestedTransactionRolledBack).toBe(true);
+        expect(fakeDb.updates).toHaveLength(2);
+        expect(fakeDb.updates[0]!.values).toEqual({
+            completed: false,
+            prevLatestMark: yesterday,
+        });
+        expect(fakeDb.updates[1]!.values).toEqual({
+            completed: false,
+            streak: 0,
+            latestMark: today,
+            prevLatestMark: today,
+        });
     });
 
     it("processes multiple habits in a single transaction", async () => {
@@ -134,8 +159,9 @@ describe("dayReroll", () => {
 
         const result = await dayReroll();
 
-        expect(result).toEqual({ success: true });
+        expect(result).toEqual({ success: true, data: {} });
         expect(fakeDb.transactionCommitted).toBe(true);
+        expect(fakeDb.nestedTransactionRolledBack).toBe(false);
         expect(fakeDb.updates).toHaveLength(2);
         expect(fakeDb.updates[0]!.values).toEqual({
             completed: false,
