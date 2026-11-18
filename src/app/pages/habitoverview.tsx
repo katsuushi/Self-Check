@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { deleteHabit } from "@/services/deleteHabit";
 import { updateHabit } from "@/services/editHabit";
@@ -10,10 +10,7 @@ import type {
     HabitFormValues,
     HabitOverviewParams,
 } from "@/types";
-import CalendarCell, {
-    CALENDAR_GAP,
-    CALENDAR_HEIGHT,
-} from "../components/habits/CalendarCell";
+import HabitCalendar from "../components/habits/HabitCalendar";
 import MeasurableMarkMenu from "../components/habits/MeasurableMarkMenu";
 import UnexpectedError from "../components/UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
@@ -53,9 +50,6 @@ export default function HabitOverview() {
         bestStreak: Number(bestStreak) || 0,
         createdAt: createdAt ? new Date(createdAt) : new Date(),
     })
-    const [cellDates, setCellDates] = useState<string[]>([])
-    const scrollRef = useRef<ScrollView>(null);
-
     const onUpdate = async ({
         title,
         description,
@@ -96,23 +90,6 @@ export default function HabitOverview() {
         }
     }
 
-    const isoDateRange = (start = new Date(createdAt), end = new Date()) => {
-        const out: string[] = [];
-        const d = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()));
-        const last = new Date(Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()));
-
-        while (d <= last) {
-            out.push(d.toISOString().slice(0, 10));
-            d.setUTCDate(d.getUTCDate() + 1);
-        }
-        return out
-    }
-
-
-    useEffect(() => {
-        setCellDates(isoDateRange(createdAt ? new Date(createdAt) : new Date()))
-    }, [createdAt])
-
     const updateCells = async (date: string, value: DayStatus, amount?: number) => {
         const res = await editPastDay(Number(id), date, value, amount)
         if (res.success) {
@@ -127,16 +104,6 @@ export default function HabitOverview() {
         } else {
             setMeasurableDate(null)
             setSpawnExceptionMessage(res.error)
-        }
-    }
-
-    const getDayStatus = (date: string): DayStatus => {
-        if (!(date in habitData.habitHistory)) return 0;
-        else {
-            const value = habitData.habitHistory[date]
-            if (value === true || typeof value !== "boolean" && value >= Number(habitData.targetGoal)) return 1;
-            else if (value === false) return 2;
-            else return 0;
         }
     }
 
@@ -289,39 +256,17 @@ export default function HabitOverview() {
                     <View className="h-px bg-white/10 my-8" />
 
                     <Text className="text-white text-2xl font-bold mb-4">Completion Log</Text>
-                    <ScrollView
-                        className="border-white"
-                        style={{ height: CALENDAR_HEIGHT + 16 }}
-                        contentContainerStyle={{ padding: 0 }}
-                        ref={scrollRef}
-                        showsHorizontalScrollIndicator={false}
-                        horizontal
-                        onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
-                    >
-                        <View className="min-w-[100%] ml-auto h-full border-2 items-end flex-wrap" style={{ flexDirection: "column", gap: CALENDAR_GAP }}>
-
-
-                            {cellDates.map((d, i) => (
-                                <View
-                                    key={i}
-                                    style={{ flexDirection: "column", gap: CALENDAR_GAP }}
-                                >
-                                    <CalendarCell
-                                        key={i}
-                                        date={d}
-                                        status={getDayStatus(d)}
-                                        measurableValue={getMeasurableAmount(d)}
-                                        onEditCell={updateCells}
-                                        onPressCell={
-                                            habitData.habitType === "measurable"
-                                                ? (date) => setMeasurableDate(date)
-                                                : undefined
-                                        }
-                                    />
-                                </View>
-                            ))}
-                        </View>
-                    </ScrollView>
+                    <HabitCalendar
+                        createdAt={habitData.createdAt}
+                        habitHistory={habitData.habitHistory}
+                        targetGoal={habitData.targetGoal}
+                        onEditCell={updateCells}
+                        onPressCell={
+                            habitData.habitType === "measurable"
+                                ? (date) => setMeasurableDate(date)
+                                : undefined
+                        }
+                    />
                 </ScrollView>
 
 

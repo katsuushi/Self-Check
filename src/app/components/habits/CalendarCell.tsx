@@ -21,7 +21,6 @@ export default function CalendarCell(props: CellData) {
             year: "numeric",
         })
         : props.date;
-    console.log(holdsMeasurable)
     const statusLabel =
         props.status === 1
             ? "Completed"

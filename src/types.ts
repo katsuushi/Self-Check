@@ -128,6 +128,14 @@ export type HabitOverviewParams = {
 };
 
 // Calendar
+export type HabitCalendarProps = {
+    createdAt: Date;
+    habitHistory: HabitHistory;
+    targetGoal: number;
+    onEditCell: (date: string, value: DayStatus) => void;
+    onPressCell?: (date: string) => void;
+};
+
 export type CellData = {
     date: string;
     status: DayStatus;
