@@ -3,13 +3,11 @@ import { Pressable, Text } from "react-native";
 import DayMarkMenu from "./DayMarkMenu";
 import type { CellData, DayStatus } from "@/types";
 
-export const CALENDAR_CELL_SIZE = 28;
 export const CALENDAR_GAP = 2;
 export const CALENDAR_ROWS = 7;
-export const CALENDAR_HEIGHT =
-    CALENDAR_ROWS * CALENDAR_CELL_SIZE + (CALENDAR_ROWS - 1) * CALENDAR_GAP;
 
 export default function CalendarCell(props: CellData) {
+    const calendar_cell_size = props.cellSize
     const [menuOpen, setMenuOpen] = useState(false);
     const holdsMeasurable =
         typeof props.measurableValue === "number" && props.measurableValue > 0;
@@ -28,7 +26,7 @@ export default function CalendarCell(props: CellData) {
             ? "Completed"
             : props.status === 2
                 ? "Skipped"
-                : "Not completed";
+                : "Not completed"
 
     const submitDay = (value: DayStatus, amount?: number) => {
         props.onEditCell(props.date, value, amount)
@@ -39,13 +37,17 @@ export default function CalendarCell(props: CellData) {
         <>
             <Pressable
                 onPress={() => setMenuOpen(true)}
-                style={{ width: CALENDAR_CELL_SIZE, height: CALENDAR_CELL_SIZE }}
-                className={`rounded-sm items-center justify-center active:opacity-60 ${props.status === 1 ? "bg-white" : props.status === 2 ? "bg-[#303030]" : "bg-black"}`}
+                style={{ width: calendar_cell_size, height: calendar_cell_size }}
+                className={`rounded-sm items-center justify-center ${props.status === 1 ? "bg-white" : props.status === 2 ? "bg-[#303030]" : "bg-black"}`}
                 accessibilityRole="button"
                 accessibilityLabel={`${dateLabel}, ${statusLabel}`}
             >
-                <Text className={`text-[9px] leading-none font-semibold ${props.status === 1 ? "text-black" : "text-white"}`}>
-                    {day[0] == "0" ? day.slice(-1) : day}
+                <Text className={`leading-none text-center font-semibold ${props.status === 1 ? "text-black" : "text-white"} ${props.measurableValue && !props.displaysDate && String(props.measurableValue.toFixed(0)).length > 3 ? `text-[6px]` : `text-[9px]`}`}>
+                    {props.displaysDate ?
+                        day[0] == "0" ? day.slice(-1) : day
+                        :
+                        props.measurableValue ? props.measurableValue.toFixed(0) : "-"
+                    }
                 </Text>
             </Pressable>
 

@@ -162,7 +162,7 @@ export default function HabitOverview() {
             </View>
             <View className="min-h-full">
 
-                <ScrollView className="px-8 mt-4" contentContainerStyle={{ paddingBottom: 32 }}>
+                <ScrollView className="px-8 mt-4 mb-16" contentContainerStyle={{ paddingBottom: 32 }}>
 
                     <Text className="text-4xl font-bold text-white mt-2">{habitData.title}</Text>
 
@@ -248,6 +248,8 @@ export default function HabitOverview() {
 
                     <Text className="text-white text-2xl font-bold mb-4">Completion Log</Text>
                     <HabitCalendar
+                        displaysDate={true}
+                        cellSize={28}
                         createdAt={habitData.createdAt}
                         habitHistory={habitData.habitHistory}
                         habitType={habitData.habitType}
@@ -255,6 +257,21 @@ export default function HabitOverview() {
                         onEditCell={updateCells}
                     />
 
+                    {habitData.habitType === "measurable" && (
+                        <>
+                            <Text className="text-white text-2xl font-bold mb-4">Total</Text>
+                            <HabitCalendar
+                                displaysDate={false}
+                                cellSize={22}
+                                createdAt={habitData.createdAt}
+                                habitHistory={habitData.habitHistory}
+                                habitType={habitData.habitType}
+                                targetGoal={habitData.targetGoal}
+                                onEditCell={updateCells}
+                            />
+
+                        </>
+                    )}
                 </ScrollView>
 
 

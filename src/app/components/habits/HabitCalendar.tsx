@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { ScrollView, View } from "react-native";
-import CalendarCell, { CALENDAR_GAP, CALENDAR_HEIGHT } from "./CalendarCell";
+import CalendarCell, { CALENDAR_GAP, CALENDAR_ROWS } from "./CalendarCell";
 import type { DayStatus, HabitCalendarProps } from "@/types";
 
 const isoDateRange = (start: Date, end = new Date()) => {
@@ -16,6 +16,8 @@ const isoDateRange = (start: Date, end = new Date()) => {
 }
 
 export default function HabitCalendar({
+    displaysDate,
+    cellSize,
     createdAt,
     habitHistory,
     habitType,
@@ -41,7 +43,7 @@ export default function HabitCalendar({
     return (
         <ScrollView
             className="border-white"
-            style={{ height: CALENDAR_HEIGHT + 16 }}
+            style={{ height: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16 }}
             contentContainerStyle={{ padding: 0 }}
             ref={scrollRef}
             showsHorizontalScrollIndicator={false}
@@ -56,6 +58,8 @@ export default function HabitCalendar({
                     >
                         <CalendarCell
                             key={i}
+                            displaysDate={displaysDate}
+                            cellSize={cellSize}
                             date={d}
                             status={getDayStatus(d)}
                             habitType={habitType}
