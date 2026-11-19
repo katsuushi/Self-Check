@@ -35,18 +35,17 @@ export default function HabitCalendar({
         return result;
     }
     const chunkedData = chunkedCells(CALENDAR_ROWS);
-
+    const reversedData = useMemo(() => [...chunkedData].reverse(), [chunkedData]);
     return (
         <FlatList
             className="border-white h-full"
             style={{ height: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16 }}
-            contentContainerStyle={{ padding: 0, flexDirection: "row", gap: CALENDAR_GAP, marginLeft: "auto" }}
+            contentContainerStyle={{ padding: 0, flexDirection: "row", gap: CALENDAR_GAP, marginRight: "auto" }}
             ref={scrollRef}
             showsHorizontalScrollIndicator={false}
             horizontal
-            initialScrollIndex={chunkedData.length - 1}
-            initialNumToRender={13}
-            maxToRenderPerBatch={6}
+            initialNumToRender={16}
+            maxToRenderPerBatch={16}
             windowSize={5}
             updateCellsBatchingPeriod={16}
             removeClippedSubviews={false}
@@ -60,7 +59,8 @@ export default function HabitCalendar({
             }}
 
             keyExtractor={(_, index) => index.toString()}
-            data={chunkedData}
+            data={reversedData}
+            inverted
             renderItem={({ item: columnData }) =>
                 <View className="flex flex-col" style={{ gap: CALENDAR_GAP }}>
                     {columnData.map((cellData: string) => (
