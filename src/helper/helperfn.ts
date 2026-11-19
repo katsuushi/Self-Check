@@ -10,7 +10,17 @@ export function localISODate(date = new Date()) {
     const d = String(date.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
 }
+export const isoDateRange = (start: Date = new Date("2020-01-01"), end = new Date()) => {
+    const out: string[] = [];
+    const d = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()));
+    const last = new Date(Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()));
 
+    while (d <= last) {
+        out.push(d.toISOString().slice(0, 10));
+        d.setUTCDate(d.getUTCDate() + 1);
+    }
+    return out;
+}
 export const applyHistoryValue = (
     habitHistory: HabitHistory,
     value: number,

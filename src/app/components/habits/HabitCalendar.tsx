@@ -1,19 +1,8 @@
 import { useMemo, useRef } from "react";
-import { ScrollView, View } from "react-native";
+import { FlatList, View } from "react-native";
 import CalendarCell, { CALENDAR_GAP, CALENDAR_ROWS } from "./CalendarCell";
 import type { DayStatus, HabitCalendarProps } from "@/types";
-
-const isoDateRange = (start: Date, end = new Date()) => {
-    const out: string[] = [];
-    const d = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()));
-    const last = new Date(Date.UTC(end.getFullYear(), end.getMonth(), end.getDate()));
-
-    while (d <= last) {
-        out.push(d.toISOString().slice(0, 10));
-        d.setUTCDate(d.getUTCDate() + 1);
-    }
-    return out;
-}
+import { isoDateRange } from "@/helper/helperfn";
 
 export default function HabitCalendar({
     displaysDate,
@@ -24,8 +13,8 @@ export default function HabitCalendar({
     targetGoal,
     onEditCell,
 }: HabitCalendarProps) {
-    const cellDates = useMemo(() => isoDateRange(createdAt), [createdAt]);
-    const scrollRef = useRef<ScrollView>(null);
+    const cellDates = useMemo(() => isoDateRange(), [createdAt]);
+    const scrollRef = useRef<FlatList>(null);
 
     const getDayStatus = (date: string): DayStatus => {
         if (!(date in habitHistory)) return 0;
@@ -40,31 +29,54 @@ export default function HabitCalendar({
         return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
     }
 
+    const chunkedCells = (numRows: number) => {
+        const result = [];
+        for (let i = 0; i < cellDates.length; i += numRows) result.push(cellDates.slice(i, i + numRows));
+        return result;
+    }
+    const chunkedData = chunkedCells(CALENDAR_ROWS);
+
     return (
-        <ScrollView
-            className="border-white"
+        <FlatList
+            className="border-white h-full"
             style={{ height: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16 }}
-            contentContainerStyle={{ padding: 0 }}
+            contentContainerStyle={{ padding: 0, flexDirection: "row", gap: CALENDAR_GAP, marginLeft: "auto" }}
             ref={scrollRef}
             showsHorizontalScrollIndicator={false}
             horizontal
-            onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
-        >
-            <View className="min-w-[100%] ml-auto h-full border-2 items-end flex-wrap" style={{ flexDirection: "column", gap: CALENDAR_GAP }}>
-                {cellDates.map((d, i) => (
-                    <CalendarCell
-                        key={i}
-                        displaysDate={displaysDate}
-                        cellSize={cellSize}
-                        date={d}
-                        status={getDayStatus(d)}
-                        habitType={habitType}
-                        targetGoal={targetGoal}
-                        measurableValue={getMeasurableAmount(d)}
-                        onEditCell={onEditCell}
-                    />
-                ))}
-            </View>
-        </ScrollView>
+            initialScrollIndex={chunkedData.length - 1}
+            initialNumToRender={1}
+            maxToRenderPerBatch={6}
+            windowSize={4}
+            removeClippedSubviews={false}
+            getItemLayout={(_, index) => {
+                const COLUMN_WIDTH = cellSize + CALENDAR_GAP;
+                return {
+                    length: COLUMN_WIDTH,
+                    offset: COLUMN_WIDTH * index,
+                    index,
+                };
+            }}
+
+            keyExtractor={(_, index) => index.toString()}
+            data={chunkedData}
+            renderItem={({ item: columnData }) =>
+                <View className="flex flex-col" style={{ gap: CALENDAR_GAP }}>
+                    {columnData.map((cellData: string) => (
+                        <CalendarCell
+                            key={cellData}
+                            displaysDate={displaysDate}
+                            cellSize={cellSize}
+                            date={cellData}
+                            status={getDayStatus(cellData)}
+                            habitType={habitType}
+                            targetGoal={targetGoal}
+                            measurableValue={getMeasurableAmount(cellData)}
+                            onEditCell={onEditCell}
+                        />
+                    ))}
+                </View>
+            }
+        />
     );
 }
