@@ -52,22 +52,17 @@ export default function HabitCalendar({
         >
             <View className="min-w-[100%] ml-auto h-full border-2 items-end flex-wrap" style={{ flexDirection: "column", gap: CALENDAR_GAP }}>
                 {cellDates.map((d, i) => (
-                    <View
+                    <CalendarCell
                         key={i}
-                        style={{ flexDirection: "column", gap: CALENDAR_GAP }}
-                    >
-                        <CalendarCell
-                            key={i}
-                            displaysDate={displaysDate}
-                            cellSize={cellSize}
-                            date={d}
-                            status={getDayStatus(d)}
-                            habitType={habitType}
-                            targetGoal={targetGoal}
-                            measurableValue={getMeasurableAmount(d)}
-                            onEditCell={onEditCell}
-                        />
-                    </View>
+                        displaysDate={displaysDate}
+                        cellSize={cellSize}
+                        date={d}
+                        status={getDayStatus(d)}
+                        habitType={habitType}
+                        targetGoal={targetGoal}
+                        measurableValue={getMeasurableAmount(d)}
+                        onEditCell={onEditCell}
+                    />
                 ))}
             </View>
         </ScrollView>

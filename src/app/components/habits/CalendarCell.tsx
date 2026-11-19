@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import DayMarkMenu from "./DayMarkMenu";
 import type { CellData, DayStatus } from "@/types";
 
@@ -34,7 +34,7 @@ export default function CalendarCell(props: CellData) {
     }
 
     return (
-        <>
+        <View style={{ flexDirection: "column", gap: CALENDAR_GAP }}>
             <Pressable
                 onPress={() => setMenuOpen(true)}
                 style={{ width: calendar_cell_size, height: calendar_cell_size }}
@@ -67,6 +67,6 @@ export default function CalendarCell(props: CellData) {
                     onSubmit={submitDay}
                 />
             )}
-        </>
+        </View>
     )
 }
