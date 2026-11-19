@@ -1,5 +1,5 @@
 import type { HabitHistory, NewStreaks } from "@/types";
-import { localISODate } from "./helperfn";
+import { isValidISODate, localISODate } from "./helperfn";
 
 export const calculateNewStreak = (
     history: HabitHistory,
@@ -12,7 +12,8 @@ export const calculateNewStreak = (
     let bestStreak = 0;
     let foundCurrent = false;
     if (Number.isNaN(createdAt.getTime())) throw new Error("The createdAt date is invalid!")
-    const start = localISODate(createdAt)
+    const historyDates = Object.keys(history).filter(isValidISODate).sort()
+    const start = historyDates[0] ?? localISODate(createdAt)
     const date = new Date(Date.UTC(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()))
     const today = localISODate(date)
     let isoDate: string;

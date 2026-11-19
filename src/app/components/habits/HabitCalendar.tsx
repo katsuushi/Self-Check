@@ -45,9 +45,10 @@ export default function HabitCalendar({
             showsHorizontalScrollIndicator={false}
             horizontal
             initialScrollIndex={chunkedData.length - 1}
-            initialNumToRender={1}
+            initialNumToRender={13}
             maxToRenderPerBatch={6}
-            windowSize={4}
+            windowSize={5}
+            updateCellsBatchingPeriod={16}
             removeClippedSubviews={false}
             getItemLayout={(_, index) => {
                 const COLUMN_WIDTH = cellSize + CALENDAR_GAP;

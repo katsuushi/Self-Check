@@ -143,7 +143,7 @@ describe("calculateNewStreak", () => {
         });
     });
 
-    it("ignores history before createdAt", () => {
+    it("includes history before createdAt", () => {
         const history = {
             "2026-11-03": true,
             "2026-11-04": true,
@@ -151,8 +151,8 @@ describe("calculateNewStreak", () => {
         };
 
         expect(calculateNewStreak(history, new Date("2026-11-04"), 0, NOW)).toEqual({
-            newStreak: 2,
-            newBestStreak: 2,
+            newStreak: 3,
+            newBestStreak: 3,
         });
     });
 
