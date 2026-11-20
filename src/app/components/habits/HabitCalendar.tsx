@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { FlatList, View } from "react-native";
+import { FlatList, View, Text } from "react-native";
 import CalendarCell, { CALENDAR_GAP, CALENDAR_ROWS } from "./CalendarCell";
 import type { DayStatus, HabitCalendarProps } from "@/types";
 import { isoDateRange } from "@/helper/helperfn";
@@ -15,6 +15,8 @@ export default function HabitCalendar({
 }: HabitCalendarProps) {
     const cellDates = useMemo(() => isoDateRange(), [createdAt]);
     const scrollRef = useRef<FlatList>(null);
+
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUNE", "JULY", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
     const getDayStatus = (date: string): DayStatus => {
         if (!(date in habitHistory)) return 0;
@@ -38,8 +40,8 @@ export default function HabitCalendar({
     const reversedData = useMemo(() => [...chunkedData].reverse(), [chunkedData]);
     return (
         <FlatList
-            className="border-white h-full"
-            style={{ height: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16 }}
+            className="border-white w-[100%]"
+            style={{ minHeight: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16}}
             contentContainerStyle={{ padding: 0, flexDirection: "row", gap: CALENDAR_GAP, marginRight: "auto" }}
             ref={scrollRef}
             showsHorizontalScrollIndicator={false}
@@ -62,20 +64,28 @@ export default function HabitCalendar({
             data={reversedData}
             inverted
             renderItem={({ item: columnData }) =>
-                <View className="flex flex-col" style={{ gap: CALENDAR_GAP }}>
-                    {columnData.map((cellData: string) => (
-                        <CalendarCell
-                            key={cellData}
-                            displaysDate={displaysDate}
-                            cellSize={cellSize}
-                            date={cellData}
-                            status={getDayStatus(cellData)}
-                            habitType={habitType}
-                            targetGoal={targetGoal}
-                            measurableValue={getMeasurableAmount(cellData)}
-                            onEditCell={onEditCell}
-                        />
-                    ))}
+                <View className="flex border-green-500">
+                    {columnData.some((dt: string) => dt.slice(8, 10) === "15") && (
+                        <View className="h-fit border-blue-500 mb-1">
+                            <Text className="flex align-center justify-center text-[8px] text-center text-white/60 font-bold text-wrap border-blue-500">{months[Number(columnData[0].slice(5, 7)) - 1]}</Text>
+                            <Text className="flex align-center justify-center text-[8px] text-center text-white/60 font-bold text-wrap border-blue-500">{columnData[0].slice(0, 4)}</Text>
+                        </View>
+                    )}
+                    <View className="flex h-fit align-center mt-auto justify-center border-red-500" style={{ gap: CALENDAR_GAP }}>
+                        {columnData.map((cellData: string) => (
+                            <CalendarCell
+                                key={cellData}
+                                displaysDate={displaysDate}
+                                cellSize={cellSize}
+                                date={cellData}
+                                status={getDayStatus(cellData)}
+                                habitType={habitType}
+                                targetGoal={targetGoal}
+                                measurableValue={getMeasurableAmount(cellData)}
+                                onEditCell={onEditCell}
+                            />
+                        ))}
+                    </View>
                 </View>
             }
         />
