@@ -40,8 +40,8 @@ export default function HabitCalendar({
     const reversedData = useMemo(() => [...chunkedData].reverse(), [chunkedData]);
     return (
         <FlatList
-            className="border-white w-[100%]"
-            style={{ minHeight: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16}}
+            className="w-[100%]"
+            style={{ minHeight: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16 }}
             contentContainerStyle={{ padding: 0, flexDirection: "row", gap: CALENDAR_GAP, marginRight: "auto" }}
             ref={scrollRef}
             showsHorizontalScrollIndicator={false}
@@ -64,14 +64,17 @@ export default function HabitCalendar({
             data={reversedData}
             inverted
             renderItem={({ item: columnData }) =>
-                <View className="flex border-green-500">
-                    {columnData.some((dt: string) => dt.slice(8, 10) === "15") && (
-                        <View className="h-fit border-blue-500 mb-1">
-                            <Text className="flex align-center justify-center text-[8px] text-center text-white/60 font-bold text-wrap border-blue-500">{months[Number(columnData[0].slice(5, 7)) - 1]}</Text>
-                            <Text className="flex align-center justify-center text-[8px] text-center text-white/60 font-bold text-wrap border-blue-500">{columnData[0].slice(0, 4)}</Text>
-                        </View>
-                    )}
-                    <View className="flex h-fit align-center mt-auto justify-center border-red-500" style={{ gap: CALENDAR_GAP }}>
+                <View className="flex">
+                    <View className="min-h-8">
+                        {columnData.some((dt: string) => dt.slice(8, 10) === "15") && (
+                            <>
+                                <Text className="flex align-center justify-center text-[8px] text-center text-white/60 font-bold">{months[Number(columnData[0].slice(5, 7)) - 1]}</Text>
+                                <Text className="flex align-center justify-center text-[8px] text-center text-white/60 font-bold">{columnData[0].slice(0, 4)}</Text>
+                            </>
+                        )}
+
+                    </View>
+                    <View className="flex min-h-fit align-center justify-center" style={{ gap: CALENDAR_GAP }}>
                         {columnData.map((cellData: string) => (
                             <CalendarCell
                                 key={cellData}
