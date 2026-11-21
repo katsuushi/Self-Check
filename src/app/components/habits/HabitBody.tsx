@@ -26,6 +26,7 @@ export default function HabitBody({
 
     const router = useRouter();
     const [markMenuOpen, setMarkMenuOpen] = useState(false);
+    const [arrowUp, setArrowUp] = useState(false);
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
     const todayHistoryValue = habitHistory[localISODate()];
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
@@ -110,6 +111,9 @@ export default function HabitBody({
                     </Pressable>
                     <Pressable onPress={onOverview} className="z-99 w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
                         <Text className="text-white/70 text-2xl ">...</Text>
+                    </Pressable>
+                    <Pressable onPress={() => setArrowUp(!arrowUp)} className="z-99 w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel={arrowUp ? "Arrow pointing up" : "Arrow pointing down"}>
+                        <Text className="text-white/70 text-2xl">{arrowUp ? "↑" : "↓"}</Text>
                     </Pressable>
                 </View>
             </View>

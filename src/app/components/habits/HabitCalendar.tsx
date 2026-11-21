@@ -48,7 +48,7 @@ export default function HabitCalendar({
             horizontal
             initialNumToRender={16}
             maxToRenderPerBatch={16}
-            windowSize={5}
+            windowSize={7}
             updateCellsBatchingPeriod={16}
             removeClippedSubviews={false}
             getItemLayout={(_, index) => {
