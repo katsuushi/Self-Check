@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router"
-import { Image, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { useState } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
@@ -105,16 +106,16 @@ export default function HabitBody({
                         }
                     >
                         <View pointerEvents="none">
-                            <Text className="text-white text-xl font-bold">✓</Text>
+                            <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
                         </View>
                     </Pressable>
 
                     <Pressable onPress={() => setArrowUp(!arrowUp)} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel={arrowUp ? "Arrow pointing up" : "Arrow pointing down"}>
-                        <Image className="w-4 h-4" source={arrowUp ? require('@/assets/images/arrow-up.png') : require('@/assets/images/arrow-down.png')}></Image>
+                        <Image style={{ width: 12, height: 12 }} source={arrowUp ? require('@/assets/images/arrow-up.png') : require('@/assets/images/arrow-down.png')}></Image>
                     </Pressable>
 
                     <Pressable onPress={onOverview} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
-                        <Text className="text-white/70 text-2xl ">...</Text>
+                        <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/dots.png")} />
                     </Pressable>
                 </View>
             </View>
