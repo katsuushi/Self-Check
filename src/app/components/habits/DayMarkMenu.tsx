@@ -1,50 +1,35 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View, Image } from "react-native";
-import type { DayStatus, MeasurableMarkMenuProps } from "@/types";
+import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
+import type { DayMarkMenuProps, DayStatus } from "@/types";
 
-export default function MeasurableMarkMenu({
+export default function DayMarkMenu({
     title,
+    subtitle,
+    habitType,
     targetGoal,
     initialAmount,
+    warning,
     onClose,
     onSubmit,
-}: MeasurableMarkMenuProps) {
+}: DayMarkMenuProps) {
     const [measureValue, setMeasureValue] = useState(
         initialAmount !== undefined && Number.isFinite(initialAmount) && initialAmount > 0
             ? String(initialAmount)
             : ""
     );
-    const [numErrorMessage, setNumErrorMessage] = useState(false)
-    const [charErrorMessage, setCharErrorMessage] = useState(false)
     const trimmedMeasureValue = measureValue.trim();
     const parsedMeasureValue = Number(trimmedMeasureValue);
     const isMeasureValueValid =
         trimmedMeasureValue !== "" && Number.isFinite(parsedMeasureValue) && parsedMeasureValue > 0;
+    const isMeasurable = habitType === "measurable";
 
     const submit = async (value: DayStatus) => {
-        // if (value === 1) {
-        //     if (trimmedMeasureValue === "" || parsedMeasureValue <= 0) {
-        //         setNumErrorMessage(true);
-        //         return;
-        //     }
-        //     if (!Number.isFinite(parsedMeasureValue)) {
-        //         setCharErrorMessage(true);
-        //         return;
-        //     }
-        // }
-        // setNumErrorMessage(false)
-        // setCharErrorMessage(false)
-        const amount = value === 1 ? parsedMeasureValue : undefined;
+        const amount = isMeasurable && value === 1 ? parsedMeasureValue : undefined;
         await onSubmit(value, amount);
     };
 
     return (
-        <Modal
-            visible
-            transparent
-            animationType="fade"
-            onRequestClose={onClose}
-        >
+        <Modal visible transparent animationType="fade" onRequestClose={onClose}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
                 style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
@@ -58,27 +43,34 @@ export default function MeasurableMarkMenu({
                     <Text className="text-center text-lg font-bold text-white">
                         {title}
                     </Text>
-                    <Text className="mt-1 text-center text-xs text-white/50">
-                        Target: {targetGoal}
-                    </Text>
+                    {isMeasurable ? (
+                        <Text className="mt-1 text-center text-xs text-white/50">
+                            Target: {targetGoal}
+                        </Text>
+                    ) : subtitle ? (
+                        <Text className="mt-1 text-center text-xs text-white/50">
+                            {subtitle}
+                        </Text>
+                    ) : null}
 
-                    <TextInput
-                        value={measureValue}
-                        onChangeText={(text) =>
-                            setMeasureValue(text.replace(/,/g, ".").replace(/[^0-9.]/g, ""))
-                        }
-                        keyboardType="decimal-pad"
-                        placeholder="Value"
-                        placeholderTextColor="#6b7280"
-                        accessibilityLabel="Measurable value"
-                        className="mt-3 rounded-lg border border-white/10 bg-black px-3 py-2 text-center text-lg font-semibold text-white"
-                    />
-                    {charErrorMessage && (
-                        <Text className="mt-1 text-xs text-red-400">The number is invalid</Text>
+                    {isMeasurable && (
+                        <TextInput
+                            value={measureValue}
+                            onChangeText={(text) =>
+                                setMeasureValue(text.replace(/,/g, ".").replace(/[^0-9.]/g, ""))
+                            }
+                            keyboardType="decimal-pad"
+                            placeholder="Value"
+                            placeholderTextColor="#6b7280"
+                            accessibilityLabel="Measurable value"
+                            className="mt-3 rounded-lg border border-white/10 bg-black px-3 py-2 text-center text-lg font-semibold text-white"
+                        />
                     )}
 
-                    {numErrorMessage && (
-                        <Text className="mt-1 text-xs text-red-400">You can't put numbers less or equal to 0.</Text>
+                    {warning && (
+                        <Text className="mt-2 text-center text-xs text-[#cc0000]">
+                            {warning}
+                        </Text>
                     )}
 
                     <View className="mt-4 flex-row items-center justify-between">
@@ -104,8 +96,8 @@ export default function MeasurableMarkMenu({
 
                         <Pressable
                             onPress={() => submit(1)}
-                            disabled={!isMeasureValueValid}
-                            className={`ml-4 h-14 w-14 items-center justify-center rounded-md ${isMeasureValueValid && "active:bg-white/20"}`}
+                            disabled={isMeasurable && !isMeasureValueValid}
+                            className={`ml-4 h-14 w-14 items-center justify-center rounded-md ${!isMeasurable || isMeasureValueValid ? "active:bg-white/20" : ""}`}
                             accessibilityRole="button"
                             accessibilityLabel="Mark completed"
                         >

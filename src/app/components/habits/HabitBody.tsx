@@ -1,13 +1,16 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { useState } from "react"
-import MeasurableMarkMenu from "./MeasurableMarkMenu";
+import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { onMarkHabit } from "@/services/onMarkHabit"
 import { calculateTotalUnits, localISODate } from "@/helper/helperfn";
 import type { DayStatus, HabitBodyProps } from "@/types";
 import { useFlagsStore } from "@/stores/habitData";
+import HabitCalendar from "./HabitCalendar";
+import { Background } from "expo-router/build/react-navigation";
 
 export default function HabitBody({
     id,
@@ -26,6 +29,7 @@ export default function HabitBody({
 
     const router = useRouter();
     const [markMenuOpen, setMarkMenuOpen] = useState(false);
+    const [displayCalendar, setDisplayCalendar] = useState(false);
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
     const todayHistoryValue = habitHistory[localISODate()];
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
@@ -36,19 +40,17 @@ export default function HabitBody({
         setMarkMenuOpen(true);
     }
 
-    const submitMeasurable = async (value: DayStatus, amount?: number) => {
+    const submitMark = async (value: DayStatus, amount?: number) => {
         const res = await editPastDay(id, localISODate(), value, amount);
+        setMarkMenuOpen(false);
         if (res.success) {
-            setMarkMenuOpen(false);
             updateUI();
         } else {
-            setMarkMenuOpen(false);
             setSpawnExceptionMessage(res.error);
         }
     }
 
     const onMark = async () => {
-        // onMark - opens the measurable menu or toggles a yes/no habit
         if (habitType === "measurable") {
             openMeasurableMark();
             return;
@@ -82,22 +84,25 @@ export default function HabitBody({
         })
     }
 
+    const bgColor = `bg-[${color}]`
+
 
     return (
-        <>
-            <Pressable onPress={onOverview} className="z-50 opacity-0 absolute w-[75%] h-full"></Pressable>
-            <View className="flex-row items-center justify-between gap-3 rounded-xl bg-black p-4 border-l-4" style={{ borderLeftColor: color }}>
-                <View className="flex-row gap-x-4 min-w-0 items-center">
+        <View>
+            <View className={`flex-row items-center justify-between gap-3 bg-black p-4 border-l-4 ${displayCalendar ? 'rounded-none' : "rounded-xl"}`} style={{ borderLeftColor: color }}>
+                <Pressable onPress={onOverview} className="flex-1 flex-row gap-x-4 min-w-0 items-center">
                     <Text className="text-2xl font-semibold text-white text-center line-clamp-1 max-w-[55vw]">{title}</Text>
 
                     <Text className="text-2xl font-semibold text-white truncate text-center">{streak}</Text>
-                </View>
-                <View pointerEvents="auto" className="z-99 flex-row items-center gap-2">
+                </Pressable>
+                <View className="flex-row items-center gap-2">
                     <Pressable
                         onPress={onMark}
-                        style={!completed ? { borderColor: color } : undefined}
-                        className={`w-10 h-10 rounded-full border-white flex items-center justify-center ${completed ? "bg-cyan-400 border-cyan-400" : ``
-                            }`}
+                        style={
+                            !completed ? undefined : { backgroundColor: color }
+                        }
+                        className={`w-10 h-10 rounded-full flex items-center justify-center
+                            `}
                         accessibilityLabel={
                             habitType === "measurable"
                                 ? "Open measurable mark menu"
@@ -107,31 +112,56 @@ export default function HabitBody({
                         }
                     >
                         <View pointerEvents="none">
-                            <Text className="text-white text-xl font-bold">✓</Text>
+                            <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
                         </View>
                     </Pressable>
-                    <Pressable onPress={onOverview} className="z-99 w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
-                        <Text className="text-white/70 text-2xl ">...</Text>
+
+                    <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
+                        <Image style={{ width: 12, height: 12 }} source={displayCalendar ? require('@/assets/images/arrow-up.png') : require('@/assets/images/arrow-down.png')}></Image>
+                    </Pressable>
+
+                    <Pressable onPress={onOverview} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
+                        <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/dots.png")} />
                     </Pressable>
                 </View>
             </View>
 
             {markMenuOpen && (
-                <MeasurableMarkMenu
+                <DayMarkMenu
                     title={title}
+                    habitType={habitType}
                     targetGoal={targetGoal}
                     initialAmount={initialMeasurableAmount}
                     onClose={() => setMarkMenuOpen(false)}
-                    onSubmit={submitMeasurable}
+                    onSubmit={submitMark}
                 />
             )}
 
+            {
+                displayCalendar && (
+
+                    <View className={`w-full min-h-32 px-8 border-l-4`} style={{ borderColor: color }}>
+
+                        <HabitCalendar
+                            displaysDate
+                            isClickable={false}
+                            cellSize={16}
+                            habitHistory={habitHistory}
+                            habitType={habitType}
+                            targetGoal={targetGoal}
+                            onEditCell={() => console.log("hello world")}
+                        />
+
+                    </View>
+
+                )
+            }
             {SpawnExceptionMessage !== null && (
                 <UnexpectedError
                     description={SpawnExceptionMessage}
                     onClose={() => setSpawnExceptionMessage(null)}
                 />
             )}
-        </>
+        </View>
     );
 }
