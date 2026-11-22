@@ -9,6 +9,8 @@ import { onMarkHabit } from "@/services/onMarkHabit"
 import { calculateTotalUnits, localISODate } from "@/helper/helperfn";
 import type { DayStatus, HabitBodyProps } from "@/types";
 import { useFlagsStore } from "@/stores/habitData";
+import HabitCalendar from "./HabitCalendar";
+import { Background } from "expo-router/build/react-navigation";
 
 export default function HabitBody({
     id,
@@ -27,7 +29,7 @@ export default function HabitBody({
 
     const router = useRouter();
     const [markMenuOpen, setMarkMenuOpen] = useState(false);
-    const [arrowUp, setArrowUp] = useState(false);
+    const [displayCalendar, setDisplayCalendar] = useState(false);
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
     const todayHistoryValue = habitHistory[localISODate()];
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
@@ -82,10 +84,12 @@ export default function HabitBody({
         })
     }
 
+    const bgColor = `bg-[${color}]`
+
 
     return (
-        <>
-            <View className="flex-row items-center justify-between gap-3 rounded-xl bg-black p-4 border-l-4" style={{ borderLeftColor: color }}>
+        <View>
+            <View className={`flex-row items-center justify-between gap-3 bg-black p-4 border-l-4 ${displayCalendar ? 'rounded-none' : "rounded-xl"}`} style={{ borderLeftColor: color }}>
                 <Pressable onPress={onOverview} className="flex-1 flex-row gap-x-4 min-w-0 items-center">
                     <Text className="text-2xl font-semibold text-white text-center line-clamp-1 max-w-[55vw]">{title}</Text>
 
@@ -94,9 +98,11 @@ export default function HabitBody({
                 <View className="flex-row items-center gap-2">
                     <Pressable
                         onPress={onMark}
-                        style={!completed ? { borderColor: color } : undefined}
-                        className={`w-10 h-10 rounded-full flex items-center justify-center ${completed ? "bg-cyan-400 border-cyan-400" : ``
-                            }`}
+                        style={
+                            !completed ? undefined : { backgroundColor: color }
+                        }
+                        className={`w-10 h-10 rounded-full flex items-center justify-center
+                            `}
                         accessibilityLabel={
                             habitType === "measurable"
                                 ? "Open measurable mark menu"
@@ -110,8 +116,8 @@ export default function HabitBody({
                         </View>
                     </Pressable>
 
-                    <Pressable onPress={() => setArrowUp(!arrowUp)} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel={arrowUp ? "Arrow pointing up" : "Arrow pointing down"}>
-                        <Image style={{ width: 12, height: 12 }} source={arrowUp ? require('@/assets/images/arrow-up.png') : require('@/assets/images/arrow-down.png')}></Image>
+                    <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
+                        <Image style={{ width: 12, height: 12 }} source={displayCalendar ? require('@/assets/images/arrow-up.png') : require('@/assets/images/arrow-down.png')}></Image>
                     </Pressable>
 
                     <Pressable onPress={onOverview} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
@@ -131,12 +137,31 @@ export default function HabitBody({
                 />
             )}
 
+            {
+                displayCalendar && (
+
+                    <View className={`w-full min-h-32 px-8 border-l-4`} style={{ borderColor: color }}>
+
+                        <HabitCalendar
+                            displaysDate
+                            isClickable={false}
+                            cellSize={16}
+                            habitHistory={habitHistory}
+                            habitType={habitType}
+                            targetGoal={targetGoal}
+                            onEditCell={() => console.log("hello world")}
+                        />
+
+                    </View>
+
+                )
+            }
             {SpawnExceptionMessage !== null && (
                 <UnexpectedError
                     description={SpawnExceptionMessage}
                     onClose={() => setSpawnExceptionMessage(null)}
                 />
             )}
-        </>
+        </View>
     );
 }

@@ -250,8 +250,8 @@ export default function HabitOverview() {
                     <Text className="text-white text-2xl font-bold mb-4">Completion Log</Text>
                     <HabitCalendar
                         displaysDate={true}
+                        isClickable
                         cellSize={28}
-                        createdAt={habitData.createdAt}
                         habitHistory={habitData.habitHistory}
                         habitType={habitData.habitType}
                         targetGoal={habitData.targetGoal}
@@ -263,8 +263,8 @@ export default function HabitOverview() {
                             <Text className="text-white text-2xl font-bold mb-4">Total</Text>
                             <HabitCalendar
                                 displaysDate={false}
+                                isClickable
                                 cellSize={22}
-                                createdAt={habitData.createdAt}
                                 habitHistory={habitData.habitHistory}
                                 habitType={habitData.habitType}
                                 targetGoal={habitData.targetGoal}

@@ -133,8 +133,8 @@ export type HabitOverviewParams = {
 // Calendar
 export type HabitCalendarProps = {
     displaysDate: boolean;
+    isClickable: boolean;
     cellSize: number;
-    createdAt: Date;
     habitHistory: HabitHistory;
     habitType: HabitType;
     targetGoal: number;
@@ -143,6 +143,7 @@ export type HabitCalendarProps = {
 
 export type CellData = {
     displaysDate: boolean;
+    isClickable: boolean;
     cellSize: number;
     date: string;
     status: DayStatus;

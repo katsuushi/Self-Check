@@ -4,7 +4,6 @@ import migrations from "../../drizzle/migrations"
 import { dayReroll } from "@/services/dayReroll";
 import { useState, useEffect } from "react"
 import { Asset } from "expo-asset";
-import { Image } from "expo-image";
 
 export default function useAppBootStrap() {
     const { success, error: migrationError } = useMigrations(db, migrations);

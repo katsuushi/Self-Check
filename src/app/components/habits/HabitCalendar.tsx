@@ -6,14 +6,14 @@ import { isoDateRange } from "@/helper/helperfn";
 
 export default function HabitCalendar({
     displaysDate,
+    isClickable,
     cellSize,
-    createdAt,
     habitHistory,
     habitType,
     targetGoal,
     onEditCell,
 }: HabitCalendarProps) {
-    const cellDates = useMemo(() => isoDateRange(), [createdAt]);
+    const cellDates = useMemo(() => isoDateRange(), []);
     const scrollRef = useRef<FlatList>(null);
 
     const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUNE", "JULY", "AUG", "SEP", "OCT", "NOV", "DEC"]
@@ -46,8 +46,8 @@ export default function HabitCalendar({
             ref={scrollRef}
             showsHorizontalScrollIndicator={false}
             horizontal
-            initialNumToRender={16}
-            maxToRenderPerBatch={16}
+            initialNumToRender={20}
+            maxToRenderPerBatch={20}
             windowSize={7}
             updateCellsBatchingPeriod={16}
             removeClippedSubviews={false}
@@ -65,11 +65,11 @@ export default function HabitCalendar({
             inverted
             renderItem={({ item: columnData }) =>
                 <View className="flex">
-                    <View className="min-h-8">
+                    <View className={cellSize > 20 ? `min-h-8` : `min-h-6`}>
                         {columnData.some((dt: string) => dt.slice(8, 10) === "15") && (
                             <>
-                                <Text className="flex align-center justify-center text-[8px] text-center text-white/60 font-bold">{months[Number(columnData[0].slice(5, 7)) - 1]}</Text>
-                                <Text className="flex align-center justify-center text-[8px] text-center text-white/60 font-bold">{columnData[0].slice(0, 4)}</Text>
+                                <Text className={`flex align-center justify-center text-center text-white/60 font-bold ${cellSize > 20 ? `text-[8px]` : `text-[6px]`}`}>{months[Number(columnData[0].slice(5, 7)) - 1]}</Text>
+                                <Text className={`flex align-center justify-center text-center text-white/60 font-bold ${cellSize > 20 ? `text-[8px]` : `text-[6px]`}`}>{columnData[0].slice(0, 4)}</Text>
                             </>
                         )}
 
@@ -79,6 +79,7 @@ export default function HabitCalendar({
                             <CalendarCell
                                 key={cellData}
                                 displaysDate={displaysDate}
+                                isClickable={isClickable}
                                 cellSize={cellSize}
                                 date={cellData}
                                 status={getDayStatus(cellData)}

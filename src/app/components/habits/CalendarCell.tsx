@@ -36,7 +36,9 @@ export default function CalendarCell(props: CellData) {
     return (
         <>
             <Pressable
-                onPress={() => setMenuOpen(true)}
+                onPress={() => {
+                    if (props.isClickable) setMenuOpen(true)
+                }}
                 style={{ width: calendar_cell_size, height: calendar_cell_size }}
                 className={`rounded-sm items-center justify-center ${props.status === 1 ? "bg-white" : props.status === 2 ? "bg-[#303030]" : "bg-black"}`}
                 accessibilityRole="button"
