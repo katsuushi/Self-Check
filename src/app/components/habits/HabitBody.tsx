@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router"
-import { Pressable, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { useState } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
@@ -84,18 +84,17 @@ export default function HabitBody({
 
     return (
         <>
-            <Pressable onPress={onOverview} className="z-50 opacity-0 absolute w-[75%] h-full"></Pressable>
             <View className="flex-row items-center justify-between gap-3 rounded-xl bg-black p-4 border-l-4" style={{ borderLeftColor: color }}>
-                <View className="flex-row gap-x-4 min-w-0 items-center">
+                <Pressable onPress={onOverview} className="flex-1 flex-row gap-x-4 min-w-0 items-center">
                     <Text className="text-2xl font-semibold text-white text-center line-clamp-1 max-w-[55vw]">{title}</Text>
 
                     <Text className="text-2xl font-semibold text-white truncate text-center">{streak}</Text>
-                </View>
-                <View pointerEvents="auto" className="z-99 flex-row items-center gap-2">
+                </Pressable>
+                <View className="flex-row items-center gap-2">
                     <Pressable
                         onPress={onMark}
                         style={!completed ? { borderColor: color } : undefined}
-                        className={`w-10 h-10 rounded-full border-white flex items-center justify-center ${completed ? "bg-cyan-400 border-cyan-400" : ``
+                        className={`w-10 h-10 rounded-full flex items-center justify-center ${completed ? "bg-cyan-400 border-cyan-400" : ``
                             }`}
                         accessibilityLabel={
                             habitType === "measurable"
@@ -109,11 +108,13 @@ export default function HabitBody({
                             <Text className="text-white text-xl font-bold">✓</Text>
                         </View>
                     </Pressable>
-                    <Pressable onPress={onOverview} className="z-99 w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
-                        <Text className="text-white/70 text-2xl ">...</Text>
+
+                    <Pressable onPress={() => setArrowUp(!arrowUp)} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel={arrowUp ? "Arrow pointing up" : "Arrow pointing down"}>
+                        <Image className="w-4 h-4" source={arrowUp ? require('@/assets/images/arrow-up.png') : require('@/assets/images/arrow-down.png')}></Image>
                     </Pressable>
-                    <Pressable onPress={() => setArrowUp(!arrowUp)} className="z-99 w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel={arrowUp ? "Arrow pointing up" : "Arrow pointing down"}>
-                        <Text className="text-white/70 text-2xl">{arrowUp ? "↑" : "↓"}</Text>
+
+                    <Pressable onPress={onOverview} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
+                        <Text className="text-white/70 text-2xl ">...</Text>
                     </Pressable>
                 </View>
             </View>

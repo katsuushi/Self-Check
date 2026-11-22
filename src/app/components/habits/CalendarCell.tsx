@@ -11,7 +11,6 @@ export default function CalendarCell(props: CellData) {
     const [menuOpen, setMenuOpen] = useState(false);
     const holdsMeasurable =
         typeof props.measurableValue === "number" && props.measurableValue > 0;
-    console.log(`date from calendarcell: ${props.date}`)
     const day = props.date.slice(-2);
 
     const [year, month, dayNumber] = props.date.split("-").map(Number);
