@@ -4,6 +4,7 @@ A simple habit tracker.
 
 ## Features
 - Add habits
+- Track measurable habits
 - Edit past days
 - See your streak and best streak
 - See your past completions
