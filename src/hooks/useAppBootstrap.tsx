@@ -4,11 +4,14 @@ import migrations from "../../drizzle/migrations"
 import { dayReroll } from "@/services/dayReroll";
 import { useState, useEffect } from "react"
 import { Asset } from "expo-asset";
+import { useCurrentDate } from "@/stores/currentDate";
+import { localISODate } from "@/helper/helperfn";
 
 export default function useAppBootStrap() {
     const { success, error: migrationError } = useMigrations(db, migrations);
     const [rerollDone, setRerollDone] = useState(false)
     const [preloadDone, setPreloadDone] = useState(false)
+    const [storeSet, setStoreSet] = useState(false)
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
 
     const localImgs = [
@@ -56,12 +59,25 @@ export default function useAppBootStrap() {
         }
     }
 
+    const setCurrentDateStore = () => {
+        try {
+            const { currentDate, updateDate } = useCurrentDate.getState()
+            if (currentDate === "") updateDate(localISODate())
+        } catch (err) {
+            console.warn("Startup: Couldn't set the currentDateStore to store localISODate(). Below is the error:")
+            console.log(err)
+        } finally {
+            setStoreSet(true)
+        }
+    }
+
     useEffect(() => {
         if (!success) return;
 
         let cancelled = false;
 
         (async () => preloadImages())();
+        setCurrentDateStore();
         void calendarReroll(() => cancelled);
 
         return () => {
@@ -72,7 +88,7 @@ export default function useAppBootStrap() {
 
 
     return {
-        ready: success && rerollDone && preloadDone,
+        ready: success && rerollDone && preloadDone && storeSet,
         migrationError: migrationError?.message,
         rerollError: SpawnExceptionMessage,
         dismissRerollError: () => setSpawnExceptionMessage(null),

@@ -84,9 +84,6 @@ export default function HabitBody({
         })
     }
 
-    const bgColor = `bg-[${color}]`
-
-
     return (
         <View>
             <View className={`flex-row items-center justify-between gap-3 bg-black p-4 border-l-4 ${displayCalendar ? 'rounded-none' : "rounded-xl"}`} style={{ borderLeftColor: color }}>

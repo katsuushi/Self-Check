@@ -1,6 +1,11 @@
 import { create } from "zustand"
 
-const useCurrentDate = create((set) => ({
+type CurrentDateFlags = {
+    currentDate: string;
+    updateDate: (date:string) => void;
+}
+
+export const useCurrentDate = create<CurrentDateFlags>((set) => ({
 
     currentDate: "",
     updateDate: (date: string) => set(() => ({ currentDate: date }))
