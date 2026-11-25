@@ -3,7 +3,7 @@ import { useCurrentDate } from "@/stores/currentDate"
 import { useEffect, useRef } from "react"
 import { AppState } from "react-native"
 
-export const useTimeListener = (ready: boolean, callback: () => void) => {
+export const useTimeListener = (ready: boolean, callback: () => void | Promise<void>) => {
     const callbackRef = useRef(callback);
     const lastTime = useRef(localISODate())
     const updateDate = useCurrentDate.getState().updateDate;

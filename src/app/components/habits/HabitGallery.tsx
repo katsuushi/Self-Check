@@ -5,20 +5,19 @@ import HabitBody from "./HabitBody";
 import { useFocusEffect } from "expo-router";
 import type { Habit, HabitDisplayProps } from "@/types";
 import UnexpectedError from "../UnexpectedError";
+import { useCurrentDate } from "@/stores/currentDate";
 
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<Habit[]>([])
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
-
     const isFirstRender = useRef(true)
-    const getHabits = async () => {
+    const currentDate = useCurrentDate((state) => state.currentDate)
+
+    const getHabits = useCallback(async () => {
         const res = await listHabits()
-        if (res.success) {
-            setHabits(res.data)
-        } else {
-            setSpawnExceptionMessage(res.error)
-        }
-    }
+        if (res.success) setHabits(res.data)
+        else setSpawnExceptionMessage(res.error)
+    }, [])
 
     const incrementRefreshKey = () => {
         props.updateUI()
@@ -26,8 +25,8 @@ export default function HabitGallery(props: HabitDisplayProps) {
 
     useFocusEffect(
         useCallback(() => {
-            getHabits()
-        }, [])
+            void getHabits()
+        }, [getHabits])
     )
 
     useEffect(() => {
@@ -35,8 +34,8 @@ export default function HabitGallery(props: HabitDisplayProps) {
             isFirstRender.current = false
             return
         }
-        getHabits()
-    }, [props.refreshKey])
+        void getHabits()
+    }, [props.refreshKey, currentDate, getHabits])
 
     return (
         <>

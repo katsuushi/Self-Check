@@ -71,9 +71,7 @@ export default function useAppBootStrap() {
         }
     }
 
-    useTimeListener(success && rerollDone, () => {
-        void calendarReroll(() => false);
-    });
+    useTimeListener(success && rerollDone, () => calendarReroll(() => false));
 
     useEffect(() => {
         if (!success) return;
