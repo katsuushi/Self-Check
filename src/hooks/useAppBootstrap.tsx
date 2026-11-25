@@ -2,10 +2,24 @@ import { useMigrations } from "drizzle-orm/expo-sqlite/migrator"
 import { db } from "../db/client"
 import migrations from "../../drizzle/migrations"
 import { dayReroll } from "@/services/dayReroll";
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { Asset } from "expo-asset";
 import { useCurrentDate } from "@/stores/currentDate";
 import { localISODate } from "@/helper/helperfn";
+import { useTimeListener } from "./useTimeListener";
+
+const localImgs = [
+    require("@/assets/images/arrow-down.png"),
+    require("@/assets/images/arrow-up.png"),
+    require("@/assets/images/checkmark.png"),
+    require("@/assets/images/dots.png"),
+
+    require("@/assets/images/clock.png"),
+    require("@/assets/images/fire.png"),
+    require("@/assets/images/medal.png"),
+    require("@/assets/images/right-arrow.png"),
+    require("@/assets/images/calendar.png")
+]
 
 export default function useAppBootStrap() {
     const { success, error: migrationError } = useMigrations(db, migrations);
@@ -14,18 +28,6 @@ export default function useAppBootStrap() {
     const [storeSet, setStoreSet] = useState(false)
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
 
-    const localImgs = [
-        require("@/assets/images/arrow-down.png"),
-        require("@/assets/images/arrow-up.png"),
-        require("@/assets/images/checkmark.png"),
-        require("@/assets/images/dots.png"),
-
-        require("@/assets/images/clock.png"),
-        require("@/assets/images/fire.png"),
-        require("@/assets/images/medal.png"),
-        require("@/assets/images/right-arrow.png"),
-        require("@/assets/images/calendar.png")
-    ]
 
     const calendarReroll = async (isCancelled: () => boolean) => {
         const res = await dayReroll()
@@ -45,16 +47,14 @@ export default function useAppBootStrap() {
         }
     }
 
-    const preloadImages = async () => {
-        console.log("doing preloadImgs")
+    const preloadImages = async (isCancelled: () => boolean) => {
+        if (isCancelled()) return;
         try {
-            console.log("try")
             const localPromise = localImgs.map((img) => Asset.fromModule(img).downloadAsync());
             await Promise.all(localPromise)
         } catch {
             console.warn("Preloading assets failed.")
         } finally {
-            console.log("preloadDone")
             setPreloadDone(true)
         }
     }
@@ -71,12 +71,16 @@ export default function useAppBootStrap() {
         }
     }
 
+    useTimeListener(success && rerollDone, () => {
+        void calendarReroll(() => false);
+    });
+
     useEffect(() => {
         if (!success) return;
 
         let cancelled = false;
 
-        (async () => preloadImages())();
+        (async () => preloadImages(() => cancelled))();
         setCurrentDateStore();
         void calendarReroll(() => cancelled);
 

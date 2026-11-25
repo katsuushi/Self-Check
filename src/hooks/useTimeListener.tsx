@@ -1,0 +1,40 @@
+import { localISODate } from "@/helper/helperfn"
+import { useCurrentDate } from "@/stores/currentDate"
+import { useEffect, useRef } from "react"
+import { AppState } from "react-native"
+
+export const useTimeListener = (ready: boolean, callback: () => void) => {
+    const callbackRef = useRef(callback);
+    const lastTime = useRef(localISODate())
+    const updateDate = useCurrentDate.getState().updateDate;
+
+    useEffect(() => {
+        callbackRef.current = callback;
+    }, [callback]);
+
+    useEffect(() => {
+        if (!ready) return;
+        lastTime.current = localISODate()
+
+        const check = async () => {
+            const today = localISODate();
+            if (today === lastTime.current) return;
+            lastTime.current = today;
+            try {
+                await callbackRef.current();
+            } finally {
+                updateDate(today);
+            }
+        };
+
+        const id = setInterval(check, 30000);
+        const sub = AppState.addEventListener("change", (state) => {
+            if (state === "active") check();
+        });
+
+        return () => {
+            clearInterval(id);
+            sub.remove();
+        };
+    }, [ready, updateDate]);
+}
