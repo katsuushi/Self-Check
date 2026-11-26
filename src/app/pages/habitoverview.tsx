@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { deleteHabit } from "@/services/deleteHabit";
@@ -16,6 +16,8 @@ import UnexpectedError from "../components/UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { useFlagsStore } from "@/stores/habitData";
 import { calculateTotalUnits } from "@/helper/helperfn";
+import { getHabit } from "@/services/getHabit";
+import { useCurrentDate } from "@/stores/currentDate";
 
 export default function HabitOverview() {
     const router = useRouter();
@@ -38,6 +40,7 @@ export default function HabitOverview() {
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const [totalH, setTotalH] = useState(totalUnits ? totalUnits : -1)
     const historyCheckout = useFlagsStore((s) => s.flags)
+    const currentDate = useCurrentDate((s) => s.currentDate)
     const [habitData, setHabitData] = useState<HabitData>({
         title: title ?? "",
         description: description ?? "",
@@ -104,6 +107,23 @@ export default function HabitOverview() {
         }
     }
 
+    const refetchHabit = async () => {
+        const res = await getHabit(Number(id));
+        if (res.success) {
+            try {
+                setHabitData((prev) => ({
+                    ...prev,
+                    streak: res.data.streak,
+                    bestStreak: res.data.bestStreak,
+                }))
+            } catch (err) {
+                setSpawnExceptionMessage("Couldn't update habit data, information might be stale.")
+            }
+        } else {
+            setSpawnExceptionMessage(res.error);
+        }
+    }
+
     const createdOn = Number.isNaN(habitData.createdAt.getTime())
         ? "—"
         : habitData.createdAt.toLocaleDateString(undefined, {
@@ -111,6 +131,11 @@ export default function HabitOverview() {
             month: "short",
             day: "numeric",
         });
+
+    useEffect(() => {
+        refetchHabit()
+    }, [currentDate])
+
     return (<>
         <View className="flex-1 bg-[#000]">
 

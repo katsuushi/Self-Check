@@ -3,6 +3,7 @@ import { FlatList, View, Text } from "react-native";
 import CalendarCell, { CALENDAR_GAP, CALENDAR_ROWS } from "./CalendarCell";
 import type { DayStatus, HabitCalendarProps } from "@/types";
 import { isoDateRange } from "@/helper/helperfn";
+import { useCurrentDate } from "@/stores/currentDate";
 
 export default function HabitCalendar({
     displaysDate,
@@ -13,8 +14,9 @@ export default function HabitCalendar({
     targetGoal,
     onEditCell,
 }: HabitCalendarProps) {
-    const cellDates = useMemo(() => isoDateRange(), []);
+    const currentDate = useCurrentDate((s) => s.currentDate)
     const scrollRef = useRef<FlatList>(null);
+    const cellDates = useMemo(() => isoDateRange(), [currentDate]);
 
     const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUNE", "JULY", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
