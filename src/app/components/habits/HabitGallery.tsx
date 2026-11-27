@@ -1,4 +1,5 @@
 import { listHabits } from "@/services/listHabits";
+import { normalizeHabitOptions } from "@/helper/habitOptions";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import HabitBody from "./HabitBody";
@@ -51,8 +52,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
                             completed={habit.completed}
                             streak={habit.streak}
                             bestStreak={habit.bestStreak}
-                            habitType={habit.habitType}
-                            targetGoal={habit.targetGoal}
+                            habitOptions={normalizeHabitOptions(habit.habitOptions)}
                             createdAt={habit.createdAt}
                             habitHistory={habit.habitHistory}
                             updateUI={incrementRefreshKey}

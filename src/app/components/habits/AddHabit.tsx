@@ -28,13 +28,12 @@ export default function AddHabit(props: AddHabitProps) {
             ) : (
                 <CreateHabit
                     onClose={() => setVisible(false)}
-                    onSave={async ({ title, description, color, habitType, targetGoal }) => {
+                    onSave={async ({ title, description, color, habitOptions }) => {
                         const res = await createHabit(
                             title,
                             description,
                             color,
-                            habitType,
-                            targetGoal
+                            habitOptions
                         );
                         if (res.success) {
                             props.updateUI();

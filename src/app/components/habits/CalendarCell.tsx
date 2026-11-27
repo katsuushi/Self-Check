@@ -57,11 +57,10 @@ export default function CalendarCell(props: CellData) {
                 <DayMarkMenu
                     title={dateLabel}
                     subtitle={statusLabel}
-                    habitType={props.habitType}
-                    targetGoal={props.targetGoal}
+                    habitOptions={props.habitOptions}
                     initialAmount={props.measurableValue}
                     warning={
-                        props.habitType === "yesNo" && holdsMeasurable
+                        props.habitOptions.type === "yesNo" && holdsMeasurable
                             ? "Warning: This day holds a value back from when the habit was set as measurable. Editing it now will erase the numerical value from this day and the previous total."
                             : undefined
                     }

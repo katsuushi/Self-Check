@@ -1,25 +1,22 @@
 import { db } from "../db/client"
 import { habit } from "@/db/schema"
 import { eq } from "drizzle-orm"
-import type { HabitType, Success } from "@/types"
+import { normalizeHabitOptions } from "@/helper/habitOptions"
+import type { HabitOptions, Success } from "@/types"
 
 export const updateHabit = async (
     id: number,
     title: string,
     description: string,
     color: string,
-    habitType: HabitType,
-    targetGoal: number
+    habitOptions: HabitOptions
 ): Promise<Success> => {
 
-    if (!id || !title || !color || !habitType) {
+    if (!id || !title || !color || !habitOptions) {
         return { success: false, error: "One of the fields is missing" }
     }
 
-    const normalizedType: HabitType =
-        habitType === "measurable" ? "measurable" : "yesNo"
-    // Keep the target for yesNo habits too; it may be needed later.
-    const normalizedTarget = Number.isFinite(targetGoal) ? targetGoal : 0
+    const normalizedOptions = normalizeHabitOptions(habitOptions)
 
     const res = await db
         .update(habit)
@@ -27,8 +24,7 @@ export const updateHabit = async (
             title: title,
             description: description,
             color: color,
-            habitType: normalizedType,
-            targetGoal: normalizedTarget,
+            habitOptions: normalizedOptions,
         })
         .where(eq(habit.id, id))
     if (res.changes === 0) {

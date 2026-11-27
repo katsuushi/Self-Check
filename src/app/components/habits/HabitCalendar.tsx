@@ -10,8 +10,7 @@ export default function HabitCalendar({
     isClickable,
     cellSize,
     habitHistory,
-    habitType,
-    targetGoal,
+    habitOptions,
     onEditCell,
 }: HabitCalendarProps) {
     const currentDate = useCurrentDate((s) => s.currentDate)
@@ -23,7 +22,7 @@ export default function HabitCalendar({
     const getDayStatus = (date: string): DayStatus => {
         if (!(date in habitHistory)) return 0;
         const value = habitHistory[date];
-        if (value === true || typeof value !== "boolean" && value >= targetGoal) return 1;
+        if (value === true || typeof value !== "boolean" && value >= habitOptions.targetGoal) return 1;
         if (value === false) return 2;
         return 0;
     }
@@ -85,8 +84,7 @@ export default function HabitCalendar({
                                 cellSize={cellSize}
                                 date={cellData}
                                 status={getDayStatus(cellData)}
-                                habitType={habitType}
-                                targetGoal={targetGoal}
+                                habitOptions={habitOptions}
                                 measurableValue={getMeasurableAmount(cellData)}
                                 onEditCell={onEditCell}
                             />

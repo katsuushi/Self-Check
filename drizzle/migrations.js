@@ -14,6 +14,8 @@ import m0009 from './0009_repair_habit_history.sql';
 import m0010 from './0010_careful_bromley.sql';
 import m0011 from './0011_optimal_guardian.sql';
 import m0012 from './0012_yummy_guardian.sql';
+import m0013 from './0013_add_habit_config.sql';
+import m0014 from './0014_drop_config_cols.sql';
 
   export default {
     journal,
@@ -30,7 +32,9 @@ m0008,
 m0009,
 m0010,
 m0011,
-m0012
+m0012,
+m0013,
+m0014
     }
   }
   

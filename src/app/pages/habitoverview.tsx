@@ -16,6 +16,7 @@ import UnexpectedError from "../components/UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
 import { useFlagsStore } from "@/stores/habitData";
 import { calculateTotalUnits } from "@/helper/helperfn";
+import { parseHabitOptions } from "@/helper/habitOptions";
 import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
 
@@ -29,8 +30,7 @@ export default function HabitOverview() {
         description,
         streak,
         bestStreak,
-        habitType,
-        targetGoal,
+        habitOptions,
         createdAt,
         totalUnits
     } = useLocalSearchParams<HabitOverviewParams>();
@@ -45,8 +45,7 @@ export default function HabitOverview() {
         title: title ?? "",
         description: description ?? "",
         color: color ?? "#22d3ee",
-        habitType: habitType === "measurable" ? "measurable" : "yesNo",
-        targetGoal: Number(targetGoal) || 0,
+        habitOptions: parseHabitOptions(habitOptions),
         habitHistory: historyCheckout,
         streak: Number(streak) || 0,
         bestStreak: Number(bestStreak) || 0,
@@ -56,16 +55,14 @@ export default function HabitOverview() {
         title,
         description,
         color,
-        habitType,
-        targetGoal,
+        habitOptions,
     }: HabitFormValues) => {
         const res = await updateHabit(
             Number(id),
             title,
             description,
             color,
-            habitType,
-            targetGoal
+            habitOptions
         );
         if (res.success) {
             setHabitData((prev) => ({
@@ -73,8 +70,7 @@ export default function HabitOverview() {
                 title,
                 description,
                 color,
-                habitType,
-                targetGoal,
+                habitOptions,
             }));
             return true;
         }
@@ -248,7 +244,7 @@ export default function HabitOverview() {
                             </Text>
                         </View>
                     </View>
-                    {habitData.habitType === "measurable" ?
+                    {habitData.habitOptions.type === "measurable" ?
                         <View className="flex-row justify-evenly items-center mt-8">
                             <View className="flex-1 items-center">
                                 <View className="flex-row items-center gap-x-2">
@@ -278,12 +274,11 @@ export default function HabitOverview() {
                         isClickable
                         cellSize={28}
                         habitHistory={habitData.habitHistory}
-                        habitType={habitData.habitType}
-                        targetGoal={habitData.targetGoal}
+                        habitOptions={habitData.habitOptions}
                         onEditCell={updateCells}
                     />
 
-                    {habitData.habitType === "measurable" && (
+                    {habitData.habitOptions.type === "measurable" && (
                         <>
                             <Text className="text-white text-2xl font-bold mb-4">Total</Text>
                             <HabitCalendar
@@ -291,8 +286,7 @@ export default function HabitOverview() {
                                 isClickable
                                 cellSize={22}
                                 habitHistory={habitData.habitHistory}
-                                habitType={habitData.habitType}
-                                targetGoal={habitData.targetGoal}
+                                habitOptions={habitData.habitOptions}
                                 onEditCell={updateCells}
                             />
 
@@ -310,8 +304,7 @@ export default function HabitOverview() {
                     initialTitle={habitData.title}
                     initialDescription={habitData.description}
                     initialColor={habitData.color}
-                    initialType={habitData.habitType}
-                    initialTarget={habitData.targetGoal}
+                    initialOptions={habitData.habitOptions}
                     onClose={() => setEditingHabit(false)}
                     onSave={onUpdate}
                 />

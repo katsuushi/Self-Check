@@ -5,8 +5,7 @@ import type { DayMarkMenuProps, DayStatus } from "@/types";
 export default function DayMarkMenu({
     title,
     subtitle,
-    habitType,
-    targetGoal,
+    habitOptions,
     initialAmount,
     warning,
     onClose,
@@ -21,7 +20,7 @@ export default function DayMarkMenu({
     const parsedMeasureValue = Number(trimmedMeasureValue);
     const isMeasureValueValid =
         trimmedMeasureValue !== "" && Number.isFinite(parsedMeasureValue) && parsedMeasureValue > 0;
-    const isMeasurable = habitType === "measurable";
+    const isMeasurable = habitOptions.type === "measurable";
 
     const submit = async (value: DayStatus) => {
         const amount = isMeasurable && value === 1 ? parsedMeasureValue : undefined;
@@ -45,7 +44,7 @@ export default function DayMarkMenu({
                     </Text>
                     {isMeasurable ? (
                         <Text className="mt-1 text-center text-xs text-white/50">
-                            Target: {targetGoal}
+                            Target: {habitOptions.targetGoal}
                         </Text>
                     ) : subtitle ? (
                         <Text className="mt-1 text-center text-xs text-white/50">

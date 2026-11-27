@@ -4,6 +4,11 @@ export type HabitHistory = Record<string, HabitHistoryValue>;
 export type HabitHistoryValue = boolean | number;
 export type DayStatus = 0 | 1 | 2;
 export type HabitType = "yesNo" | "measurable";
+// JSON shape of the habitOptions column. `type` replaces the old habitType column.
+export type HabitOptions = {
+    type: HabitType;
+    targetGoal: number;
+};
 export type HabitRow = typeof import("@/db/schema").habit.$inferSelect;
 export type Habit = HabitRow;
 
@@ -30,8 +35,7 @@ export type HabitFormValues = {
     title: string;
     description: string;
     color: string;
-    habitType: HabitType;
-    targetGoal: number;
+    habitOptions: HabitOptions;
 };
 
 export type CreateHabitProps = {
@@ -39,8 +43,7 @@ export type CreateHabitProps = {
     initialTitle?: string;
     initialDescription?: string;
     initialColor?: string;
-    initialType?: HabitType;
-    initialTarget?: number;
+    initialOptions?: HabitOptions;
     onClose: () => void;
     onSave: (values: HabitFormValues) => Promise<boolean> | boolean;
 };
@@ -60,8 +63,7 @@ export type HabitTypeSelectProps = {
 export type DayMarkMenuProps = {
     title: string;
     subtitle?: string;
-    habitType: HabitType;
-    targetGoal: number;
+    habitOptions: HabitOptions;
     initialAmount?: number;
     warning?: string;
     onClose: () => void;
@@ -90,8 +92,7 @@ export type HabitBodyProps = {
     completed: boolean;
     streak: number;
     bestStreak: number;
-    habitType: HabitType;
-    targetGoal: number;
+    habitOptions: HabitOptions;
     createdAt: Date;
     habitHistory: HabitHistory;
     updateUI: () => void;
@@ -107,8 +108,7 @@ export type HabitData = {
     title: string;
     description: string;
     color: string;
-    habitType: HabitType;
-    targetGoal: number;
+    habitOptions: HabitOptions;
     habitHistory: HabitHistory;
     streak: number;
     bestStreak: number
@@ -124,8 +124,7 @@ export type HabitOverviewParams = {
     completed: string;
     streak: string;
     bestStreak: string;
-    habitType?: string;
-    targetGoal?: string;
+    habitOptions?: string;
     createdAt: string;
     totalUnits?: string;
 };
@@ -136,8 +135,7 @@ export type HabitCalendarProps = {
     isClickable: boolean;
     cellSize: number;
     habitHistory: HabitHistory;
-    habitType: HabitType;
-    targetGoal: number;
+    habitOptions: HabitOptions;
     onEditCell: (date: string, value: DayStatus, amount?: number) => void;
 };
 
@@ -147,8 +145,7 @@ export type CellData = {
     cellSize: number;
     date: string;
     status: DayStatus;
-    habitType: HabitType;
-    targetGoal: number;
+    habitOptions: HabitOptions;
     measurableValue?: number;
     onEditCell: (date: string, status: DayStatus, amount?: number) => void;
 };

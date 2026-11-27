@@ -16,8 +16,7 @@ const makeRow = (overrides: Record<string, unknown> = {}): Record<string, unknow
     title: "Test habit",
     description: null,
     color: "#22d3ee",
-    habitType: "yesNo",
-    targetGoal: 0,
+    habitOptions: { type: "yesNo", targetGoal: 0 },
     completed: false,
     latestMark: new Date(2026, 10, 5, 12),
     prevLatestMark: new Date(2026, 10, 1, 12),
@@ -68,7 +67,7 @@ describe("editPastDay", () => {
     });
 
     it("stores a measurable amount and completes the habit when it meets the target", async () => {
-        fakeDb.reset([makeRow({ habitType: "measurable", targetGoal: 5 })]);
+        fakeDb.reset([makeRow({ habitOptions: { type: "measurable", targetGoal: 5 } })]);
 
         const result = await editPastDay(1, "2026-11-05", 1, 5);
 
@@ -94,8 +93,7 @@ describe("editPastDay", () => {
     it("stores a below-target amount and clears today's completion", async () => {
         fakeDb.reset([
             makeRow({
-                habitType: "measurable",
-                targetGoal: 5,
+                habitOptions: { type: "measurable", targetGoal: 5 },
                 completed: true,
                 habitHistory: { "2026-11-05": true },
             }),
@@ -216,7 +214,7 @@ describe("editPastDay", () => {
     });
 
     it("rejects a measurable completion without a valid amount", async () => {
-        fakeDb.reset([makeRow({ habitType: "measurable", targetGoal: 5 })]);
+        fakeDb.reset([makeRow({ habitOptions: { type: "measurable", targetGoal: 5 } })]);
 
         const result = await editPastDay(1, "2026-11-05", 1);
 
@@ -228,7 +226,7 @@ describe("editPastDay", () => {
     });
 
     it("rejects a non-positive measurable amount", async () => {
-        fakeDb.reset([makeRow({ habitType: "measurable", targetGoal: 5 })]);
+        fakeDb.reset([makeRow({ habitOptions: { type: "measurable", targetGoal: 5 } })]);
 
         const result = await editPastDay(1, "2026-11-05", 1, -1);
 

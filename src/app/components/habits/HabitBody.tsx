@@ -20,8 +20,7 @@ export default function HabitBody({
     completed,
     streak,
     bestStreak,
-    habitType,
-    targetGoal,
+    habitOptions,
     createdAt,
     habitHistory,
     updateUI
@@ -51,7 +50,7 @@ export default function HabitBody({
     }
 
     const onMark = async () => {
-        if (habitType === "measurable") {
+        if (habitOptions.type === "measurable") {
             openMeasurableMark();
             return;
         }
@@ -75,11 +74,10 @@ export default function HabitBody({
                 completed: String(completed),
                 streak: streak,
                 bestStreak: bestStreak,
-                habitType: habitType,
-                targetGoal: String(targetGoal),
+                habitOptions: JSON.stringify(habitOptions),
                 createdAt: createdAt.toISOString(),
                 habitHistory: JSON.stringify(habitHistory),
-                totalUnits: (habitType === "measurable" ? calculateTotalUnits(habitHistory) : -1)
+                totalUnits: (habitOptions.type === "measurable" ? calculateTotalUnits(habitHistory) : -1)
             }
         })
     }
@@ -101,7 +99,7 @@ export default function HabitBody({
                         className={`w-10 h-10 rounded-full flex items-center justify-center
                             `}
                         accessibilityLabel={
-                            habitType === "measurable"
+                            habitOptions.type === "measurable"
                                 ? "Open measurable mark menu"
                                 : completed
                                     ? "Mark incomplete"
@@ -126,8 +124,7 @@ export default function HabitBody({
             {markMenuOpen && (
                 <DayMarkMenu
                     title={title}
-                    habitType={habitType}
-                    targetGoal={targetGoal}
+                    habitOptions={habitOptions}
                     initialAmount={initialMeasurableAmount}
                     onClose={() => setMarkMenuOpen(false)}
                     onSubmit={submitMark}
@@ -144,8 +141,7 @@ export default function HabitBody({
                             isClickable={false}
                             cellSize={16}
                             habitHistory={habitHistory}
-                            habitType={habitType}
-                            targetGoal={targetGoal}
+                            habitOptions={habitOptions}
                             onEditCell={() => console.log("hello world")}
                         />
 

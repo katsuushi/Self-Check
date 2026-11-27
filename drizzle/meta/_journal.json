@@ -92,6 +92,20 @@
       "when": 1793564147402,
       "tag": "0012_yummy_guardian",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795807470465,
+      "tag": "0013_add_habit_config",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1795807673773,
+      "tag": "0014_drop_config_cols",
+      "breakpoints": true
     }
   ]
 }

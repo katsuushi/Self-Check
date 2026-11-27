@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm"
 import type { DayStatus, ReturnFromEditDay } from "@/types"
 import { applyHistoryValue, localISODate, isValidISODate } from "@/helper/helperfn"
 import { calculateNewStreak } from "@/helper/calculateNewStreak"
+import { normalizeHabitOptions } from "@/helper/habitOptions"
 
 export const editPastDay = async (id: number, date: string, value: DayStatus, amount?: number): Promise<ReturnFromEditDay> => {
     if (!id || !date) return { success: false, error: "Id / Date value hasn't be put or is invalid" }
@@ -13,14 +14,16 @@ export const editPastDay = async (id: number, date: string, value: DayStatus, am
         return db.transaction((tx) => {
             const [row] = tx.select().from(habit).where(eq(habit.id, id)).all();
             if (!row) return { success: false, error: "No habit found with the requested id." }
+            const habitOptions = normalizeHabitOptions(row.habitOptions);
+            const isMeasurable = habitOptions.type === "measurable";
             if (
-                row.habitType === "measurable" &&
+                isMeasurable &&
                 value === 1 &&
                 (amount === undefined || !Number.isFinite(amount) || amount <= 0)
             ) return { success: false, error: "Habit is measurable, but the amount is invalid." }
 
             const amountToStore =
-                row.habitType === "measurable" &&
+                isMeasurable &&
                     value === 1 &&
                     amount !== undefined &&
                     Number.isFinite(amount) &&
@@ -33,8 +36,8 @@ export const editPastDay = async (id: number, date: string, value: DayStatus, am
             if (date === today) {
                 if (value !== 1) {
                     newCompleted = false;
-                } else if (row.habitType === "measurable") {
-                    newCompleted = amount !== undefined && amount >= row.targetGoal;
+                } else if (isMeasurable) {
+                    newCompleted = amount !== undefined && amount >= habitOptions.targetGoal;
                 } else {
                     newCompleted = true;
                 }
@@ -49,7 +52,7 @@ export const editPastDay = async (id: number, date: string, value: DayStatus, am
             }
 
             try {
-                const newStreaks = calculateNewStreak(newHistory, row.createdAt, (row.habitType === "measurable" ? row.targetGoal : 0))
+                const newStreaks = calculateNewStreak(newHistory, row.createdAt, (isMeasurable ? habitOptions.targetGoal : 0))
                 tx.update(habit).set({ completed: newCompleted, latestMark: newLatestMark, streak: newStreaks.newStreak, bestStreak: newStreaks.newBestStreak, habitHistory: newHistory }).where(eq(habit.id, id)).run()
                 return { success: true, data: { newStreak: newStreaks.newStreak, newBestStreak: newStreaks.newBestStreak, newHistory: newHistory } }
             } catch {

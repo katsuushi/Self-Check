@@ -1,21 +1,20 @@
 import { db } from "../db/client"
 import { habit } from "@/db/schema"
-import type { HabitType, Success } from "@/types"
+import { normalizeHabitOptions } from "@/helper/habitOptions"
+import type { HabitOptions, Success } from "@/types"
 
 export const createHabit = async (
     title: string,
     description: string,
     color: string,
-    habitType: HabitType,
-    targetGoal: number
+    habitOptions: HabitOptions
 ): Promise<Success> => {
 
-    if (!title || !color || !habitType) {
+    if (!title || !color || !habitOptions) {
         return { success: false, error: "One of the fields is missing" }
     }
 
-    const normalizedType: HabitType = habitType === "measurable" ? "measurable" : "yesNo"
-    const normalizedTarget = Number.isFinite(targetGoal) ? targetGoal : 0
+    const normalizedOptions = normalizeHabitOptions(habitOptions)
 
     const date = new Date()
     try {
@@ -23,12 +22,11 @@ export const createHabit = async (
             title: title,
             description: description,
             color: color,
-            habitType: normalizedType,
-            targetGoal: normalizedTarget,
             latestMark: date,
             prevLatestMark: date,
             createdAt: date,
             habitHistory: {},
+            habitOptions: normalizedOptions
         })
     } catch (error) {
         return { success: false, error: "Inserting into database failed" }

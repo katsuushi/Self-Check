@@ -9,8 +9,7 @@ export default function CreateHabit({
     initialTitle = "",
     initialDescription = "",
     initialColor = DEFAULT_COLOR,
-    initialType = DEFAULT_HABIT_TYPE,
-    initialTarget = 0,
+    initialOptions = { type: DEFAULT_HABIT_TYPE, targetGoal: 0 },
     onClose,
     onSave,
 }: CreateHabitProps) {
@@ -18,9 +17,9 @@ export default function CreateHabit({
     const [description, setDescription] = useState(initialDescription);
     const [color, setColor] = useState(initialColor);
     const [habitType, setHabitType] = useState<HabitType>(
-        initialType === "measurable" ? "measurable" : DEFAULT_HABIT_TYPE
+        initialOptions.type === "measurable" ? "measurable" : DEFAULT_HABIT_TYPE
     );
-    const [target, setTarget] = useState(initialTarget ? String(initialTarget) : "");
+    const [target, setTarget] = useState(initialOptions.targetGoal ? String(initialOptions.targetGoal) : "");
 
     const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0);
 
@@ -31,8 +30,10 @@ export default function CreateHabit({
             title,
             description,
             color,
-            habitType,
-            targetGoal,
+            habitOptions: {
+                type: habitType,
+                targetGoal,
+            },
         });
         if (success) onClose();
     };
