@@ -4,6 +4,7 @@ export type HabitHistory = Record<string, HabitHistoryValue>;
 export type HabitHistoryValue = boolean | number;
 export type DayStatus = 0 | 1 | 2;
 export type HabitType = "yesNo" | "measurable";
+export type HabitFrequency = "amount" | "specificDays" | "everyday";
 // JSON shape of the habitOptions column. `type` replaces the old habitType column.
 export type HabitOptions = {
     type: HabitType;
@@ -57,6 +58,12 @@ export type ColorPickerProps = {
 export type HabitTypeSelectProps = {
     value: HabitType;
     onChange: (value: HabitType) => void;
+    label?: string;
+};
+
+export type FrequencySelectProps = {
+    value: HabitFrequency;
+    onChange: (value: HabitFrequency) => void;
     label?: string;
 };
 

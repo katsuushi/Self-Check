@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
+import { Image } from "expo-image";
 import ColorPicker, { DEFAULT_COLOR } from "../ColorPicker";
 import HabitTypeSelect, { DEFAULT_HABIT_TYPE } from "./HabitTypeSelect";
-import type { CreateHabitProps, HabitType } from "@/types";
+import FrequencySelect, { DEFAULT_HABIT_FREQUENCY } from "./FrequencySelect";
+import type { CreateHabitProps, HabitFrequency, HabitType } from "@/types";
 
 export default function CreateHabit({
     isEditing = false,
@@ -20,6 +22,8 @@ export default function CreateHabit({
         initialOptions.type === "measurable" ? "measurable" : DEFAULT_HABIT_TYPE
     );
     const [target, setTarget] = useState(initialOptions.targetGoal ? String(initialOptions.targetGoal) : "");
+    const [frequency, setFrequency] = useState<HabitFrequency>(DEFAULT_HABIT_FREQUENCY);
+    const [frequencyAmount, setFrequencyAmount] = useState("");
 
     const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0);
 
@@ -118,6 +122,48 @@ export default function CreateHabit({
                                 keyboardType="decimal-pad"
                                 className="h-14 rounded-xl bg-[#000] px-4 text-base text-white"
                             />
+                        </View>
+                    )}
+                </View>
+
+                <View className="mt-4 flex-row gap-4">
+                    <View className="flex-1">
+                        <FrequencySelect value={frequency} onChange={setFrequency} />
+                    </View>
+
+                    {frequency === "amount" && (
+                        <View className="w-24">
+                            <Text className="text-xs text-white/90 font-bold uppercase mb-2">
+                                Amount
+                            </Text>
+                            <TextInput
+                                value={frequencyAmount}
+                                onChangeText={(text) =>
+                                    setFrequencyAmount(text.replace(/[^0-9.]/g, ""))
+                                }
+                                placeholder="1, 2"
+                                placeholderTextColor="#6b7280"
+                                keyboardType="decimal-pad"
+                                className="h-14 rounded-xl bg-[#000] px-4 text-base text-white"
+                            />
+                        </View>
+                    )}
+
+                    {frequency === "specificDays" && (
+                        <View className="w-24">
+                            <Text className="text-xs text-white/90 font-bold uppercase mb-2">
+                                Days
+                            </Text>
+                            <Pressable
+                                className="h-14 items-center justify-center rounded-xl bg-[#000] active:bg-white/10"
+                                accessibilityRole="button"
+                                accessibilityLabel="Choose specific days"
+                            >
+                                <Image
+                                    source={require("@/assets/images/dots.png")}
+                                    style={{ width: 16, height: 16 }}
+                                />
+                            </Pressable>
                         </View>
                     )}
                 </View>
