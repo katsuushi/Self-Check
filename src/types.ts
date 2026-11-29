@@ -9,6 +9,10 @@ export type HabitFrequency = "amount" | "specificDays" | "everyday";
 export type HabitOptions = {
     type: HabitType;
     targetGoal: number;
+    frequencyType: HabitFrequency;
+    frequencyAmount: number;
+    logDays: Array<number>
+
 };
 export type HabitRow = typeof import("@/db/schema").habit.$inferSelect;
 export type Habit = HabitRow;

@@ -11,7 +11,7 @@ export default function CreateHabit({
     initialTitle = "",
     initialDescription = "",
     initialColor = DEFAULT_COLOR,
-    initialOptions = { type: DEFAULT_HABIT_TYPE, targetGoal: 0 },
+    initialOptions = { type: DEFAULT_HABIT_TYPE, targetGoal: 0, frequencyType: DEFAULT_HABIT_FREQUENCY, frequencyAmount: 0, logDays: [] },
     onClose,
     onSave,
 }: CreateHabitProps) {
@@ -23,8 +23,8 @@ export default function CreateHabit({
     );
     const [target, setTarget] = useState(initialOptions.targetGoal ? String(initialOptions.targetGoal) : "");
     const [frequency, setFrequency] = useState<HabitFrequency>(DEFAULT_HABIT_FREQUENCY);
-    const [frequencyAmount, setFrequencyAmount] = useState("");
-
+    const [frequencyAmount, setFrequencyAmount] = useState(0)
+    const [logDays, setLogDays] = useState([])
     const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0);
 
     const save = async () => {
@@ -36,7 +36,10 @@ export default function CreateHabit({
             color,
             habitOptions: {
                 type: habitType,
-                targetGoal,
+                targetGoal: targetGoal,
+                frequencyType: frequency,
+                frequencyAmount: frequencyAmount,
+                logDays: logDays
             },
         });
         if (success) onClose();
@@ -137,9 +140,9 @@ export default function CreateHabit({
                                 Amount
                             </Text>
                             <TextInput
-                                value={frequencyAmount}
+                                value={String(frequencyAmount)}
                                 onChangeText={(text) =>
-                                    setFrequencyAmount(text.replace(/[^0-9.]/g, ""))
+                                    setFrequencyAmount(Number(text.replace(/[^0-9.]/g, "")))
                                 }
                                 placeholder="1, 2"
                                 placeholderTextColor="#6b7280"
