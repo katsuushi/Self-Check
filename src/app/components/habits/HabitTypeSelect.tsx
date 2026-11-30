@@ -1,23 +1,7 @@
 import { useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import type { HabitType, HabitTypeSelectProps } from "@/types";
-
-export const DEFAULT_HABIT_TYPE: HabitType = "yesNo";
-
-const OPTIONS: { label: string; value: HabitType; description: string }[] = [
-    {
-        label: "Yes/No",
-        value: "yesNo",
-        description:
-            "You can only mark the habit as completed/not completed.",
-    },
-    {
-        label: "Measurable",
-        value: "measurable",
-        description:
-            `You input a target value and the amount you've done each day, e.g. target is 10 pages/day, each day you input the number of pages you read. Habit is marked as "completed" when the input is equal or greater to the target value.`,
-    },
-];
+import { HABIT_TYPE_OPTIONS } from "@/helper/habitOptions";
 
 export default function HabitTypeSelect({
     value,
@@ -26,7 +10,7 @@ export default function HabitTypeSelect({
 }: HabitTypeSelectProps) {
     const [menuOpen, setMenuOpen] = useState(false);
     const selectedLabel =
-        OPTIONS.find((option) => option.value === value)?.label ?? "Yes/No";
+        HABIT_TYPE_OPTIONS.find((option) => option.value === value)?.label ?? "Yes/No";
 
     const selectType = (nextValue: HabitType) => {
         onChange(nextValue);
@@ -68,7 +52,7 @@ export default function HabitTypeSelect({
                             </Text>
 
                             <View className="mt-4 gap-2">
-                                {OPTIONS.map((option) => {
+                                {HABIT_TYPE_OPTIONS.map((option) => {
                                     const selected = option.value === value;
 
                                     return (

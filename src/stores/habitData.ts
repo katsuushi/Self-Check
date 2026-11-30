@@ -1,14 +1,17 @@
-import type { HabitHistory } from "@/types";
+import type { HabitHistory, HabitOptions } from "@/types";
 import { create } from "zustand";
 
-type FlagsStore = {
-    flags: HabitHistory,
-    setFlags: (flags: HabitHistory) => void;
-    reset: () => void;
+type HabitDataStore = {
+    history: HabitHistory,
+    options: HabitOptions,
+    setHistory: (history: HabitHistory) => void;
+    setOptions: (options: HabitOptions) => void;
+
 };
 
-export const useFlagsStore = create<FlagsStore>((set) => ({
-    flags: {},
-    setFlags: (flags) => set({ flags }),
-    reset: () => set({ flags: {} }),
+export const useHabitDataStore = create<HabitDataStore>((set) => ({
+    history: {},
+    options: { type: "yesNo", targetGoal: 0, frequencyType: "everyday", frequencyAmount: 0, logDays: [] },
+    setHistory: (history) => set({ history }),
+    setOptions: (options) => set({ options }),
 }));

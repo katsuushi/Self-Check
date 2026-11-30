@@ -16,7 +16,12 @@ export default function HabitGallery(props: HabitDisplayProps) {
 
     const getHabits = useCallback(async () => {
         const res = await listHabits()
-        if (res.success) setHabits(res.data)
+        if (res.success) {
+            setHabits(res.data)
+            for (let i = 0; i < res.data.length; i++) {
+                console.log(res.data[i].habitOptions)
+            }
+        }
         else setSpawnExceptionMessage(res.error)
     }, [])
 

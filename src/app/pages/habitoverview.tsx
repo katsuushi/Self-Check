@@ -14,11 +14,11 @@ import type {
 import HabitCalendar from "../components/habits/HabitCalendar";
 import UnexpectedError from "../components/UnexpectedError";
 import { editPastDay } from "@/services/editPastDay";
-import { useFlagsStore } from "@/stores/habitData";
 import { calculateTotalUnits } from "@/helper/helperfn";
-import { parseHabitOptions } from "@/helper/habitOptions";
+import { normalizeHabitOptions } from "@/helper/habitOptions";
 import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
+import { useHabitDataStore } from "@/stores/habitData";
 
 export default function HabitOverview() {
     const router = useRouter();
@@ -30,7 +30,6 @@ export default function HabitOverview() {
         description,
         streak,
         bestStreak,
-        habitOptions,
         createdAt,
         totalUnits
     } = useLocalSearchParams<HabitOverviewParams>();
@@ -39,13 +38,14 @@ export default function HabitOverview() {
     const [editingHabit, setEditingHabit] = useState(false)
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const [totalH, setTotalH] = useState(totalUnits ? totalUnits : -1)
-    const historyCheckout = useFlagsStore((s) => s.flags)
     const currentDate = useCurrentDate((s) => s.currentDate)
+    const historyCheckout = useHabitDataStore((s) => s.history)
+    const optionsCheckout = useHabitDataStore((s) => s.options)
     const [habitData, setHabitData] = useState<HabitData>({
         title: title ?? "",
         description: description ?? "",
         color: color ?? "#22d3ee",
-        habitOptions: parseHabitOptions(habitOptions),
+        habitOptions: optionsCheckout,
         habitHistory: historyCheckout,
         streak: Number(streak) || 0,
         bestStreak: Number(bestStreak) || 0,
@@ -70,7 +70,7 @@ export default function HabitOverview() {
                 title,
                 description,
                 color,
-                habitOptions,
+                habitOptions: normalizeHabitOptions(habitOptions),
             }));
             return true;
         }
@@ -93,11 +93,12 @@ export default function HabitOverview() {
         if (res.success) {
             setHabitData((prev) => ({
                 ...prev,
+                habitOptions: normalizeHabitOptions(prev.habitOptions),
                 habitHistory: res.data.newHistory,
                 streak: res.data.newStreak,
                 bestStreak: res.data.newBestStreak
             }))
-            setTotalH(calculateTotalUnits(res.data.newHistory))
+            setTotalH(habitData.habitOptions.type === "measurable" ? calculateTotalUnits(res.data.newHistory) : -1)
         } else {
             setSpawnExceptionMessage(res.error)
         }
@@ -107,11 +108,15 @@ export default function HabitOverview() {
         const res = await getHabit(Number(id));
         if (res.success) {
             try {
+                const habitOptions = res.data.habitOptions;
                 setHabitData((prev) => ({
                     ...prev,
+                    habitOptions,
+                    habitHistory: res.data.habitHistory,
                     streak: res.data.streak,
                     bestStreak: res.data.bestStreak,
                 }))
+                setTotalH(habitOptions.type === "measurable" ? calculateTotalUnits(res.data.habitHistory) : -1)
             } catch (err) {
                 setSpawnExceptionMessage("Couldn't update habit data, information might be stale.")
             }
@@ -198,7 +203,7 @@ export default function HabitOverview() {
                                 <Image
                                     source={require("../../../assets/images/fire.png")}
                                     style={{ width: 24, height: 24 }}
-                                    resizeMode="contain"
+                                    contentFit="contain"
                                 />
                                 <Text className="text-2xl font-bold text-white">
                                     {habitData.streak}
@@ -214,7 +219,7 @@ export default function HabitOverview() {
                                 <Image
                                     source={require("../../../assets/images/medal.png")}
                                     style={{ width: 24, height: 24 }}
-                                    resizeMode="contain"
+                                    contentFit="contain"
                                 />
                                 <Text className="text-2xl font-bold text-white">
                                     {habitData.bestStreak}
@@ -230,7 +235,7 @@ export default function HabitOverview() {
                                 <Image
                                     source={require("../../../assets/images/calendar.png")}
                                     style={{ width: 28, height: 28 }}
-                                    resizeMode="contain"
+                                    contentFit="contain"
                                 />
                                 <Text
                                     className="text-xs font-bold text-white"
@@ -251,7 +256,7 @@ export default function HabitOverview() {
                                     <Image
                                         source={require("../../../assets/images/clock.png")}
                                         style={{ width: 24, height: 24 }}
-                                        resizeMode="contain"
+                                        contentFit="contain"
                                     />
                                     <Text className="text-2xl font-bold text-white">
                                         {totalH}

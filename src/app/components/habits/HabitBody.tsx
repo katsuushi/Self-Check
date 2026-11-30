@@ -8,7 +8,7 @@ import { editPastDay } from "@/services/editPastDay";
 import { onMarkHabit } from "@/services/onMarkHabit"
 import { calculateTotalUnits, localISODate } from "@/helper/helperfn";
 import type { DayStatus, HabitBodyProps } from "@/types";
-import { useFlagsStore } from "@/stores/habitData";
+import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
 import { Background } from "expo-router/build/react-navigation";
 
@@ -63,7 +63,8 @@ export default function HabitBody({
     }
 
     const onOverview = () => {
-        useFlagsStore.getState().setFlags(habitHistory)
+        useHabitDataStore.getState().setHistory(habitHistory)
+        useHabitDataStore.getState().setOptions(habitOptions)
         router.push({
             pathname: '/pages/habitoverview',
             params: {
@@ -74,9 +75,7 @@ export default function HabitBody({
                 completed: String(completed),
                 streak: streak,
                 bestStreak: bestStreak,
-                habitOptions: JSON.stringify(habitOptions),
                 createdAt: createdAt.toISOString(),
-                habitHistory: JSON.stringify(habitHistory),
                 totalUnits: (habitOptions.type === "measurable" ? calculateTotalUnits(habitHistory) : -1)
             }
         })

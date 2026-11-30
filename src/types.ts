@@ -5,7 +5,7 @@ export type HabitHistoryValue = boolean | number;
 export type DayStatus = 0 | 1 | 2;
 export type HabitType = "yesNo" | "measurable";
 export type HabitFrequency = "amount" | "specificDays" | "everyday";
-// JSON shape of the habitOptions column. `type` replaces the old habitType column.
+export type HabitWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type HabitOptions = {
     type: HabitType;
     targetGoal: number;
@@ -69,6 +69,12 @@ export type FrequencySelectProps = {
     value: HabitFrequency;
     onChange: (value: HabitFrequency) => void;
     label?: string;
+};
+
+export type SpecificDaysMenuProps = {
+    selectedDays: HabitWeekday[];
+    onClose: () => void;
+    onSave: (days: HabitWeekday[]) => void;
 };
 
 export type DayMarkMenuProps = {

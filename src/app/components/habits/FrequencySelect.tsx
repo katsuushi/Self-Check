@@ -1,30 +1,7 @@
 import { useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import type { FrequencySelectProps, HabitFrequency } from "@/types";
-
-export const DEFAULT_HABIT_FREQUENCY: HabitFrequency = "everyday";
-
-const OPTIONS: { label: string; value: HabitFrequency; description: string }[] = [
-    {
-        label: "Everyday",
-        value: "everyday",
-        description:
-            "Log this habit everyday, without exceptions.",
-    },
-
-    {
-        label: "Amount",
-        value: "amount",
-        description:
-            "Choose how much times per week should this habit be done (Days where you do not need to do the habit will be highlighted).",
-    },
-    {
-        label: "Specific days",
-        value: "specificDays",
-        description:
-            "Choose which days of the week this habit should be done.",
-    },
-];
+import { HABIT_FREQUENCY_OPTIONS } from "@/helper/habitOptions";
 
 export default function FrequencySelect({
     value,
@@ -33,7 +10,7 @@ export default function FrequencySelect({
 }: FrequencySelectProps) {
     const [menuOpen, setMenuOpen] = useState(false);
     const selectedLabel =
-        OPTIONS.find((option) => option.value === value)?.label ?? "Amount";
+        HABIT_FREQUENCY_OPTIONS.find((option) => option.value === value)?.label ?? "Amount";
 
     const selectFrequency = (nextValue: HabitFrequency) => {
         onChange(nextValue);
@@ -75,7 +52,7 @@ export default function FrequencySelect({
                             </Text>
 
                             <View className="mt-4 gap-2">
-                                {OPTIONS.map((option) => {
+                                {HABIT_FREQUENCY_OPTIONS.map((option) => {
                                     const selected = option.value === value;
 
                                     return (

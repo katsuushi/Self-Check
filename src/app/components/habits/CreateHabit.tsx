@@ -2,16 +2,18 @@ import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import ColorPicker, { DEFAULT_COLOR } from "../ColorPicker";
-import HabitTypeSelect, { DEFAULT_HABIT_TYPE } from "./HabitTypeSelect";
-import FrequencySelect, { DEFAULT_HABIT_FREQUENCY } from "./FrequencySelect";
-import type { CreateHabitProps, HabitFrequency, HabitType } from "@/types";
+import HabitTypeSelect from "./HabitTypeSelect";
+import FrequencySelect from "./FrequencySelect";
+import SpecificDaysMenu from "./SpecificDaysMenu";
+import { DEFAULT_HABIT_OPTIONS, DEFAULT_HABIT_FREQUENCY, DEFAULT_HABIT_TYPE } from "@/helper/habitOptions";
+import type { CreateHabitProps, HabitFrequency, HabitType, HabitWeekday } from "@/types";
 
 export default function CreateHabit({
     isEditing = false,
     initialTitle = "",
     initialDescription = "",
     initialColor = DEFAULT_COLOR,
-    initialOptions = { type: DEFAULT_HABIT_TYPE, targetGoal: 0, frequencyType: DEFAULT_HABIT_FREQUENCY, frequencyAmount: 0, logDays: [] },
+    initialOptions = DEFAULT_HABIT_OPTIONS,
     onClose,
     onSave,
 }: CreateHabitProps) {
@@ -22,10 +24,15 @@ export default function CreateHabit({
         initialOptions.type === "measurable" ? "measurable" : DEFAULT_HABIT_TYPE
     );
     const [target, setTarget] = useState(initialOptions.targetGoal ? String(initialOptions.targetGoal) : "");
-    const [frequency, setFrequency] = useState<HabitFrequency>(DEFAULT_HABIT_FREQUENCY);
-    const [frequencyAmount, setFrequencyAmount] = useState(0)
-    const [logDays, setLogDays] = useState([])
-    const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0);
+    const [frequency, setFrequency] = useState<HabitFrequency>(initialOptions.frequencyType ?? DEFAULT_HABIT_FREQUENCY);
+    const [frequencyAmount, setFrequencyAmount] = useState(initialOptions.frequencyAmount ? String(initialOptions.frequencyAmount) : "")
+    const [logDays, setLogDays] = useState<HabitWeekday[]>(
+        (initialOptions.logDays ?? []).filter(
+            (day): day is HabitWeekday => day >= 0 && day <= 6
+        )
+    )
+    const [daysMenuOpen, setDaysMenuOpen] = useState(false)
+    const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0) && (frequency !== "amount" || Number(frequencyAmount) > 0 && Number(frequencyAmount) < 8) && (frequency !== "specificDays" || logDays.length !== 0);
 
     const save = async () => {
         if (!canSave) return;
@@ -38,7 +45,7 @@ export default function CreateHabit({
                 type: habitType,
                 targetGoal: targetGoal,
                 frequencyType: frequency,
-                frequencyAmount: frequencyAmount,
+                frequencyAmount: Number(frequencyAmount),
                 logDays: logDays
             },
         });
@@ -140,11 +147,12 @@ export default function CreateHabit({
                                 Amount
                             </Text>
                             <TextInput
-                                value={String(frequencyAmount)}
-                                onChangeText={(text) =>
-                                    setFrequencyAmount(Number(text.replace(/[^0-9.]/g, "")))
+                                value={frequencyAmount}
+                                onChangeText={(text) => {
+                                    setFrequencyAmount(text.replace(/[^1-9.]/g, ""))
                                 }
-                                placeholder="1, 2"
+                                }
+                                placeholder="1-7"
                                 placeholderTextColor="#6b7280"
                                 keyboardType="decimal-pad"
                                 className="h-14 rounded-xl bg-[#000] px-4 text-base text-white"
@@ -158,6 +166,7 @@ export default function CreateHabit({
                                 Days
                             </Text>
                             <Pressable
+                                onPress={() => setDaysMenuOpen(true)}
                                 className="h-14 items-center justify-center rounded-xl bg-[#000] active:bg-white/10"
                                 accessibilityRole="button"
                                 accessibilityLabel="Choose specific days"
@@ -171,6 +180,17 @@ export default function CreateHabit({
                     )}
                 </View>
             </View>
+
+            {daysMenuOpen && (
+                <SpecificDaysMenu
+                    selectedDays={logDays}
+                    onClose={() => setDaysMenuOpen(false)}
+                    onSave={(days) => {
+                        setLogDays(days);
+                        setDaysMenuOpen(false);
+                    }}
+                />
+            )}
         </View>
     );
 }

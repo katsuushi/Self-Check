@@ -20,7 +20,7 @@ export const dayReroll = async (): Promise<Result> => {
 
                     })
                 } catch {
-                   failed[row.id] = row.title; 
+                    failed[row.id] = row.title;
                 }
             }
         })

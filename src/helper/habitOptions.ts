@@ -1,34 +1,90 @@
-import type { HabitOptions, HabitType } from "@/types";
+import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday } from "@/types";
+
+export const DEFAULT_HABIT_TYPE: HabitType = "yesNo";
+export const DEFAULT_HABIT_FREQUENCY: HabitFrequency = "everyday";
+
+export const HABIT_TYPE_OPTIONS: { label: string; value: HabitType; description: string }[] = [
+    {
+        label: "Yes/No",
+        value: "yesNo",
+        description:
+            "You can only mark the habit as completed/not completed.",
+    },
+    {
+        label: "Measurable",
+        value: "measurable",
+        description:
+            `You input a target value and the amount you've done each day, e.g. target is 10 pages/day, each day you input the number of pages you read. Habit is marked as "completed" when the input is equal or greater to the target value.`,
+    },
+];
+
+export const HABIT_FREQUENCY_OPTIONS: { label: string; value: HabitFrequency; description: string }[] = [
+    {
+        label: "Everyday",
+        value: "everyday",
+        description:
+            "Log this habit everyday, without exceptions.",
+    },
+
+    {
+        label: "Amount",
+        value: "amount",
+        description:
+            "Choose how much times per week should this habit be done (Days where you do not need to do the habit will be highlighted).",
+    },
+    {
+        label: "Specific days",
+        value: "specificDays",
+        description:
+            "Choose which days of the week this habit should be done.",
+    },
+];
+
+export const HABIT_WEEKDAYS: { label: string; value: HabitWeekday }[] = [
+    { label: "Monday", value: 1 },
+    { label: "Tuesday", value: 2 },
+    { label: "Wednesday", value: 3 },
+    { label: "Thursday", value: 4 },
+    { label: "Friday", value: 5 },
+    { label: "Saturday", value: 6 },
+    { label: "Sunday", value: 0 },
+];
 
 export const DEFAULT_HABIT_OPTIONS: HabitOptions = {
     type: "yesNo",
     targetGoal: 0,
-};
-
-type RawHabitOptions = Partial<HabitOptions> & {
-    // Older rows may have stored the habit type under its previous column name.
-    habitType?: unknown;
+    frequencyType: "amount",
+    frequencyAmount: 0,
+    logDays: [],
 };
 
 export const normalizeHabitType = (type: unknown): HabitType =>
     type === "measurable" ? "measurable" : "yesNo";
 
-export const normalizeHabitOptions = (options?: RawHabitOptions | null): HabitOptions => {
-    const type = options?.type ?? options?.habitType;
+export const normalizeHabitFrequency = (frequency: unknown): HabitFrequency =>
+    frequency === "specificDays" || frequency === "everyday" ? frequency : "amount";
+
+const normalizeLogDays = (days: unknown): number[] => {
+    if (!Array.isArray(days)) return [];
+
+    return Array.from(new Set(
+        days.filter((day): day is number =>
+            typeof day === "number" && Number.isInteger(day) && day >= 0 && day <= 6
+        )
+    ));
+};
+
+export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
+    const type = options.type;
     const target = Number(options?.targetGoal);
+    const frequencyAmount = Number(options?.frequencyAmount);
 
     return {
         type: normalizeHabitType(type),
         targetGoal: Number.isFinite(target) ? target : 0,
+        frequencyType: normalizeHabitFrequency(options?.frequencyType),
+        frequencyAmount: Number.isFinite(frequencyAmount) ? frequencyAmount : 0,
+        logDays: normalizeLogDays(options?.logDays),
     };
 };
 
-export const parseHabitOptions = (value?: string | null): HabitOptions => {
-    if (!value) return DEFAULT_HABIT_OPTIONS;
-
-    try {
-        return normalizeHabitOptions(JSON.parse(value) as RawHabitOptions);
-    } catch {
-        return DEFAULT_HABIT_OPTIONS;
-    }
-};
