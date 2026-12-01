@@ -51,9 +51,9 @@ export const HABIT_WEEKDAYS: { label: string; value: HabitWeekday }[] = [
 ];
 
 export const DEFAULT_HABIT_OPTIONS: HabitOptions = {
-    type: "yesNo",
+    type: DEFAULT_HABIT_TYPE,
     targetGoal: 0,
-    frequencyType: "amount",
+    frequencyType: DEFAULT_HABIT_FREQUENCY,
     frequencyAmount: 0,
     logDays: [],
 };
@@ -62,7 +62,9 @@ export const normalizeHabitType = (type: unknown): HabitType =>
     type === "measurable" ? "measurable" : "yesNo";
 
 export const normalizeHabitFrequency = (frequency: unknown): HabitFrequency =>
-    frequency === "specificDays" || frequency === "everyday" ? frequency : "amount";
+    frequency === "amount" || frequency === "specificDays" || frequency === "everyday"
+        ? frequency
+        : DEFAULT_HABIT_FREQUENCY;
 
 const normalizeLogDays = (days: unknown): number[] => {
     if (!Array.isArray(days)) return [];
@@ -88,3 +90,15 @@ export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
     };
 };
 
+export const migrateHabitOptions = (options: Record<string, unknown>): HabitOptions => {
+    const targetGoal = Number(options.targetGoal);
+    const frequencyAmount = Number(options.frequencyAmount);
+
+    return {
+        type: normalizeHabitType(options.type ?? options.habitType),
+        targetGoal: Number.isFinite(targetGoal) ? targetGoal : 0,
+        frequencyType: normalizeHabitFrequency(options.frequencyType),
+        frequencyAmount: Number.isFinite(frequencyAmount) && frequencyAmount > 0 ? frequencyAmount : 1,
+        logDays: normalizeLogDays(options.logDays),
+    };
+};

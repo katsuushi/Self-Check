@@ -16,7 +16,13 @@ const makeRow = (overrides: Record<string, unknown> = {}): Record<string, unknow
     title: "Test habit",
     description: null,
     color: "#22d3ee",
-    habitOptions: { type: "yesNo", targetGoal: 0 },
+    habitOptions: {
+        type: "yesNo",
+        targetGoal: 0,
+        frequencyType: "everyday",
+        frequencyAmount: 0,
+        logDays: [],
+    },
     completed: true,
     latestMark: new Date(2026, 10, 4, 12),
     prevLatestMark: new Date(2026, 10, 3, 12),
@@ -91,6 +97,33 @@ describe("dayReroll", () => {
         expect(fakeDb.transactionRolledBack).toBe(false);
         expect(fakeDb.nestedTransactionRolledBack).toBe(false);
         expect(fakeDb.updates).toHaveLength(0);
+    });
+
+    it("migrates incomplete habit options for the current habit", async () => {
+        fakeDb.reset([
+            makeRow({
+                latestMark: new Date(2026, 10, 5, 8),
+                habitOptions: { type: "yesNo", targetGoal: 0 },
+            }),
+        ]);
+
+        const result = await dayReroll();
+
+        expect(result).toEqual({ success: true, data: {} });
+        expect(fakeDb.updates).toHaveLength(1);
+
+        const update = fakeDb.updates[0]!;
+        expect(update.whereCalled).toBe(true);
+        expect(update.whereArg).toBeDefined();
+        expect(update.values).toEqual({
+            habitOptions: {
+                type: "yesNo",
+                targetGoal: 0,
+                frequencyType: "everyday",
+                frequencyAmount: 1,
+                logDays: [],
+            },
+        });
     });
 
     it("records an invalid latestMark as failed without rolling back the outer transaction", async () => {

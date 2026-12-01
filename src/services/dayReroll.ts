@@ -1,7 +1,9 @@
+import { eq } from "drizzle-orm"
 import { db } from "@/db/client"
 import { habit } from "@/db/schema"
 import type { Result } from "@/types"
 import { resetLoop, resetStreak, timeDifference } from "@/helper/helperfn"
+import { migrateHabitOptions } from "@/helper/habitOptions"
 
 export const dayReroll = async (): Promise<Result> => {
     const failed: Record<number, string> = {};
@@ -18,6 +20,18 @@ export const dayReroll = async (): Promise<Result> => {
                         if (difference === 1) resetLoop(tx2, row)
                         else if (difference >= 2) resetStreak(tx2, row)
 
+                        const habitOptions = row.habitOptions ?? {};
+                        if (!("type" in habitOptions) ||
+                            !("targetGoal" in habitOptions) ||
+                            !("frequencyType" in habitOptions) ||
+                            !("frequencyAmount" in habitOptions) ||
+                            !("logDays" in habitOptions)) {
+                            const newOptions = migrateHabitOptions(habitOptions);
+                            tx2.update(habit)
+                                .set({ habitOptions: newOptions })
+                                .where(eq(habit.id, row.id))
+                                .run()
+                        }
                     })
                 } catch {
                     failed[row.id] = row.title;
