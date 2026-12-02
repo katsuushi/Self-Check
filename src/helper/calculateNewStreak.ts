@@ -27,18 +27,21 @@ export const calculateNewStreak = (
 }
 
 const evaluateDay = (date: string, start: string, today: string, target: number, runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, history: HabitHistory) => {
+    // Checking if habit has been logged
     if (date in history) {
-        const value = history[date]
+        const value = history[date] // The value of current date: False == Skipped, True == Marked, if its a number then we check if value >= target
+        // Scenario: Checking if an measurable of yes/no type of value has been passed, if both meet their requirements runStreak += 1
         if (typeof value === "boolean" && history[date] === true || typeof value === "number" && value >= target) runStreak += 1
-        // target != 0 means the habit is measurable
+        // Scenario: Requirements failed, checking if the day HASN'T been skipped
         else if (target != 0 && history[date] !== false) {
             ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
         }
     }
+    // Scenario: Habit isn't logged - reset streak
     else {
         ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
     }
-
+    // Scenario: We have to check if current date isn't the last marked one, if it is, before ending the loop assign bestStreak and currentStreak
     if (date === start) {
         if (!foundCurrent) currentStreak = runStreak
         if (runStreak > bestStreak) {

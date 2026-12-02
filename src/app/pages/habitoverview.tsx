@@ -13,7 +13,7 @@ import type {
 } from "@/types";
 import HabitCalendar from "../components/habits/HabitCalendar";
 import UnexpectedError from "../components/UnexpectedError";
-import { editPastDay } from "@/services/editPastDay";
+import { editDay } from "@/services/editDay";
 import { calculateTotalUnits } from "@/helper/helperfn";
 import { normalizeHabitOptions } from "@/helper/habitOptions";
 import { getHabit } from "@/services/getHabit";
@@ -89,7 +89,7 @@ export default function HabitOverview() {
     }
 
     const updateCells = async (date: string, value: DayStatus, amount?: number) => {
-        const res = await editPastDay(Number(id), date, value, amount)
+        const res = await editDay(Number(id), date, value, amount)
         if (res.success) {
             setHabitData((prev) => ({
                 ...prev,

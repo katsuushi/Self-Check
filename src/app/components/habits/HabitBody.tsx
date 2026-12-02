@@ -4,8 +4,7 @@ import { Image } from "expo-image";
 import { useState } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
-import { editPastDay } from "@/services/editPastDay";
-import { onMarkHabit } from "@/services/onMarkHabit"
+import { editDay } from "@/services/editDay";
 import { calculateTotalUnits, localISODate } from "@/helper/helperfn";
 import type { DayStatus, HabitBodyProps } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
@@ -40,7 +39,7 @@ export default function HabitBody({
     }
 
     const submitMark = async (value: DayStatus, amount?: number) => {
-        const res = await editPastDay(id, localISODate(), value, amount);
+        const res = await editDay(id, localISODate(), value, amount);
         setMarkMenuOpen(false);
         if (res.success) {
             updateUI();
@@ -54,10 +53,10 @@ export default function HabitBody({
             openMeasurableMark();
             return;
         }
-        const res = await onMarkHabit(id, completed ? 0 : 1)
-        if (res.success && typeof res.data === "object") {
+        const res = await editDay(id, localISODate(), completed ? 0 : 1)
+        if (res.success) {
             updateUI();
-        } else if (!res.success) {
+        } else {
             setSpawnExceptionMessage(res.error);
         }
     }

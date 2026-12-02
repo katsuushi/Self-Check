@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb } from "@/test/fakeDb";
 import { localISODate } from "@/helper/helperfn";
-import { editPastDay } from "./editPastDay";
+import { editDay } from "./editDay";
 
 vi.mock("@/db/client", async () => {
     const { fakeDb } = await import("@/test/fakeDb");
@@ -27,7 +27,7 @@ const makeRow = (overrides: Record<string, unknown> = {}): Record<string, unknow
     ...overrides,
 });
 
-describe("editPastDay", () => {
+describe("editDay", () => {
     beforeEach(() => {
         vi.useFakeTimers();
         vi.setSystemTime(NOW);
@@ -43,7 +43,7 @@ describe("editPastDay", () => {
     it("marks today's yes/no habit complete and scopes the update to the habit", async () => {
         fakeDb.reset([makeRow()]);
 
-        const result = await editPastDay(1, "2026-11-05", 1);
+        const result = await editDay(1, "2026-11-05", 1);
 
         expect(result).toMatchObject({
             success: true,
@@ -69,7 +69,7 @@ describe("editPastDay", () => {
     it("stores a measurable amount and completes the habit when it meets the target", async () => {
         fakeDb.reset([makeRow({ habitOptions: { type: "measurable", targetGoal: 5 } })]);
 
-        const result = await editPastDay(1, "2026-11-05", 1, 5);
+        const result = await editDay(1, "2026-11-05", 1, 5);
 
         expect(result).toMatchObject({
             success: true,
@@ -99,7 +99,7 @@ describe("editPastDay", () => {
             }),
         ]);
 
-        const result = await editPastDay(1, "2026-11-05", 1, 3);
+        const result = await editDay(1, "2026-11-05", 1, 3);
 
         expect(result).toMatchObject({
             success: true,
@@ -128,7 +128,7 @@ describe("editPastDay", () => {
             }),
         ]);
 
-        const result = await editPastDay(1, "2026-11-04", 1);
+        const result = await editDay(1, "2026-11-04", 1);
 
         expect(result).toMatchObject({
             success: true,
@@ -164,7 +164,7 @@ describe("editPastDay", () => {
             }),
         ]);
 
-        const result = await editPastDay(1, "2026-11-05", 0);
+        const result = await editDay(1, "2026-11-05", 0);
 
         expect(result).toMatchObject({
             success: true,
@@ -194,7 +194,7 @@ describe("editPastDay", () => {
             }),
         ]);
 
-        const result = await editPastDay(1, "2026-11-05", 2);
+        const result = await editDay(1, "2026-11-05", 2);
 
         expect(result).toMatchObject({
             success: true,
@@ -216,7 +216,7 @@ describe("editPastDay", () => {
     it("rejects a measurable completion without a valid amount", async () => {
         fakeDb.reset([makeRow({ habitOptions: { type: "measurable", targetGoal: 5 } })]);
 
-        const result = await editPastDay(1, "2026-11-05", 1);
+        const result = await editDay(1, "2026-11-05", 1);
 
         expect(result).toEqual({
             success: false,
@@ -228,7 +228,7 @@ describe("editPastDay", () => {
     it("rejects a non-positive measurable amount", async () => {
         fakeDb.reset([makeRow({ habitOptions: { type: "measurable", targetGoal: 5 } })]);
 
-        const result = await editPastDay(1, "2026-11-05", 1, -1);
+        const result = await editDay(1, "2026-11-05", 1, -1);
 
         expect(result).toEqual({
             success: false,
@@ -240,7 +240,7 @@ describe("editPastDay", () => {
     it("returns an error when the habit does not exist", async () => {
         fakeDb.reset([]);
 
-        const result = await editPastDay(1, "2026-11-05", 1);
+        const result = await editDay(1, "2026-11-05", 1);
 
         expect(result).toEqual({
             success: false,
@@ -250,7 +250,7 @@ describe("editPastDay", () => {
     });
 
     it("rejects invalid input before querying the database", async () => {
-        const result = await editPastDay(0, "2026-11-05", 1);
+        const result = await editDay(0, "2026-11-05", 1);
 
         expect(result).toEqual({
             success: false,

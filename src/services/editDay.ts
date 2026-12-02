@@ -6,7 +6,7 @@ import { applyHistoryValue, localISODate, isValidISODate } from "@/helper/helper
 import { calculateNewStreak } from "@/helper/calculateNewStreak"
 import { normalizeHabitOptions } from "@/helper/habitOptions"
 
-export const editPastDay = async (id: number, date: string, value: DayStatus, amount?: number): Promise<ReturnFromEditDay> => {
+export const editDay = async (id: number, date: string, value: DayStatus, amount?: number): Promise<ReturnFromEditDay> => {
     if (!id || !date) return { success: false, error: "Id / Date value hasn't be put or is invalid" }
     if (value !== 0 && value !== 1 && value !== 2) return { success: false, error: "The value parameter is invalid." }
     if (!isValidISODate(date)) return { success: false, error: "The date is invalid." }
@@ -60,6 +60,6 @@ export const editPastDay = async (id: number, date: string, value: DayStatus, am
             }
         })
     } catch {
-        return { success: false, error: "The editPastDay transaction failed." }
+        return { success: false, error: "The editDay transaction failed." }
     }
 }
