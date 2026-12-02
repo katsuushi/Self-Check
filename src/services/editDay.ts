@@ -15,6 +15,7 @@ export const editDay = async (id: number, date: string, value: DayStatus, amount
             const [row] = tx.select().from(habit).where(eq(habit.id, id)).all();
             if (!row) return { success: false, error: "No habit found with the requested id." }
             const habitOptions = normalizeHabitOptions(row.habitOptions);
+
             const isMeasurable = habitOptions.type === "measurable";
             if (
                 isMeasurable &&
@@ -31,6 +32,7 @@ export const editDay = async (id: number, date: string, value: DayStatus, amount
                     ? amount
                     : undefined;
             const newHistory = applyHistoryValue(row.habitHistory, value, amountToStore, date);
+
             const today = localISODate()
             let newCompleted = row.completed;
             if (date === today) {
@@ -42,6 +44,7 @@ export const editDay = async (id: number, date: string, value: DayStatus, amount
                     newCompleted = true;
                 }
             }
+
             const latestMarkDate = Object.keys(newHistory).sort().at(-1)
             let newLatestMark: Date;
             if (latestMarkDate) {

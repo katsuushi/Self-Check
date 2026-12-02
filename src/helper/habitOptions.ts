@@ -76,6 +76,7 @@ const normalizeLogDays = (days: unknown): number[] => {
     ));
 };
 
+// Used as a runtime guard for invalid habitOptions values
 export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
     const type = options.type;
     const target = Number(options?.targetGoal);
