@@ -173,3 +173,9 @@ export type NewStreaks = {
     newBestStreak: number;
 }
 
+export type EvaluateDate = {
+    runStreak: number;
+    currentStreak: number;
+    bestStreak: number;
+    foundCurrent: boolean;
+} 
