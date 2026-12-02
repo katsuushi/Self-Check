@@ -55,7 +55,7 @@ export const editDay = async (id: number, date: string, value: DayStatus, amount
             }
 
             try {
-                const newStreaks = calculateNewStreak(newHistory, row.createdAt, (isMeasurable ? habitOptions.targetGoal : 0))
+                const newStreaks = calculateNewStreak(newHistory, habitOptions, row.createdAt)
                 tx.update(habit).set({ completed: newCompleted, latestMark: newLatestMark, streak: newStreaks.newStreak, bestStreak: newStreaks.newBestStreak, habitHistory: newHistory }).where(eq(habit.id, id)).run()
                 return { success: true, data: { newStreak: newStreaks.newStreak, newBestStreak: newStreaks.newBestStreak, newHistory: newHistory } }
             } catch {
