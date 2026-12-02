@@ -18,29 +18,35 @@ export const calculateNewStreak = (
     const today = localISODate(date)
     let isoDate: string;
     do {
-        isoDate = date.toISOString().slice(0, 10)
-        if (isoDate in history) {
-            const value = history[isoDate]
-            if (typeof value === "boolean" && history[isoDate] === true || typeof value === "number" && value >= target) runStreak += 1
-            // target != 0 means the habit is measurable
-            else if (target != 0 && history[isoDate] !== false) {
-                ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, isoDate, today))
-            }
-        }
-        else {
-            ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, isoDate, today))
-        }
-
-        if (isoDate === start) {
-            if (!foundCurrent) currentStreak = runStreak
-            if (runStreak > bestStreak) {
-                bestStreak = runStreak
-            }
-        }
+        isoDate = date.toISOString().slice(0, 10);
+        ({ runStreak, currentStreak, bestStreak, foundCurrent } = evaluateDay(isoDate, start, today, target, runStreak, currentStreak, bestStreak, foundCurrent, history));
         date.setUTCDate(date.getUTCDate() - 1)
     } while (isoDate > start)
 
     return { newStreak: currentStreak, newBestStreak: bestStreak }
+}
+
+const evaluateDay = (date: string, start: string, today: string, target: number, runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, history: HabitHistory) => {
+    if (date in history) {
+        const value = history[date]
+        if (typeof value === "boolean" && history[date] === true || typeof value === "number" && value >= target) runStreak += 1
+        // target != 0 means the habit is measurable
+        else if (target != 0 && history[date] !== false) {
+            ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
+        }
+    }
+    else {
+        ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
+    }
+
+    if (date === start) {
+        if (!foundCurrent) currentStreak = runStreak
+        if (runStreak > bestStreak) {
+            bestStreak = runStreak
+        }
+    }
+
+    return { runStreak: runStreak, currentStreak: currentStreak, bestStreak: bestStreak, foundCurrent: foundCurrent }
 }
 
 const endRun = (runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, isoDate: string, today: string) => {
