@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { InferSelectModel } from "drizzle-orm";
 import type { HabitTx } from "@/db/client";
 import { habit } from "@/db/schema";
-import type { HabitHistory } from "@/types";
+import type { HabitHistory, HabitOptions } from "@/types";
 
 export function localISODate(date = new Date()) {
     const y = date.getFullYear();
@@ -60,6 +60,18 @@ export const resetStreak = (tx: HabitTx, row: InferSelectModel<typeof habit>) =>
         latestMark: new Date(today),
         prevLatestMark: new Date(today),
     }).where(eq(habit.id, row.id)).run()
+}
+
+export const todayNeedsLogging = (options: HabitOptions) => {
+    const today = new Date(localISODate());
+    const weekDay = today.getDay();
+    if (options.logDays.includes(weekDay) && options.frequencyType === "specificDays") return true;
+    else return false;
+}
+
+export const skipDay = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
+    const today = localISODate()
+    tx.update(habit).set({ prevLatestMark: new Date(today) }).where(eq(habit.id, row.id)).run()
 }
 
 export const calculateTotalUnits = (history: HabitHistory) => {
