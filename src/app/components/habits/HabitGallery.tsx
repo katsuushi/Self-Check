@@ -4,12 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import HabitBody from "./HabitBody";
 import { useFocusEffect } from "expo-router";
-import type { Habit, HabitDisplayProps } from "@/types";
+import type { ListHabits, HabitDisplayProps } from "@/types";
 import UnexpectedError from "../UnexpectedError";
 import { useCurrentDate } from "@/stores/currentDate";
 
 export default function HabitGallery(props: HabitDisplayProps) {
-    const [habits, setHabits] = useState<Habit[]>([])
+    const [habits, setHabits] = useState<ListHabits[]>([])
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const isFirstRender = useRef(true)
     const currentDate = useCurrentDate((state) => state.currentDate)
@@ -18,9 +18,6 @@ export default function HabitGallery(props: HabitDisplayProps) {
         const res = await listHabits()
         if (res.success) {
             setHabits(res.data)
-            for (let i = 0; i < res.data.length; i++) {
-                console.log(res.data[i].habitOptions)
-            }
         }
         else setSpawnExceptionMessage(res.error)
     }, [])
@@ -60,6 +57,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
                             habitOptions={normalizeHabitOptions(habit.habitOptions)}
                             createdAt={habit.createdAt}
                             habitHistory={habit.habitHistory}
+                            needsLogging={habit.needsLogging}
                             updateUI={incrementRefreshKey}
                         />
                     </View>

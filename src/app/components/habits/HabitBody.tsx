@@ -22,6 +22,7 @@ export default function HabitBody({
     habitOptions,
     createdAt,
     habitHistory,
+    needsLogging,
     updateUI
 }: HabitBodyProps) {
 
@@ -92,9 +93,10 @@ export default function HabitBody({
                     <Pressable
                         onPress={onMark}
                         style={
-                            !completed ? undefined : { backgroundColor: color }
+                            completed ? { backgroundColor: color } : needsLogging ? undefined : { backgroundColor: "#AAAAAA" }
+
                         }
-                        className={`w-10 h-10 rounded-full flex items-center justify-center
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center
                             `}
                         accessibilityLabel={
                             habitOptions.type === "measurable"
@@ -109,25 +111,27 @@ export default function HabitBody({
                         </View>
                     </Pressable>
 
-                    <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
+                    <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
                         <Image style={{ width: 12, height: 12 }} source={displayCalendar ? require('@/assets/images/arrow-up.png') : require('@/assets/images/arrow-down.png')}></Image>
                     </Pressable>
 
-                    <Pressable onPress={onOverview} className="w-10 rounded-full h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
+                    <Pressable onPress={onOverview} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
                         <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/dots.png")} />
                     </Pressable>
                 </View>
             </View>
 
-            {markMenuOpen && (
-                <DayMarkMenu
-                    title={title}
-                    habitOptions={habitOptions}
-                    initialAmount={initialMeasurableAmount}
-                    onClose={() => setMarkMenuOpen(false)}
-                    onSubmit={submitMark}
-                />
-            )}
+            {
+                markMenuOpen && (
+                    <DayMarkMenu
+                        title={title}
+                        habitOptions={habitOptions}
+                        initialAmount={initialMeasurableAmount}
+                        onClose={() => setMarkMenuOpen(false)}
+                        onSubmit={submitMark}
+                    />
+                )
+            }
 
             {
                 displayCalendar && (
@@ -147,12 +151,14 @@ export default function HabitBody({
 
                 )
             }
-            {SpawnExceptionMessage !== null && (
-                <UnexpectedError
-                    description={SpawnExceptionMessage}
-                    onClose={() => setSpawnExceptionMessage(null)}
-                />
-            )}
-        </View>
+            {
+                SpawnExceptionMessage !== null && (
+                    <UnexpectedError
+                        description={SpawnExceptionMessage}
+                        onClose={() => setSpawnExceptionMessage(null)}
+                    />
+                )
+            }
+        </View >
     );
 }

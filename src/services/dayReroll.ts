@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm"
 import { db } from "@/db/client"
 import { habit } from "@/db/schema"
 import type { Result } from "@/types"
-import { resetLoop, resetStreak, skipDay, timeDifference, todayNeedsLogging } from "@/helper/helperfn"
+import { timeDifference } from "@/helper/helperfn"
+import { resetLoop, resetStreak, skipDay, todayNeedsLogging } from "@/helper/logfn"
 import { migrateHabitOptions } from "@/helper/habitOptions"
 
 export const dayReroll = async (): Promise<Result> => {
@@ -26,9 +27,10 @@ export const dayReroll = async (): Promise<Result> => {
                                 .where(eq(habit.id, row.id))
                                 .run()
                         }
+
                         let checkIfLogged = true
                         if (!todayNeedsLogging(row.habitOptions) && row.habitOptions.frequencyType === "specificDays") {
-                            skipDay(tx2, row)
+                            skipDay(tx2, row,)
                             checkIfLogged = false
                         }
 

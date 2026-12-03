@@ -34,6 +34,9 @@ export type ReturnFromEditDay =
     | { success: true; data: { newStreak: number; newBestStreak: number; newHistory: HabitHistory } }
     | { success: false; error: string }
 
+export type ListHabits = Habit & {
+    needsLogging: boolean;
+}
 
 // Habit form / modals
 export type HabitFormValues = {
@@ -112,6 +115,7 @@ export type HabitBodyProps = {
     habitOptions: HabitOptions;
     createdAt: Date;
     habitHistory: HabitHistory;
+    needsLogging: boolean;
     updateUI: () => void;
 };
 

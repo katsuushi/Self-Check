@@ -1,8 +1,4 @@
-import { eq } from "drizzle-orm";
-import type { InferSelectModel } from "drizzle-orm";
-import type { HabitTx } from "@/db/client";
-import { habit } from "@/db/schema";
-import type { HabitHistory, HabitOptions } from "@/types";
+import type { HabitHistory } from "@/types";
 
 export function localISODate(date = new Date()) {
     const y = date.getFullYear();
@@ -47,32 +43,6 @@ export const timeDifference = (latestMark: Date): number => {
 
     return Math.round((localDay(new Date()) - localDay(latestMark)) / 864e5);
 };
-
-export const resetLoop = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
-    tx.update(habit).set({ completed: false, prevLatestMark: row.latestMark }).where(eq(habit.id, row.id)).run();
-}
-
-export const resetStreak = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
-    const today = localISODate()
-    tx.update(habit).set({
-        completed: false,
-        streak: 0,
-        latestMark: new Date(today),
-        prevLatestMark: new Date(today),
-    }).where(eq(habit.id, row.id)).run()
-}
-
-export const todayNeedsLogging = (options: HabitOptions) => {
-    const today = new Date(localISODate());
-    const weekDay = today.getDay();
-    if (options.logDays.includes(weekDay) && options.frequencyType === "specificDays") return true;
-    else return false;
-}
-
-export const skipDay = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
-    const today = localISODate()
-    tx.update(habit).set({ prevLatestMark: new Date(today) }).where(eq(habit.id, row.id)).run()
-}
 
 export const calculateTotalUnits = (history: HabitHistory) => {
     let totalUnits = 0;
