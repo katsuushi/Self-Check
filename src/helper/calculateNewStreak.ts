@@ -21,7 +21,7 @@ export const calculateNewStreak = (
 
     do {
         isoDate = date.toISOString().slice(0, 10);
-        ({ runStreak, currentStreak, bestStreak, foundCurrent } = evaluateDay(options, isoDate, start, today, runStreak, currentStreak, bestStreak, foundCurrent, history));
+        ({ runStreak, currentStreak, bestStreak, foundCurrent } = evaluateDate(options, isoDate, start, today, runStreak, currentStreak, bestStreak, foundCurrent, history));
         date.setUTCDate(date.getUTCDate() - 1)
     } while (isoDate > start)
 
@@ -29,19 +29,28 @@ export const calculateNewStreak = (
 }
 
 const evaluateDate = (options: HabitOptions, date: string, start: string, today: string, runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, history: HabitHistory): EvaluateDate => {
-    // Checking if habit has been logged
-    if (date in history) {
-        const value = history[date] // The value of current date: False == Skipped, True == Marked, if its a number then we check if value >= target
-        // Scenario: Checking if an measurable of yes/no type of value has been passed, if both meet their requirements runStreak += 1
-        if (typeof value === "boolean" && history[date] === true || typeof value === "number" && value >= options.targetGoal) runStreak += 1
-        // Scenario: Requirements failed, checking if the day HASN'T been skipped
-        else if (options.targetGoal != 0 && history[date] !== false) {
+    const thisDay = new Date(date)
+    const dayOfWeek = thisDay.getDay()
+    let checkLog = true;
+    if (!options.logDays.includes(dayOfWeek) && options.frequencyType === "specificDays") {
+        checkLog = false;
+        runStreak += 1
+    }
+    if (checkLog) {
+        // Checking if habit has been logged
+        if (date in history) {
+            const value = history[date] // The value of current date: False == Skipped, True == Marked, if its a number then we check if value >= target
+            // Scenario: Checking if an measurable of yes/no type of value has been passed, if both meet their requirements runStreak += 1
+            if (typeof value === "boolean" && history[date] === true || typeof value === "number" && value >= options.targetGoal) runStreak += 1
+            // Scenario: Requirements failed, checking if the day HASN'T been skipped
+            else if (options.targetGoal != 0 && history[date] !== false) {
+                ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
+            }
+        }
+        // Scenario: Habit isn't logged - reset streak
+        else {
             ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
         }
-    }
-    // Scenario: Habit isn't logged - reset streak
-    else {
-        ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
     }
     // Scenario: We have to check if current date isn't the last marked one, if it is, before ending the loop assign bestStreak and currentStreak
     if (date === start) {

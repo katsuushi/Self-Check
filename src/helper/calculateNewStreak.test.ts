@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateNewStreak } from "./calculateNewStreak";
+import type { HabitOptions } from "@/types";
 
 vi.mock("@/db/client", () => ({
     db: {},
@@ -8,6 +9,15 @@ vi.mock("@/db/client", () => ({
 
 const NOW = new Date(2026, 10, 5, 12, 0, 0);
 const CREATED_AT = "2026-11-01";
+
+const makeOptions = (overrides: Partial<HabitOptions> = {}): HabitOptions => ({
+    type: "yesNo",
+    targetGoal: 0,
+    frequencyType: "everyday",
+    frequencyAmount: 0,
+    logDays: [],
+    ...overrides,
+});
 
 describe("calculateNewStreak", () => {
     beforeEach(() => {
@@ -22,7 +32,7 @@ describe("calculateNewStreak", () => {
     });
 
     it("returns zero for an empty history", () => {
-        expect(calculateNewStreak({}, new Date(CREATED_AT), 0, NOW)).toEqual({
+        expect(calculateNewStreak({}, makeOptions(), new Date(CREATED_AT), NOW)).toEqual({
             newStreak: 0,
             newBestStreak: 0,
         });
@@ -34,7 +44,7 @@ describe("calculateNewStreak", () => {
             "2026-11-05": true,
         };
 
-        expect(calculateNewStreak(history, new Date(CREATED_AT), 0, NOW)).toEqual({
+        expect(calculateNewStreak(history, makeOptions(), new Date(CREATED_AT), NOW)).toEqual({
             newStreak: 2,
             newBestStreak: 2,
         });
@@ -46,7 +56,7 @@ describe("calculateNewStreak", () => {
             "2026-11-04": true,
         };
 
-        expect(calculateNewStreak(history, new Date(CREATED_AT), 0, NOW)).toEqual({
+        expect(calculateNewStreak(history, makeOptions(), new Date(CREATED_AT), NOW)).toEqual({
             newStreak: 2,
             newBestStreak: 2,
         });
@@ -58,7 +68,7 @@ describe("calculateNewStreak", () => {
             "2026-11-05": true,
         };
 
-        expect(calculateNewStreak(history, new Date(CREATED_AT), 0, NOW)).toEqual({
+        expect(calculateNewStreak(history, makeOptions(), new Date(CREATED_AT), NOW)).toEqual({
             newStreak: 1,
             newBestStreak: 1,
         });
@@ -72,7 +82,7 @@ describe("calculateNewStreak", () => {
             "2026-11-05": true,
         };
 
-        expect(calculateNewStreak(history, new Date(CREATED_AT), 0, NOW)).toEqual({
+        expect(calculateNewStreak(history, makeOptions(), new Date(CREATED_AT), NOW)).toEqual({
             newStreak: 1,
             newBestStreak: 3,
         });
@@ -84,7 +94,7 @@ describe("calculateNewStreak", () => {
             "2026-11-02": true,
         };
 
-        expect(calculateNewStreak(history, new Date(CREATED_AT), 0, NOW)).toEqual({
+        expect(calculateNewStreak(history, makeOptions(), new Date(CREATED_AT), NOW)).toEqual({
             newStreak: 0,
             newBestStreak: 2,
         });
@@ -97,9 +107,34 @@ describe("calculateNewStreak", () => {
             "2026-11-05": true,
         };
 
-        expect(calculateNewStreak(history, new Date(CREATED_AT), 0, NOW)).toEqual({
+        expect(calculateNewStreak(history, makeOptions(), new Date(CREATED_AT), NOW)).toEqual({
             newStreak: 2,
             newBestStreak: 2,
+        });
+    });
+
+    it("does not reset streak for unlogged weekend days for specific-day habits", () => {
+        // 2026-10-31 (Saturday) and 2026-11-01 (Sunday) are intentionally unlogged.
+        const history = {
+            "2026-10-28": true,
+            "2026-10-29": true,
+            "2026-10-30": true,
+            "2026-11-02": true,
+            "2026-11-03": true,
+            "2026-11-04": true,
+            "2026-11-05": true,
+        };
+
+        expect(
+            calculateNewStreak(
+                history,
+                makeOptions({ frequencyType: "specificDays", logDays: [1, 2, 3, 4, 5] }),
+                new Date(CREATED_AT),
+                NOW
+            )
+        ).toEqual({
+            newStreak: 9,
+            newBestStreak: 9,
         });
     });
 
@@ -110,7 +145,14 @@ describe("calculateNewStreak", () => {
             "2026-11-05": 6,
         };
 
-        expect(calculateNewStreak(history, new Date(CREATED_AT), 5, NOW)).toEqual({
+        expect(
+            calculateNewStreak(
+                history,
+                makeOptions({ type: "measurable", targetGoal: 5 }),
+                new Date(CREATED_AT),
+                NOW
+            )
+        ).toEqual({
             newStreak: 3,
             newBestStreak: 3,
         });
@@ -123,21 +165,42 @@ describe("calculateNewStreak", () => {
             "2026-11-05": 5,
         };
 
-        expect(calculateNewStreak(history, new Date(CREATED_AT), 5, NOW)).toEqual({
+        expect(
+            calculateNewStreak(
+                history,
+                makeOptions({ type: "measurable", targetGoal: 5 }),
+                new Date(CREATED_AT),
+                NOW
+            )
+        ).toEqual({
             newStreak: 1,
             newBestStreak: 1,
         });
     });
 
     it("handles createdAt being today", () => {
-        expect(calculateNewStreak({ "2026-11-05": true }, new Date("2026-11-05"), 0, NOW)).toEqual({
+        expect(
+            calculateNewStreak(
+                { "2026-11-05": true },
+                makeOptions(),
+                new Date("2026-11-05"),
+                NOW
+            )
+        ).toEqual({
             newStreak: 1,
             newBestStreak: 1,
         });
     });
 
     it("returns zero when createdAt is today and the day is unmarked", () => {
-        expect(calculateNewStreak({}, new Date("2026-11-05"), 0, NOW)).toEqual({
+        expect(
+            calculateNewStreak(
+                {},
+                makeOptions(),
+                new Date("2026-11-05"),
+                NOW
+            )
+        ).toEqual({
             newStreak: 0,
             newBestStreak: 0,
         });
@@ -150,7 +213,14 @@ describe("calculateNewStreak", () => {
             "2026-11-05": true,
         };
 
-        expect(calculateNewStreak(history, new Date("2026-11-04"), 0, NOW)).toEqual({
+        expect(
+            calculateNewStreak(
+                history,
+                makeOptions(),
+                new Date("2026-11-04"),
+                NOW
+            )
+        ).toEqual({
             newStreak: 3,
             newBestStreak: 3,
         });
@@ -160,8 +230,8 @@ describe("calculateNewStreak", () => {
         expect(
             calculateNewStreak(
                 { "2026-11-05": true },
+                makeOptions(),
                 new Date("2026-11-01T12:00:00.000Z"),
-                0,
                 NOW
             )
         ).toEqual({
