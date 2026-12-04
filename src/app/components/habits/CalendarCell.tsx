@@ -43,7 +43,7 @@ export default function CalendarCell(props: CellData) {
                 }}
                 style={[
                     { width: calendar_cell_size, height: calendar_cell_size },
-                    props.status === 1 ? { backgroundColor: "#ffffff" } : props.status === 2 ? { backgroundColor: "#303030" } : showNeedsLog ? { backgroundColor: "#000000" } : { backgroundColor: "#151515" }
+                    props.status === 1 ? { backgroundColor: "#ffffff" } : props.status === 2 ? { backgroundColor: "#303030" } : showNeedsLog ? { backgroundColor: "#000000" } : { backgroundColor: "#181818" }
                 ]}
                 className={`rounded-sm items-center justify-center `}
                 accessibilityRole="button"

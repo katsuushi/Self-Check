@@ -38,6 +38,11 @@ export type ListHabits = Habit & {
     needsLogging: boolean;
 }
 
+export type EditHabit = 
+    | { success: true; data: {newStreak: number, newBestStreak: number} }
+    | { success: false; error: string };
+
+
 // Habit form / modals
 export type HabitFormValues = {
     title: string;

@@ -71,6 +71,8 @@ export default function HabitOverview() {
                 title,
                 description,
                 color,
+                streak: res.data.newStreak,
+                bestStreak: res.data.newBestStreak,
                 habitOptions: normalizeHabitOptions(habitOptions),
             }));
             return true;
