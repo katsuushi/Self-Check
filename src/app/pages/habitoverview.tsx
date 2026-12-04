@@ -14,7 +14,7 @@ import type {
 import HabitCalendar from "../components/habits/HabitCalendar";
 import UnexpectedError from "../components/UnexpectedError";
 import { editDay } from "@/services/editDay";
-import { calculateTotalUnits } from "@/helper/helperfn";
+import { calculateTotalUnits, isValidISODate } from "@/helper/helperfn";
 import { normalizeHabitOptions } from "@/helper/habitOptions";
 import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
@@ -42,6 +42,7 @@ export default function HabitOverview() {
     const currentDate = useCurrentDate((s) => s.currentDate)
     const historyCheckout = useHabitDataStore((s) => s.history)
     const optionsCheckout = useHabitDataStore((s) => s.options)
+    const [firstDate, setFirstDate] = useState(oldestDate)
     const [habitData, setHabitData] = useState<HabitData>({
         title: title ?? "",
         description: description ?? "",
@@ -101,7 +102,8 @@ export default function HabitOverview() {
                 streak: res.data.newStreak,
                 bestStreak: res.data.newBestStreak
             }))
-            setTotalH(habitData.habitOptions.type === "measurable" ? calculateTotalUnits(res.data.newHistory) : -1)
+            setFirstDate(Object.keys(res.data.newHistory).filter(isValidISODate).sort()[0]);
+            setTotalH(habitData.habitOptions.type === "measurable" ? calculateTotalUnits(res.data.newHistory) : -1);
         } else {
             setSpawnExceptionMessage(res.error)
         }
@@ -282,7 +284,7 @@ export default function HabitOverview() {
                         isClickable
                         cellSize={28}
                         habitHistory={habitData.habitHistory}
-                        oldestDate={oldestDate}
+                        oldestDate={firstDate}
                         habitOptions={habitData.habitOptions}
                         onEditCell={updateCells}
                     />
@@ -295,7 +297,7 @@ export default function HabitOverview() {
                                 isClickable
                                 cellSize={22}
                                 habitHistory={habitData.habitHistory}
-                                oldestDate={oldestDate}
+                                oldestDate={firstDate}
                                 habitOptions={habitData.habitOptions}
                                 onEditCell={updateCells}
                             />
