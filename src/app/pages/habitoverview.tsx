@@ -31,6 +31,7 @@ export default function HabitOverview() {
         streak,
         bestStreak,
         createdAt,
+        oldestDate,
         totalUnits
     } = useLocalSearchParams<HabitOverviewParams>();
 
@@ -279,6 +280,7 @@ export default function HabitOverview() {
                         isClickable
                         cellSize={28}
                         habitHistory={habitData.habitHistory}
+                        oldestDate={oldestDate}
                         habitOptions={habitData.habitOptions}
                         onEditCell={updateCells}
                     />
@@ -291,6 +293,7 @@ export default function HabitOverview() {
                                 isClickable
                                 cellSize={22}
                                 habitHistory={habitData.habitHistory}
+                                oldestDate={oldestDate}
                                 habitOptions={habitData.habitOptions}
                                 onEditCell={updateCells}
                             />

@@ -13,7 +13,7 @@ export default function CalendarCell(props: CellData) {
     const holdsMeasurable =
         typeof props.measurableValue === "number" && props.measurableValue > 0;
     const day = props.date.slice(-2);
-    const needsLog = props.habitOptions.frequencyType === "specificDays" ? todayNeedsLogging(props.habitOptions, props.date) : true
+    const showNeedsLog = props.oldestDate && props.date >= props.oldestDate ? props.habitOptions.frequencyType === "specificDays" ? todayNeedsLogging(props.habitOptions, props.date) : true : true;
 
     const [year, month, dayNumber] = props.date.split("-").map(Number);
     const dateLabel = year && month && dayNumber
@@ -43,7 +43,7 @@ export default function CalendarCell(props: CellData) {
                 }}
                 style={[
                     { width: calendar_cell_size, height: calendar_cell_size },
-                    props.status === 1 ? { backgroundColor: "#ffffff" } : props.status === 2 ? { backgroundColor: "#303030" } : needsLog ? { backgroundColor: "#000000" } : { backgroundColor: "#151515" }
+                    props.status === 1 ? { backgroundColor: "#ffffff" } : props.status === 2 ? { backgroundColor: "#303030" } : showNeedsLog ? { backgroundColor: "#000000" } : { backgroundColor: "#151515" }
                 ]}
                 className={`rounded-sm items-center justify-center `}
                 accessibilityRole="button"

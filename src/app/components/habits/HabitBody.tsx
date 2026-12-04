@@ -5,7 +5,7 @@ import { useState } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
-import { calculateTotalUnits, localISODate } from "@/helper/helperfn";
+import { calculateTotalUnits, isValidISODate, localISODate } from "@/helper/helperfn";
 import type { DayStatus, HabitBodyProps } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
@@ -30,6 +30,7 @@ export default function HabitBody({
     const [markMenuOpen, setMarkMenuOpen] = useState(false);
     const [displayCalendar, setDisplayCalendar] = useState(false);
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
+    const [oldestDate] = useState(Object.keys(habitHistory).filter(isValidISODate).sort()[0])
     const todayHistoryValue = habitHistory[localISODate()];
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
         ? todayHistoryValue
@@ -76,6 +77,7 @@ export default function HabitBody({
                 streak: streak,
                 bestStreak: bestStreak,
                 createdAt: createdAt.toISOString(),
+                oldestDate: oldestDate,
                 totalUnits: (habitOptions.type === "measurable" ? calculateTotalUnits(habitHistory) : -1)
             }
         })
@@ -143,6 +145,7 @@ export default function HabitBody({
                             isClickable={false}
                             cellSize={16}
                             habitHistory={habitHistory}
+                            oldestDate={oldestDate}
                             habitOptions={habitOptions}
                             onEditCell={() => console.log("hello world")}
                         />
