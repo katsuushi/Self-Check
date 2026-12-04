@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import DayMarkMenu from "./DayMarkMenu";
 import type { CellData, DayStatus } from "@/types";
+import { todayNeedsLogging } from "@/helper/logfn";
 
 export const CALENDAR_GAP = 2;
 export const CALENDAR_ROWS = 7;
@@ -12,6 +13,7 @@ export default function CalendarCell(props: CellData) {
     const holdsMeasurable =
         typeof props.measurableValue === "number" && props.measurableValue > 0;
     const day = props.date.slice(-2);
+    const needsLog = todayNeedsLogging(props.habitOptions, props.date)
 
     const [year, month, dayNumber] = props.date.split("-").map(Number);
     const dateLabel = year && month && dayNumber
@@ -39,8 +41,11 @@ export default function CalendarCell(props: CellData) {
                 onPress={() => {
                     if (props.isClickable) setMenuOpen(true)
                 }}
-                style={{ width: calendar_cell_size, height: calendar_cell_size }}
-                className={`rounded-sm items-center justify-center ${props.status === 1 ? "bg-white" : props.status === 2 ? "bg-[#303030]" : "bg-black"}`}
+                style={[
+                    { width: calendar_cell_size, height: calendar_cell_size },
+                    props.status === 1 ? { backgroundColor: "#ffffff" } : props.status === 2 ? { backgroundColor: "#303030" } : needsLog ? { backgroundColor: "#000000" } : { backgroundColor: "#151515" }
+                ]}
+                className={`rounded-sm items-center justify-center `}
                 accessibilityRole="button"
                 accessibilityLabel={`${dateLabel}, ${statusLabel}`}
             >
@@ -51,7 +56,7 @@ export default function CalendarCell(props: CellData) {
                         props.measurableValue ? props.measurableValue.toFixed(0) : "-"
                     }
                 </Text>
-            </Pressable>
+            </Pressable >
 
             {menuOpen && (
                 <DayMarkMenu
@@ -67,7 +72,8 @@ export default function CalendarCell(props: CellData) {
                     onClose={() => setMenuOpen(false)}
                     onSubmit={submitDay}
                 />
-            )}
+            )
+            }
         </>
     )
 }

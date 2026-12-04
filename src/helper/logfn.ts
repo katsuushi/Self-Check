@@ -20,9 +20,9 @@ export const resetStreak = (tx: HabitTx, row: InferSelectModel<typeof habit>) =>
     }).where(eq(habit.id, row.id)).run()
 }
 
-export const todayNeedsLogging = (options: HabitOptions) => {
-    const today = new Date(localISODate());
-    const weekDay = today.getDay();
+export const todayNeedsLogging = (options: HabitOptions, today: string = localISODate()) => {
+    const date = new Date(today)
+    const weekDay = date.getDay();
     if (options.logDays.includes(weekDay) && options.frequencyType === "specificDays") return true;
     else return false;
 }
