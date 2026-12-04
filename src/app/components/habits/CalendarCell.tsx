@@ -13,7 +13,7 @@ export default function CalendarCell(props: CellData) {
     const holdsMeasurable =
         typeof props.measurableValue === "number" && props.measurableValue > 0;
     const day = props.date.slice(-2);
-    const needsLog = todayNeedsLogging(props.habitOptions, props.date)
+    const needsLog = props.habitOptions.frequencyType === "specificDays" ? todayNeedsLogging(props.habitOptions, props.date) : true
 
     const [year, month, dayNumber] = props.date.split("-").map(Number);
     const dateLabel = year && month && dayNumber
