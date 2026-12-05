@@ -2,8 +2,8 @@ import { eq } from "drizzle-orm";
 import type { InferSelectModel } from "drizzle-orm";
 import type { HabitTx } from "@/db/client";
 import { habit } from "@/db/schema";
-import type { HabitOptions } from "@/types";
-import { localISODate } from "./helperfn";
+import type { HabitHistory, HabitOptions } from "@/types";
+import { isValidISODate, localISODate } from "./helperfn";
 import { calculateNewStreak } from "./calculateNewStreak";
 
 export const resetLoop = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
@@ -32,4 +32,28 @@ export const skipDay = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
     const today = localISODate()
     const newStreaks = calculateNewStreak(row.habitHistory, row.habitOptions, row.createdAt)
     tx.update(habit).set({ streak: newStreaks.newStreak, bestStreak: newStreaks.newBestStreak, latestMark: new Date(today) }).where(eq(habit.id, row.id)).run()
+}
+
+export const calculateInterval = (options: HabitOptions, history: HabitHistory): number => {
+    // Calculates the interval until habit streak is reset.
+    if (options.frequencyType === "everyday") {
+        console.log("returning 2 for everyday")
+        return 2;
+
+    } else if (options.frequencyType === "specificDays") {
+        const latestLog = Object.keys(history).filter(isValidISODate).sort().at(-1);
+        let latestLogDate;
+        if (latestLog) latestLogDate = new Date(latestLog);
+        else latestLogDate = new Date(localISODate());
+        let weekDay = latestLogDate.getDay();
+        let iterations = 1;
+        while (!options.logDays.includes(weekDay) || iterations === 1) {
+            if (weekDay === 6) weekDay = 0
+            else weekDay += 1
+            iterations += 1
+        }
+        console.log(`iterations: ${iterations}`)
+        return iterations
+    }
+    return 2 // Fallback
 }

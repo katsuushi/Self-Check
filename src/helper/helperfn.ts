@@ -1,4 +1,4 @@
-import type { HabitHistory } from "@/types";
+import type { HabitHistory, HabitOptions } from "@/types";
 
 export function localISODate(date = new Date()) {
     const y = date.getFullYear();
@@ -40,7 +40,6 @@ export const timeDifference = (latestMark: Date): number => {
 
     const localDay = (d: Date) =>
         Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-
     return Math.round((localDay(new Date()) - localDay(latestMark)) / 864e5);
 };
 
