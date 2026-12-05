@@ -15,12 +15,12 @@ export const calculateNewStreak = (
     let foundCurrent = false;
     const historyDates = Object.keys(history).filter(isValidISODate).sort()
     const start = historyDates[0] ?? localISODate(createdAt)
-    const date = new Date(Date.UTC(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate()))
-    const today = localISODate(date)
+    const date = new Date(localISODate(currentDate))
+    const today = localISODate(currentDate);
     let isoDate: string;
 
     do {
-        isoDate = date.toISOString().slice(0, 10);
+        isoDate = localISODate(date);
         ({ runStreak, currentStreak, bestStreak, foundCurrent } = evaluateDate(options, isoDate, start, today, runStreak, currentStreak, bestStreak, foundCurrent, history));
         date.setUTCDate(date.getUTCDate() - 1)
     } while (isoDate > start)

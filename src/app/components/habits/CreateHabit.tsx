@@ -32,7 +32,7 @@ export default function CreateHabit({
         )
     )
     const [daysMenuOpen, setDaysMenuOpen] = useState(false)
-    const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0) && (frequency !== "amount" || Number(frequencyAmount) > 0 && Number(frequencyAmount) < 8) && (frequency !== "specificDays" || logDays.length !== 0);
+    const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0 && Number.isFinite(Number(target))) && (frequency !== "amount" || Number(frequencyAmount) > 0 && Number(frequencyAmount) < 8) && (frequency !== "specificDays" || logDays.length !== 0);
 
     const save = async () => {
         if (!canSave) return;

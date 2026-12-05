@@ -21,6 +21,7 @@ export const resetStreak = (tx: HabitTx, row: InferSelectModel<typeof habit>) =>
 }
 
 export const todayNeedsLogging = (options: HabitOptions, today: string = localISODate()) => {
+    if (options.frequencyType !== "specificDays") return true;
     const date = new Date(today)
     const weekDay = date.getDay();
     if (options.logDays.includes(weekDay) && options.frequencyType === "specificDays") return true;
@@ -30,5 +31,5 @@ export const todayNeedsLogging = (options: HabitOptions, today: string = localIS
 export const skipDay = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
     const today = localISODate()
     const newStreaks = calculateNewStreak(row.habitHistory, row.habitOptions, row.createdAt)
-    tx.update(habit).set({ streak: newStreaks.newStreak, bestStreak: newStreaks.newBestStreak, prevLatestMark: new Date(today) }).where(eq(habit.id, row.id)).run()
+    tx.update(habit).set({ streak: newStreaks.newStreak, bestStreak: newStreaks.newBestStreak, latestMark: new Date(today) }).where(eq(habit.id, row.id)).run()
 }

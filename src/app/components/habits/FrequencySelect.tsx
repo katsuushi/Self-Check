@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import type { FrequencySelectProps, HabitFrequency } from "@/types";
-import { HABIT_FREQUENCY_OPTIONS } from "@/helper/habitOptions";
+import { DEFAULT_HABIT_FREQUENCY, HABIT_FREQUENCY_OPTIONS } from "@/helper/habitOptions";
 
 export default function FrequencySelect({
     value,
@@ -10,7 +10,7 @@ export default function FrequencySelect({
 }: FrequencySelectProps) {
     const [menuOpen, setMenuOpen] = useState(false);
     const selectedLabel =
-        HABIT_FREQUENCY_OPTIONS.find((option) => option.value === value)?.label ?? "Amount";
+        HABIT_FREQUENCY_OPTIONS.find((option) => option.value === value)?.label ?? DEFAULT_HABIT_FREQUENCY;
 
     const selectFrequency = (nextValue: HabitFrequency) => {
         onChange(nextValue);
