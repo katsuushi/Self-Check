@@ -39,7 +39,6 @@ export const skipDay = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
 export const calculateInterval = (options: HabitOptions, history: HabitHistory): number => {
     // Calculates the interval until habit streak is reset.
     if (options.frequencyType === "everyday") {
-        console.log("returning 2 for everyday")
         return 2;
 
     } else if (options.frequencyType === "specificDays") {
@@ -54,7 +53,6 @@ export const calculateInterval = (options: HabitOptions, history: HabitHistory):
             else weekDay += 1
             iterations += 1
         }
-        console.log(`iterations: ${iterations}`)
         return iterations
     }
     return 2 // Fallback

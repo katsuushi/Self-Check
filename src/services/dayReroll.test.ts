@@ -47,7 +47,20 @@ describe("dayReroll", () => {
 
     it("resets completion but keeps the streak when the last mark was yesterday", async () => {
         const latestMark = new Date(2026, 10, 4, 12);
-        fakeDb.reset([makeRow({ latestMark })]);
+        const streak = 3
+        const bestStreak = 3
+        fakeDb.reset([
+            makeRow({
+                latestMark,
+                streak: streak,
+                bestStreak: bestStreak,
+                habitHistory: {
+                    "2026-11-02": true,
+                    "2026-11-03": true,
+                    "2026-11-04": true,
+                },
+            }),
+        ]);
 
         const result = await dayReroll();
 
@@ -61,6 +74,8 @@ describe("dayReroll", () => {
         expect(update.whereCalled).toBe(true);
         expect(update.whereArg).toBeDefined();
         expect(update.values).toEqual({
+            streak: streak,
+            bestStreak: bestStreak,
             completed: false,
             prevLatestMark: latestMark,
         });
@@ -168,6 +183,8 @@ describe("dayReroll", () => {
         expect(fakeDb.nestedTransactionRolledBack).toBe(true);
         expect(fakeDb.updates).toHaveLength(2);
         expect(fakeDb.updates[0]!.values).toEqual({
+            streak: 0,
+            bestStreak: 0,
             completed: false,
             prevLatestMark: yesterday,
         });
@@ -196,6 +213,8 @@ describe("dayReroll", () => {
         expect(fakeDb.nestedTransactionRolledBack).toBe(false);
         expect(fakeDb.updates).toHaveLength(2);
         expect(fakeDb.updates[0]!.values).toEqual({
+            streak: 0,
+            bestStreak: 0,
             completed: false,
             prevLatestMark: yesterday,
         });
