@@ -58,14 +58,15 @@ export default function FrequencySelect({
                                     return (
                                         <Pressable
                                             key={option.value}
+                                            disabled={option.value === "amount" ? true : false}
                                             onPress={() => selectFrequency(option.value)}
                                             className={`rounded-xl px-4 py-3 active:bg-white/10 ${selected ? "bg-white/10" : ""
-                                                }`}
+                                                } ${option.value === "amount" && "opacity-25"}`}
                                             accessibilityRole="button"
                                             accessibilityLabel={`${option.label}. ${option.description}`}
                                         >
                                             <Text className="text-base text-white">
-                                                {option.label}
+                                                {option.label === "Amount" ? "Amount (Coming soon)" : option.label}
                                             </Text>
                                             <Text className="mt-1 text-sm leading-5 text-slate-400">
                                                 {option.description}

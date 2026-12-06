@@ -7,7 +7,8 @@ import { isValidISODate, localISODate } from "./helperfn";
 import { calculateNewStreak } from "./calculateNewStreak";
 
 export const resetLoop = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
-    tx.update(habit).set({ completed: false, prevLatestMark: row.latestMark }).where(eq(habit.id, row.id)).run();
+    const newStreaks = calculateNewStreak(row.habitHistory, row.habitOptions, row.createdAt)
+    tx.update(habit).set({ streak: newStreaks.newStreak, bestStreak: newStreaks.newBestStreak, completed: false, prevLatestMark: row.latestMark }).where(eq(habit.id, row.id)).run();
 }
 
 export const resetStreak = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {

@@ -27,16 +27,17 @@ export const HABIT_FREQUENCY_OPTIONS: { label: string; value: HabitFrequency; de
     },
 
     {
-        label: "Amount",
-        value: "amount",
-        description:
-            "Choose how much times per week should this habit be done (Days where you do not need to do the habit will be highlighted).",
-    },
-    {
         label: "Specific days",
         value: "specificDays",
         description:
             "Choose which days of the week this habit should be done.",
+    },
+
+    {
+        label: "Amount",
+        value: "amount",
+        description:
+            "Choose how much times per week should this habit be done (Days where you do not need to do the habit will be highlighted).",
     },
 ];
 
