@@ -3,7 +3,7 @@ import { db } from "@/db/client"
 import { habit } from "@/db/schema"
 import type { Result } from "@/types"
 import { timeDifference } from "@/helper/helperfn"
-import { calculateInterval, resetLoop, resetStreak, skipDay, todayNeedsLogging } from "@/helper/logfn"
+import { calculateInterval, resetLoop, resetStreak } from "@/helper/logfn"
 import { migrateHabitOptions } from "@/helper/habitOptions"
 
 export const dayReroll = async (): Promise<Result> => {
@@ -28,21 +28,13 @@ export const dayReroll = async (): Promise<Result> => {
                                 .run()
                         }
 
-                        let checkIfLogged = true
-                        if (!todayNeedsLogging(row.habitOptions) && row.habitOptions.frequencyType === "specificDays") {
-                            skipDay(tx2, row)
-                            checkIfLogged = false
+                        const difference = timeDifference(row.latestMark);
+                        const interval = calculateInterval(row.habitOptions, row.habitHistory);
+                        if (Number.isNaN(difference) || Number.isNaN(interval)) {
+                            tx2.rollback()
                         }
-
-                        if (checkIfLogged) {
-                            const difference = timeDifference(row.latestMark);
-                            const interval = calculateInterval(row.habitOptions, row.habitHistory);
-                            if (Number.isNaN(difference) || Number.isNaN(interval)) {
-                                tx2.rollback()
-                            }
-                            if (difference >= 1 && difference < interval) resetLoop(tx2, row)
-                            else if (difference >= interval) resetStreak(tx2, row)
-                        }
+                        if (difference >= 1 && difference < interval) resetLoop(tx2, row)
+                        else if (difference >= interval) resetStreak(tx2, row)
 
                     })
                 } catch {

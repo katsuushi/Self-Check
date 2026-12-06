@@ -29,6 +29,7 @@ export const todayNeedsLogging = (options: HabitOptions, today: string = localIS
 }
 
 export const skipDay = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {
+    // unused
     const today = localISODate()
     const newStreaks = calculateNewStreak(row.habitHistory, row.habitOptions, row.createdAt)
     tx.update(habit).set({ streak: newStreaks.newStreak, bestStreak: newStreaks.newBestStreak, latestMark: new Date(today) }).where(eq(habit.id, row.id)).run()
