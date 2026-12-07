@@ -112,7 +112,11 @@ export default function HabitBody({
                         }
                     >
                         <View pointerEvents="none">
-                            <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
+                            {
+                                color === "#ffffff" && completed ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark-black.png")} />
+                                    :
+                                <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
+                            }
                         </View>
                     </Pressable>
 

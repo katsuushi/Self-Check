@@ -12,6 +12,7 @@ const localImgs = [
     require("@/assets/images/arrow-down.png"),
     require("@/assets/images/arrow-up.png"),
     require("@/assets/images/checkmark.png"),
+    require("@/assets/images/checkmark-black.png"),
     require("@/assets/images/dots.png"),
 
     require("@/assets/images/clock.png"),
