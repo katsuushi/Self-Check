@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { deleteHabit } from "@/services/deleteHabit";
@@ -15,7 +15,7 @@ import HabitCalendar from "../components/habits/HabitCalendar";
 import UnexpectedError from "../components/UnexpectedError";
 import { editDay } from "@/services/editDay";
 import { calculateTotalUnits, isValidISODate } from "@/helper/helperfn";
-import { normalizeHabitOptions } from "@/helper/habitOptions";
+import { DEFAULT_HABIT_OPTIONS, normalizeHabitOptions } from "@/helper/habitOptions";
 import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
 import { useHabitDataStore } from "@/stores/habitData";
@@ -40,8 +40,11 @@ export default function HabitOverview() {
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const [totalH, setTotalH] = useState(totalUnits ? totalUnits : -1)
     const currentDate = useCurrentDate((s) => s.currentDate)
-    const historyCheckout = useHabitDataStore((s) => s.history)
-    const optionsCheckout = useHabitDataStore((s) => s.options)
+    const habitId = Number(id)
+    const cachedHabit = useHabitDataStore((s) => s.byId[habitId])
+    const historyCheckout = cachedHabit?.history ?? {}
+    const optionsCheckout = cachedHabit?.options ?? DEFAULT_HABIT_OPTIONS
+    const init = useRef(false)
     const [firstDate, setFirstDate] = useState(oldestDate)
     const [habitData, setHabitData] = useState<HabitData>({
         title: title ?? "",
@@ -60,13 +63,18 @@ export default function HabitOverview() {
         habitOptions,
     }: HabitFormValues) => {
         const res = await updateHabit(
-            Number(id),
+            habitId,
             title,
             description,
             color,
             habitOptions
         );
         if (res.success) {
+            const normalizedOptions = normalizeHabitOptions(habitOptions);
+            useHabitDataStore.getState().setHabit(habitId, {
+                history: habitData.habitHistory,
+                options: normalizedOptions,
+            });
             setHabitData((prev) => ({
                 ...prev,
                 title,
@@ -74,7 +82,7 @@ export default function HabitOverview() {
                 color,
                 streak: res.data.newStreak,
                 bestStreak: res.data.newBestStreak,
-                habitOptions: normalizeHabitOptions(habitOptions),
+                habitOptions: normalizedOptions,
             }));
             return true;
         }
@@ -84,8 +92,9 @@ export default function HabitOverview() {
     }
 
     const onDelete = async () => {
-        const res = await deleteHabit(Number(id));
+        const res = await deleteHabit(habitId);
         if (res.success) {
+            useHabitDataStore.getState().clearHabit(habitId);
             router.replace("/pages/habits");
         } else {
             setSpawnExceptionMessage(res.error);
@@ -93,27 +102,40 @@ export default function HabitOverview() {
     }
 
     const updateCells = async (date: string, value: DayStatus, amount?: number) => {
-        const res = await editDay(Number(id), date, value, amount)
+        const res = await editDay(habitId, date, value, amount)
         if (res.success) {
+            const normalizedOptions = normalizeHabitOptions(habitData.habitOptions);
+            useHabitDataStore.getState().setHabit(habitId, {
+                history: res.data.newHistory,
+                options: normalizedOptions,
+            });
             setHabitData((prev) => ({
                 ...prev,
-                habitOptions: normalizeHabitOptions(prev.habitOptions),
+                habitOptions: normalizedOptions,
                 habitHistory: res.data.newHistory,
                 streak: res.data.newStreak,
                 bestStreak: res.data.newBestStreak
             }))
             setFirstDate(Object.keys(res.data.newHistory).filter(isValidISODate).sort()[0]);
-            setTotalH(habitData.habitOptions.type === "measurable" ? calculateTotalUnits(res.data.newHistory) : -1);
+            setTotalH(normalizedOptions.type === "measurable" ? calculateTotalUnits(res.data.newHistory) : -1);
         } else {
             setSpawnExceptionMessage(res.error)
         }
     }
 
     const refetchHabit = async () => {
-        const res = await getHabit(Number(id));
+        if (!init.current) {
+            init.current = true
+            if (useHabitDataStore.getState().byId[habitId]) return
+        }
+        const res = await getHabit(habitId);
         if (res.success) {
             try {
                 const habitOptions = res.data.habitOptions;
+                useHabitDataStore.getState().setHabit(habitId, {
+                    history: res.data.habitHistory,
+                    options: habitOptions,
+                })
                 setHabitData((prev) => ({
                     ...prev,
                     habitOptions,

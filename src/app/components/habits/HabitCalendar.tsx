@@ -33,13 +33,20 @@ export default function HabitCalendar({
         return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
     }
 
-    const chunkedCells = (numRows: number) => {
+    const chunkedData = useMemo(() => {
         const result = [];
-        for (let i = 0; i < cellDates.length; i += numRows) result.push(cellDates.slice(i, i + numRows));
+
+        for (let i = 0; i < cellDates.length; i += CALENDAR_ROWS) {
+            result.push(cellDates.slice(i, i + CALENDAR_ROWS));
+        }
+
         return result;
-    }
-    const chunkedData = chunkedCells(CALENDAR_ROWS);
-    const reversedData = useMemo(() => [...chunkedData].reverse(), [chunkedData]);
+    }, [cellDates]);
+
+    const reversedData = useMemo(
+        () => [...chunkedData].reverse(),
+        [chunkedData],
+    );
     return (
         <FlatList
             className="w-[100%]"
@@ -53,6 +60,7 @@ export default function HabitCalendar({
             windowSize={7}
             updateCellsBatchingPeriod={16}
             removeClippedSubviews={false}
+            decelerationRate={0.5}
             getItemLayout={(_, index) => {
                 const COLUMN_WIDTH = cellSize + CALENDAR_GAP;
                 return {

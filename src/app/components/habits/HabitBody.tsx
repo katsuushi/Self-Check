@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
@@ -64,8 +64,11 @@ export default function HabitBody({
     }
 
     const onOverview = () => {
-        useHabitDataStore.getState().setHistory(habitHistory)
-        useHabitDataStore.getState().setOptions(habitOptions)
+        useHabitDataStore.getState().setHabit(id, {
+            history: habitHistory,
+            options: habitOptions,
+        });
+
         router.push({
             pathname: '/pages/habitoverview',
             params: {

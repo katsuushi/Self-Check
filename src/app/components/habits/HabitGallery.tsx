@@ -62,6 +62,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
                         />
                     </View>
                 ))}
+                <View className="h-48"></View>
             </ScrollView>
             {SpawnExceptionMessage !== null && (
                 <UnexpectedError

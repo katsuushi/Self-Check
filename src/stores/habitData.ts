@@ -1,17 +1,30 @@
 import type { HabitHistory, HabitOptions } from "@/types";
 import { create } from "zustand";
 
-type HabitDataStore = {
-    history: HabitHistory,
-    options: HabitOptions,
-    setHistory: (history: HabitHistory) => void;
-    setOptions: (options: HabitOptions) => void;
+export type HabitDataCache = {
+    history: HabitHistory;
+    options: HabitOptions;
+};
 
+type HabitDataStore = {
+    byId: Record<number, HabitDataCache>;
+    setHabit: (id: number, data: HabitDataCache) => void;
+    clearHabit: (id: number) => void;
 };
 
 export const useHabitDataStore = create<HabitDataStore>((set) => ({
-    history: {},
-    options: { type: "yesNo", targetGoal: 0, frequencyType: "everyday", frequencyAmount: 0, logDays: [] },
-    setHistory: (history) => set({ history }),
-    setOptions: (options) => set({ options }),
+    byId: {},
+    setHabit: (id, data) =>
+        set((state) => ({
+            byId: {
+                ...state.byId,
+                [id]: data,
+            },
+        })),
+    clearHabit: (id) =>
+        set((state) => {
+            const next = { ...state.byId };
+            delete next[id];
+            return { byId: next };
+        }),
 }));
