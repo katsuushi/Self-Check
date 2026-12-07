@@ -192,5 +192,5 @@ export type EvaluateDate = {
     foundCurrent: boolean;
 }
 
-export type HexCalculator = "hard_to_see" | "ok" | "error";
+export type HexCalculator = "too_dark" | "too_light" | "ok" | "error";
 export type HexValues = "a" | "b" | "c" | "d" | "e" | "f";

@@ -63,7 +63,7 @@ export default function ColorPicker({
         setHexInput(text.toLowerCase())
         if (stripped.length === 6) result = hexCalculator(stripped)
         else setWarning(false)
-        if (result === "hard_to_see") setWarning(true)
+        if (result === "too_dark") setWarning(true)
         else setWarning(false)
         setHexInput(text);
         const nextHex = `#${text.replace(/^#/, "").trim()}`;

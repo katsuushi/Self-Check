@@ -80,8 +80,9 @@ export const hexCalculator = (hex: string): HexCalculator => {
             else v2 = Number(hex2)
             sum += v1 + v2;
         }
-        if (sum > 75) return "ok"
-        else return "hard_to_see"
+        if (sum > 75 && sum < 420) return "ok";
+        else if (sum <= 75) return "too_dark";
+        else return "too_light";
     } catch {
         return "error";
     }

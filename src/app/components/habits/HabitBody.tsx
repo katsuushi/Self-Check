@@ -5,7 +5,7 @@ import { useState, useEffect } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
-import { calculateTotalUnits, isValidISODate, localISODate } from "@/helper/helperfn";
+import { calculateTotalUnits, hexCalculator, isValidISODate, localISODate } from "@/helper/helperfn";
 import type { DayStatus, HabitBodyProps } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
@@ -35,6 +35,7 @@ export default function HabitBody({
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
         ? todayHistoryValue
         : undefined;
+    const isTooLight = hexCalculator(color.slice(1, 7)) === "too_light" ? true : false
 
     const openMeasurableMark = () => {
         setMarkMenuOpen(true);
@@ -113,7 +114,7 @@ export default function HabitBody({
                     >
                         <View pointerEvents="none">
                             {
-                                color === "#ffffff" && completed ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark-black.png")} />
+                                isTooLight && completed ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark-black.png")} />
                                     :
                                     <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
                             }
