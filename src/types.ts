@@ -38,8 +38,8 @@ export type ListHabits = Habit & {
     needsLogging: boolean;
 }
 
-export type EditHabit = 
-    | { success: true; data: {newStreak: number, newBestStreak: number} }
+export type EditHabit =
+    | { success: true; data: { newStreak: number, newBestStreak: number } }
     | { success: false; error: string };
 
 
@@ -190,4 +190,7 @@ export type EvaluateDate = {
     currentStreak: number;
     bestStreak: number;
     foundCurrent: boolean;
-} 
+}
+
+export type HexCalculator = "hard_to_see" | "ok" | "error";
+export type HexValues = "a" | "b" | "c" | "d" | "e" | "f";

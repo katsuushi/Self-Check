@@ -9,6 +9,7 @@ import {
     View,
 } from "react-native";
 import type { ColorPickerProps } from "@/types";
+import { hexCalculator } from "@/helper/helperfn";
 
 export const DEFAULT_COLOR = "#22d3ee";
 
@@ -34,35 +35,40 @@ export default function ColorPicker({
     label = "Color",
 }: ColorPickerProps) {
     const [menuOpen, setMenuOpen] = useState(false);
-    const [hexInput, setHexInput] = useState(value.toUpperCase());
+    const [hexInput, setHexInput] = useState(value.toLowerCase());
     const [warning, setWarning] = useState(false)
     const normalizedHex = `#${hexInput.replace(/^#/, "").trim()}`;
     const hexIsValid = /^#[0-9A-Fa-f]{6}$/.test(normalizedHex);
     const showHexError = hexInput.length > 0 && !hexIsValid;
 
     const openMenu = () => {
-        setHexInput(value.toUpperCase());
+        setHexInput(value.toLowerCase());
         setMenuOpen(true);
     };
 
     const closeMenu = () => {
-        setHexInput(value.toUpperCase());
+        setHexInput(value.toLowerCase());
         setMenuOpen(false);
     };
 
     const chooseColor = (nextColor: string) => {
         onChange(nextColor);
-        setHexInput(nextColor.toUpperCase());
+        setHexInput(nextColor.toLowerCase());
     };
 
 
     const changeHex = (text: string) => {
-        if (text === "#000000") setWarning(true)
+        const stripped = text.slice(1, 7).toLowerCase()
+        let result;
+        setHexInput(text.toLowerCase())
+        if (stripped.length === 6) result = hexCalculator(stripped)
+        else setWarning(false)
+        if (result === "hard_to_see") setWarning(true)
         else setWarning(false)
         setHexInput(text);
         const nextHex = `#${text.replace(/^#/, "").trim()}`;
         if (/^#[0-9A-Fa-f]{6}$/.test(nextHex)) {
-            onChange(nextHex.toUpperCase());
+            onChange(nextHex.toLowerCase());
         }
     };
 
