@@ -304,7 +304,7 @@ export default function HabitOverview() {
                     <HabitCalendar
                         displaysDate={true}
                         isClickable
-                        cellSize={28}
+                        cellSize={32}
                         habitHistory={habitData.habitHistory}
                         oldestDate={firstDate}
                         habitOptions={habitData.habitOptions}

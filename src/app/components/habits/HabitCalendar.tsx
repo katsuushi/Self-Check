@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FlatList, View, Text } from "react-native";
 import CalendarCell, { CALENDAR_GAP, CALENDAR_ROWS } from "./CalendarCell";
 import type { DayStatus, HabitCalendarProps } from "@/types";
@@ -16,9 +16,26 @@ export default function HabitCalendar({
 }: HabitCalendarProps) {
     const currentDate = useCurrentDate((s) => s.currentDate)
     const scrollRef = useRef<FlatList>(null);
-    const cellDates = useMemo(() => isoDateRange(), [currentDate]);
 
+    const START = new Date(2026, 0, 1, 12)
+    const INIT_COLUMNS = 30;
+    const [loadedDays, setLoadedDays] = useState(INIT_COLUMNS * CALENDAR_ROWS);
+    const endDate = useMemo(() => {
+        return currentDate
+            ? new Date(`${currentDate}T12:00:00`)
+            : new Date();
+    }, [currentDate]);
+    const startDate = useMemo(() => {
+        const start = new Date(endDate);
+        start.setDate(start.getDate() - (loadedDays - 1));
+        return start < START ? START : start;
+    }, [endDate, loadedDays]);
     const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUNE", "JULY", "AUG", "SEP", "OCT", "NOV", "DEC"]
+    const [loadingOlder, setLoadingOlder] = useState(false);
+    const cellDates = useMemo(
+        () => isoDateRange(startDate, endDate),
+        [startDate, endDate],
+    );
 
     const getDayStatus = (date: string): DayStatus => {
         if (!(date in habitHistory)) return 0;
@@ -47,12 +64,27 @@ export default function HabitCalendar({
         () => [...chunkedData].reverse(),
         [chunkedData],
     );
+
+    const loadOlder = () => {
+        if (loadingOlder) return;
+        if (startDate.getTime() <= START.getTime()) return;
+
+        setLoadingOlder(true);
+
+        requestAnimationFrame(() => {
+            setLoadedDays(days => days + INIT_COLUMNS * CALENDAR_ROWS);
+            setLoadingOlder(false)
+        })
+    }
+
     return (
         <FlatList
             className="w-[100%]"
             style={{ minHeight: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16 }}
             contentContainerStyle={{ padding: 0, flexDirection: "row", gap: CALENDAR_GAP, marginRight: "auto" }}
             ref={scrollRef}
+            onEndReached={loadOlder}
+            onEndReachedThreshold={0.5}
             showsHorizontalScrollIndicator={false}
             horizontal
             initialNumToRender={20}
