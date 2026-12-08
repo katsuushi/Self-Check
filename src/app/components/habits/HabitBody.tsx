@@ -35,6 +35,8 @@ export default function HabitBody({
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
         ? todayHistoryValue
         : undefined;
+    const totalUnits = calculateTotalUnits(habitHistory)
+    const isoCreatedAt = createdAt.toISOString()
     const isTooLight = hexCalculator(color.slice(1, 7)) === "too_light" ? true : false
     const isTooDark = hexCalculator(color.slice(1, 7)) === "too_dark" ? true : false
 
@@ -80,9 +82,9 @@ export default function HabitBody({
                 completed: String(completed),
                 streak: streak,
                 bestStreak: bestStreak,
-                createdAt: createdAt.toISOString(),
+                createdAt: isoCreatedAt,
                 oldestDate: oldestDate,
-                totalUnits: (habitOptions.type === "measurable" ? calculateTotalUnits(habitHistory) : -1)
+                totalUnits: totalUnits 
             }
         })
     }
@@ -99,7 +101,7 @@ export default function HabitBody({
                     <Pressable
                         onPress={onMark}
                         style={
-                            completed ? isTooDark ? {"backgroundColor": "#303030"} : { backgroundColor: color } : needsLogging ? undefined : { "backgroundColor": "#101010" }
+                            completed ? isTooDark ? { "backgroundColor": "#303030" } : { backgroundColor: color } : needsLogging ? undefined : { "backgroundColor": "#101010" }
 
                         }
                         className={`w-10 h-10 rounded-lg flex items-center justify-center
