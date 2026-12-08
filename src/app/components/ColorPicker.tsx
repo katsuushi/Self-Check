@@ -165,7 +165,7 @@ export default function ColorPicker({
                             )}
                             {warning && (
                                 <Text className="mt-1 text-xs text-yellow-400">
-                                    This color might not be visible.
+                                    This color might be not visible in some places.
                                 </Text>
                             )}
 

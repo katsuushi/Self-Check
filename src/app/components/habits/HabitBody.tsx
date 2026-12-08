@@ -36,6 +36,7 @@ export default function HabitBody({
         ? todayHistoryValue
         : undefined;
     const isTooLight = hexCalculator(color.slice(1, 7)) === "too_light" ? true : false
+    const isTooDark = hexCalculator(color.slice(1, 7)) === "too_dark" ? true : false
 
     const openMeasurableMark = () => {
         setMarkMenuOpen(true);
@@ -69,7 +70,6 @@ export default function HabitBody({
             history: habitHistory,
             options: habitOptions,
         });
-
         router.push({
             pathname: '/pages/habitoverview',
             params: {
@@ -99,7 +99,7 @@ export default function HabitBody({
                     <Pressable
                         onPress={onMark}
                         style={
-                            completed ? { backgroundColor: color } : needsLogging ? undefined : { backgroundColor: "#AAAAAA" }
+                            completed ? isTooDark ? {"backgroundColor": "#303030"} : { backgroundColor: color } : needsLogging ? undefined : { "backgroundColor": "#101010" }
 
                         }
                         className={`w-10 h-10 rounded-lg flex items-center justify-center
@@ -116,7 +116,11 @@ export default function HabitBody({
                             {
                                 isTooLight && completed ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark-black.png")} />
                                     :
-                                    <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
+                                    needsLogging ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
+                                        : completed ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
+                                            :
+                                            <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark-grayed.png")} />
+
                             }
                         </View>
                     </Pressable>
