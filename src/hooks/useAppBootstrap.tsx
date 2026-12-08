@@ -20,7 +20,8 @@ const localImgs = [
     require("@/assets/images/fire.png"),
     require("@/assets/images/medal.png"),
     require("@/assets/images/right-arrow.png"),
-    require("@/assets/images/calendar.png")
+    require("@/assets/images/left-arrow.png"),
+    require("@/assets/images/calendar.png"),
 ]
 
 export default function useAppBootStrap() {

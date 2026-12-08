@@ -170,10 +170,10 @@ export default function HabitOverview() {
             <View className="w-full h-14 flex-row items-center justify-between px-4 bg-black">
                 <Pressable
                     onPress={() => router.replace("/pages/habits")}
-                    className="w-10 h-10 rounded-full items-center justify-center active:bg-white/10"
+                    className="w-10 h-10 rounded-xl items-center justify-center active:bg-white/10"
                     accessibilityLabel="Go back"
                 >
-                    <Text className="text-white text-2xl font-bold">←</Text>
+                    <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/left-arrow.png")} />
                 </Pressable>
                 <View className="flex flex-row justify-between gap-x-2 align-center">
 
@@ -182,7 +182,7 @@ export default function HabitOverview() {
                             setOptionsActive(false);
                             setEditingHabit(true);
                         }}
-                        className="w-10 h-10 rounded-full items-center justify-center active:bg-white/10"
+                        className="w-10 h-10 rounded-xl items-center justify-center active:bg-white/10"
                         accessibilityLabel="Edit habit"
                     >
                         <Text className="text-white text-2xl font-bold">✎</Text>
@@ -191,7 +191,7 @@ export default function HabitOverview() {
 
                     <Pressable
                         onPress={() => setOptionsActive(!optionsActive)}
-                        className="w-10 h-10 rounded-full items-center justify-center active:bg-white/10"
+                        className="w-10 h-10 rounded-xl items-center justify-center active:bg-white/10"
                         accessibilityLabel="More options"
                     >
                         <Text className="text-white text-2xl font-bold">⋯</Text>
