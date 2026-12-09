@@ -17,13 +17,15 @@ export default function CalendarCell(props: CellData) {
     if (
         props.oldestDate &&
         (props.date >= props.oldestDate &&
-        props.habitOptions.frequencyType === "specificDays")
+            props.habitOptions.frequencyType === "specificDays")
         ||
         (props.date >= props.createdAt &&
-        props.habitOptions.frequencyType === "specificDays")
+            props.habitOptions.frequencyType === "specificDays")
     ) {
         showNeedsLog = todayNeedsLogging(props.habitOptions, props.date);
     }
+
+
     const [year, month, dayNumber] = props.date.split("-").map(Number);
     const dateLabel = year && month && dayNumber
         ? new Date(year, month - 1, dayNumber).toLocaleDateString(undefined, {

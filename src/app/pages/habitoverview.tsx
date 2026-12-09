@@ -307,7 +307,7 @@ export default function HabitOverview() {
                         cellSize={32}
                         habitHistory={habitData.habitHistory}
                         oldestDate={firstDate}
-                        createdAt={createdAt}
+                        createdAt={createdAt.slice(0, 10)}
                         habitOptions={habitData.habitOptions}
                         onEditCell={updateCells}
                     />
@@ -321,7 +321,7 @@ export default function HabitOverview() {
                                 cellSize={22}
                                 habitHistory={habitData.habitHistory}
                                 oldestDate={firstDate}
-                                createdAt={createdAt}
+                                createdAt={createdAt.slice(0, 10)}
                                 habitOptions={habitData.habitOptions}
                                 onEditCell={updateCells}
                             />
