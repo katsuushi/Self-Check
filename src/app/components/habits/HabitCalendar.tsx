@@ -11,6 +11,7 @@ export default function HabitCalendar({
     cellSize,
     habitHistory,
     oldestDate,
+    createdAt,
     habitOptions,
     onEditCell,
 }: HabitCalendarProps) {
@@ -126,6 +127,7 @@ export default function HabitCalendar({
                                 date={cellData}
                                 status={getDayStatus(cellData)}
                                 oldestDate={oldestDate}
+                                createdAt={createdAt}
                                 habitOptions={habitOptions}
                                 measurableValue={getMeasurableAmount(cellData)}
                                 onEditCell={onEditCell}

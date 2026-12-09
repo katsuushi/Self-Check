@@ -14,7 +14,7 @@ export const calculateNewStreak = (
     let bestStreak = 0;
     let foundCurrent = false;
     const historyDates = Object.keys(history).filter(isValidISODate).sort()
-    const start = historyDates[0] ?? localISODate(createdAt)
+    const start = options.frequencyType === "specificDays" ? historyDates[0] < localISODate(createdAt) ? historyDates[0] : localISODate(createdAt) : historyDates[0] ?? localISODate(createdAt)
     const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate(), 12)
     const today = localISODate(currentDate);
     let isoDate: string;

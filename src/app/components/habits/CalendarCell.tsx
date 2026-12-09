@@ -13,8 +13,17 @@ export default function CalendarCell(props: CellData) {
     const holdsMeasurable =
         typeof props.measurableValue === "number" && props.measurableValue > 0;
     const day = props.date.slice(-2);
-    const showNeedsLog = props.oldestDate && props.date >= props.oldestDate ? props.habitOptions.frequencyType === "specificDays" ? todayNeedsLogging(props.habitOptions, props.date) : true : true;
-
+    let showNeedsLog = true;
+    if (
+        props.oldestDate &&
+        (props.date >= props.oldestDate &&
+        props.habitOptions.frequencyType === "specificDays")
+        ||
+        (props.date >= props.createdAt &&
+        props.habitOptions.frequencyType === "specificDays")
+    ) {
+        showNeedsLog = todayNeedsLogging(props.habitOptions, props.date);
+    }
     const [year, month, dayNumber] = props.date.split("-").map(Number);
     const dateLabel = year && month && dayNumber
         ? new Date(year, month - 1, dayNumber).toLocaleDateString(undefined, {
@@ -43,7 +52,7 @@ export default function CalendarCell(props: CellData) {
                 }}
                 style={[
                     { width: calendar_cell_size, height: calendar_cell_size },
-                    props.status === 1 ? { backgroundColor: "#ffffff" } : props.status === 2 ? { backgroundColor: "#303030" } : showNeedsLog ? { backgroundColor: "#000000" } : { backgroundColor: "#181818" }
+                    props.status === 1 ? { backgroundColor: "#ffffff" } : props.status === 2 ? { backgroundColor: "#303030" } : showNeedsLog ? { backgroundColor: "#000000" } : { backgroundColor: "#151515" }
                 ]}
                 className={`rounded-sm items-center justify-center `}
                 accessibilityRole="button"

@@ -163,6 +163,7 @@ export type HabitCalendarProps = {
     cellSize: number;
     habitHistory: HabitHistory;
     oldestDate: string;
+    createdAt: string;
     habitOptions: HabitOptions;
     onEditCell: (date: string, value: DayStatus, amount?: number) => void;
 };
@@ -174,6 +175,7 @@ export type CellData = {
     date: string;
     status: DayStatus;
     oldestDate: string;
+    createdAt: string;
     habitOptions: HabitOptions;
     measurableValue?: number;
     onEditCell: (date: string, status: DayStatus, amount?: number) => void;

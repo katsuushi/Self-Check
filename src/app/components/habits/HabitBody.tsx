@@ -160,6 +160,7 @@ export default function HabitBody({
                             cellSize={16}
                             habitHistory={habitHistory}
                             oldestDate={oldestDate}
+                            createdAt={localISODate(createdAt)}
                             habitOptions={habitOptions}
                             onEditCell={() => console.log("hello world")}
                         />

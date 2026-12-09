@@ -14,7 +14,7 @@ import type {
 import HabitCalendar from "../components/habits/HabitCalendar";
 import UnexpectedError from "../components/UnexpectedError";
 import { editDay } from "@/services/editDay";
-import { calculateTotalUnits, isValidISODate } from "@/helper/helperfn";
+import { calculateTotalUnits, isValidISODate, localISODate } from "@/helper/helperfn";
 import { DEFAULT_HABIT_OPTIONS, normalizeHabitOptions } from "@/helper/habitOptions";
 import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
@@ -307,6 +307,7 @@ export default function HabitOverview() {
                         cellSize={32}
                         habitHistory={habitData.habitHistory}
                         oldestDate={firstDate}
+                        createdAt={createdAt}
                         habitOptions={habitData.habitOptions}
                         onEditCell={updateCells}
                     />
@@ -320,6 +321,7 @@ export default function HabitOverview() {
                                 cellSize={22}
                                 habitHistory={habitData.habitHistory}
                                 oldestDate={firstDate}
+                                createdAt={createdAt}
                                 habitOptions={habitData.habitOptions}
                                 onEditCell={updateCells}
                             />
