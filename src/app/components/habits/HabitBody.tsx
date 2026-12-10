@@ -92,10 +92,15 @@ export default function HabitBody({
     return (
         <View>
             <View className={`flex-row items-center justify-between gap-3 bg-black p-4 border-l-4 ${displayCalendar ? 'rounded-none' : "rounded-xl"}`} style={{ borderLeftColor: color }}>
-                <Pressable onPress={onOverview} className="flex-1 flex-row gap-x-4 min-w-0 items-center">
-                    <Text numberOfLines={3} style={{ minWidth: "auto", maxWidth: "75%" }} className={`${title.length > 20 ? "text-xl" : "text-2xl"} font-semibold text-white`}>{title}</Text>
-
-                    <Text className="text-2xl font-semibold text-white truncate text-center">{streak}</Text>
+                <Pressable onPress={onOverview} className="flex-1 flex-row justify-start gap-x-4 min-w-0 items-center ">
+                    <Text
+                        numberOfLines={1}
+                        style={{ maxWidth: "80%" }}
+                        className={`${title.length > 20 ? "text-lg" : "text-xl"}  self-start font-semibold text-white`}
+                    >
+                        {title}
+                    </Text>
+                    <Text className="text-xl font-semibold text-white truncate text-center">{streak}</Text>
                 </Pressable>
                 <View className="flex-row items-center gap-2">
                     <Pressable
