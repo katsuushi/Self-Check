@@ -19,7 +19,7 @@ export default function HabitCalendar({
     const scrollRef = useRef<FlashListRef<string[]>>(null);
 
     const START = new Date(2026, 0, 1, 12)
-    const INIT_COLUMNS = 30;
+    const INIT_COLUMNS = 35;
     const [loadedDays, setLoadedDays] = useState(INIT_COLUMNS * CALENDAR_ROWS);
     const endDate = useMemo(() => {
         return currentDate
@@ -93,8 +93,9 @@ export default function HabitCalendar({
             horizontal
             decelerationRate={0.5}
             keyExtractor={(col) => col[0]}
+            drawDistance={}
             data={reversedData} renderItem={({ item: columnData }) =>
-                <View className="flex ml-[2px]" style={{ transform: [{ scaleX: -1 }] }}>
+                <View className="flex ml-[1.5px]" style={{ transform: [{ scaleX: -1 }] }}>
                     <View className={cellSize > 20 ? `min-h-8` : `min-h-6`}>
                         {columnData.some((dt: string) => dt.slice(8, 10) === "15") && (
                             <>
