@@ -1,10 +1,10 @@
 import { useMemo, useRef, useState } from "react";
 import { FlatList, View, Text } from "react-native";
+import { FlashList, FlashListRef } from "@shopify/flash-list"
 import CalendarCell, { CALENDAR_GAP, CALENDAR_ROWS } from "./CalendarCell";
-import type { DayStatus, HabitCalendarProps } from "@/types";
+import type { CellData, DayStatus, HabitCalendarProps } from "@/types";
 import { isoDateRange } from "@/helper/helperfn";
 import { useCurrentDate } from "@/stores/currentDate";
-
 export default function HabitCalendar({
     displaysDate,
     isClickable,
@@ -16,7 +16,7 @@ export default function HabitCalendar({
     onEditCell,
 }: HabitCalendarProps) {
     const currentDate = useCurrentDate((s) => s.currentDate)
-    const scrollRef = useRef<FlatList>(null);
+    const scrollRef = useRef<FlashListRef<string[]>>(null);
 
     const START = new Date(2026, 0, 1, 12)
     const INIT_COLUMNS = 30;
@@ -79,35 +79,22 @@ export default function HabitCalendar({
     }
 
     return (
-        <FlatList
+        <FlashList
             className="w-[100%]"
-            style={{ minHeight: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 16 }}
-            contentContainerStyle={{ padding: 0, flexDirection: "row", gap: CALENDAR_GAP, marginRight: "auto" }}
+            style={{
+                minHeight: CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 32,
+                transform: [{ scaleX: -1 }],
+            }}
+            contentContainerStyle={{ padding: 0, gap: CALENDAR_GAP }}
             ref={scrollRef}
             onEndReached={loadOlder}
             onEndReachedThreshold={0.5}
             showsHorizontalScrollIndicator={false}
             horizontal
-            initialNumToRender={20}
-            maxToRenderPerBatch={20}
-            windowSize={7}
-            updateCellsBatchingPeriod={16}
-            removeClippedSubviews={false}
             decelerationRate={0.5}
-            getItemLayout={(_, index) => {
-                const COLUMN_WIDTH = cellSize + CALENDAR_GAP;
-                return {
-                    length: COLUMN_WIDTH,
-                    offset: COLUMN_WIDTH * index,
-                    index,
-                };
-            }}
-
-            keyExtractor={(_, index) => index.toString()}
-            data={reversedData}
-            inverted
-            renderItem={({ item: columnData }) =>
-                <View className="flex">
+            keyExtractor={(col) => col[0]}
+            data={reversedData} renderItem={({ item: columnData }) =>
+                <View className="flex ml-[2px]" style={{ transform: [{ scaleX: -1 }] }}>
                     <View className={cellSize > 20 ? `min-h-8` : `min-h-6`}>
                         {columnData.some((dt: string) => dt.slice(8, 10) === "15") && (
                             <>
