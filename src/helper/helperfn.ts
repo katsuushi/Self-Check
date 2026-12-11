@@ -1,7 +1,5 @@
 import type { HabitHistory, HabitOptions, HexCalculator, HexValues } from "@/types";
 
-const hexValues = { a: 10, b: 11, c: 12, d: 13, e: 14, f: 15 }
-
 export function localISODate(date = new Date()) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -61,29 +59,17 @@ export const isValidISODate = (date: string) => {
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === date;
 };
 
-function isHex(char: string): char is HexValues {
-    return /^[a-f]$/.test(char);
-}
-
 export const hexCalculator = (hex: string): HexCalculator => {
-    if (hex.length != 6) return "error";
-    try {
-        let sum = 0;
-        for (let i = 0; i < 6; i += 2) {
-            let v1;
-            let v2;
-            const hex1 = hex[i] as HexValues
-            const hex2 = hex[i + 1] as HexValues
-            if (isHex(hex1)) v1 = hexValues[hex1] * 10
-            else v1 = Number(hex1) * 10
-            if (isHex(hex2)) v2 = hexValues[hex2]
-            else v2 = Number(hex2)
-            sum += v1 + v2;
-        }
-        if (sum > 75 && sum < 420) return "ok";
-        else if (sum <= 75) return "too_dark";
-        else return "too_light";
-    } catch {
-        return "error";
-    }
-}
+    const clean = hex.replace(/^#/, "");
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "error";
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+
+    const sum = r + g + b;
+
+    console.log(sum)
+    if (sum <= 111) return "too_dark";
+    if (sum >= 612) return "too_light";
+    return "ok";
+};
