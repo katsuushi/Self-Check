@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
@@ -31,6 +31,7 @@ export default function HabitBody({
     const [displayCalendar, setDisplayCalendar] = useState(false);
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
     const [oldestDate] = useState(Object.keys(habitHistory).filter(isValidISODate).sort()[0])
+    const noopEditCell = useCallback(() => { }, []);
     const todayHistoryValue = habitHistory[localISODate()];
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
         ? todayHistoryValue
@@ -167,7 +168,7 @@ export default function HabitBody({
                             oldestDate={oldestDate}
                             createdAt={localISODate(createdAt)}
                             habitOptions={habitOptions}
-                            onEditCell={() => console.log("hello world")}
+                            onEditCell={noopEditCell}
                         />
 
                     </View>

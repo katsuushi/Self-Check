@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { deleteHabit } from "@/services/deleteHabit";
@@ -101,7 +101,7 @@ export default function HabitOverview() {
         }
     }
 
-    const updateCells = async (date: string, value: DayStatus, amount?: number) => {
+    const updateCells = useCallback(async (date: string, value: DayStatus, amount?: number) => {
         const res = await editDay(habitId, date, value, amount)
         if (res.success) {
             const normalizedOptions = normalizeHabitOptions(habitData.habitOptions);
@@ -121,7 +121,7 @@ export default function HabitOverview() {
         } else {
             setSpawnExceptionMessage(res.error)
         }
-    }
+    }, [habitId, habitData.habitOptions])
 
     const refetchHabit = async () => {
         if (!init.current) {
@@ -169,7 +169,7 @@ export default function HabitOverview() {
 
             <View className="w-full h-14 flex-row items-center justify-between px-4 bg-black">
                 <Pressable
-                    onPress={() => router.replace("/pages/habits")}
+                    onPress={() => router.canGoBack() ? router.back() : router.replace("/pages/habits")}
                     className="w-10 h-10 rounded-xl items-center justify-center active:bg-white/10"
                     accessibilityLabel="Go back"
                 >
