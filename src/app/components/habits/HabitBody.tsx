@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
-import { useState, useEffect, useCallback } from "react"
+import { useState, useCallback } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
@@ -9,7 +9,6 @@ import { calculateTotalUnits, hexCalculator, isValidISODate, localISODate } from
 import type { DayStatus, HabitBodyProps } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
-import { Background } from "expo-router/build/react-navigation";
 
 export default function HabitBody({
     id,
@@ -157,9 +156,7 @@ export default function HabitBody({
 
             {
                 displayCalendar && (
-
                     <View className={`w-full min-h-32 px-8 border-l-4`} style={{ borderColor: color }}>
-
                         <HabitCalendar
                             displaysDate
                             isClickable={false}
@@ -170,9 +167,7 @@ export default function HabitBody({
                             habitOptions={habitOptions}
                             onEditCell={noopEditCell}
                         />
-
                     </View>
-
                 )
             }
             {

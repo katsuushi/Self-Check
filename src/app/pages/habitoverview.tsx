@@ -22,7 +22,6 @@ import { useHabitDataStore } from "@/stores/habitData";
 
 export default function HabitOverview() {
     const router = useRouter();
-
     const {
         id,
         title,
@@ -216,7 +215,7 @@ export default function HabitOverview() {
             </View>
             <View className="min-h-full">
 
-                <ScrollView className="px-8 mt-4 mb-16" contentContainerStyle={{ paddingBottom: 32 }}>
+                <ScrollView className="px-8 mt-4 mb-32" contentContainerStyle={{ paddingBottom: 32 }}>
 
                     <Text className="text-4xl font-bold text-white mt-2">{habitData.title}</Text>
 
@@ -314,7 +313,7 @@ export default function HabitOverview() {
 
                     {habitData.habitOptions.type === "measurable" && (
                         <>
-                            <Text className="text-white text-2xl font-bold mb-4">Total</Text>
+                            <Text className="text-white text-2xl font-bold my-4">Total</Text>
                             <HabitCalendar
                                 displaysDate={false}
                                 isClickable
