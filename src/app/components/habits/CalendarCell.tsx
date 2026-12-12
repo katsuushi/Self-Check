@@ -1,5 +1,6 @@
-import { StyleSheet, Text, type TextStyle } from "react-native";
-import type { DayStatus, HabitHistoryValue, HabitOptions } from "@/types";
+import { Text, type TextStyle } from "react-native";
+import type { DayStatus, HabitHistoryValue, CalendarCellProps } from "@/types";
+import { styles } from "@/styles/CalendarCellStyle"
 
 export const CALENDAR_GAP = 2;
 export const CALENDAR_ROWS = 7;
@@ -67,35 +68,6 @@ export const resolveMeasurableAmount = (value: HabitHistoryValue | undefined) =>
         ? value
         : undefined;
 
-const styles = StyleSheet.create({
-    cell: {
-        borderRadius: 1.75,
-        textAlign: "center",
-        textAlignVertical: "center",
-        includeFontPadding: false,
-        overflow: "hidden",
-        fontWeight: "600",
-    },
-    completed: {
-        backgroundColor: "#ffffff",
-    },
-    skipped: {
-        backgroundColor: "#353535",
-    },
-    needsLog: {
-        backgroundColor: "#000000",
-    },
-    inactive: {
-        backgroundColor: "#202020",
-    },
-    textDefault: {
-        color: "#ffffff",
-    },
-    textCompleted: {
-        color: "#000000",
-    },
-});
-
 const cellStyleCache = new Map<string, TextStyle>();
 const getCellStyle = (size: number, fontSize: number) => {
     const key = `${size}:${fontSize}`;
@@ -105,19 +77,6 @@ const getCellStyle = (size: number, fontSize: number) => {
         cellStyleCache.set(key, style);
     }
     return style;
-};
-
-export type CalendarCellProps = {
-    displaysDate: boolean;
-    isClickable: boolean;
-    cellSize: number;
-    date: string;
-    status: DayStatus;
-    oldestDate: string;
-    createdAt: string;
-    habitOptions: HabitOptions;
-    measurableValue?: number;
-    onSelectDate: (date: string) => void;
 };
 
 export default function createCalendarCell(props: CalendarCellProps) {

@@ -168,7 +168,7 @@ export type HabitCalendarProps = {
     onEditCell: (date: string, value: DayStatus, amount?: number) => void;
 };
 
-export type CellData = {
+export type CalendarCellProps = {
     displaysDate: boolean;
     isClickable: boolean;
     cellSize: number;
@@ -178,9 +178,18 @@ export type CellData = {
     createdAt: string;
     habitOptions: HabitOptions;
     measurableValue?: number;
-    onEditCell: (date: string, status: DayStatus, amount?: number) => void;
+    onSelectDate: (date: string) => void;
 };
 
+export type CalendarColumn = {
+    key: string;
+    dates: string[];
+    statuses: DayStatus[];
+    amounts: (number | undefined)[];
+    showMonth: boolean;
+    month: string;
+    year: string;
+};
 
 export type NewStreaks = {
     newStreak: number;

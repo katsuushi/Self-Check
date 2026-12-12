@@ -2,7 +2,6 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import {
     Dimensions,
     ScrollView,
-    StyleSheet,
     Text,
     View,
     type NativeScrollEvent,
@@ -19,33 +18,18 @@ import {
     resolveMeasurableAmount,
 } from "./CalendarCell";
 import DayMarkMenu from "./DayMarkMenu";
-import type { DayStatus, HabitCalendarProps } from "@/types";
+import type { DayStatus, HabitCalendarProps, CalendarColumn } from "@/types";
 import { isoDateRange } from "@/helper/helperfn";
 import { useCurrentDate } from "@/stores/currentDate";
+import { styles } from "@/styles/HabitCalendarStyle"
 
-const START = new Date(2026, 0, 1, 12);
+const RENDER_TILL = new Date(2026, 0, 1, 12);
 const MIN_COLUMNS = 10;
-const LOAD_COLUMNS = 12;
+const LOAD_COLUMNS = 12; // Loads 12 columns each request to load more
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUNE", "JULY", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 export const habitCalendarHeight = (cellSize: number) =>
     CALENDAR_ROWS * cellSize + (CALENDAR_ROWS - 1) * CALENDAR_GAP + 32;
-
-const styles = StyleSheet.create({
-    column: {
-        marginLeft: 1.5,
-        transform: [{ scaleX: -1 }],
-    },
-    cells: {
-        justifyContent: "center",
-        gap: CALENDAR_GAP,
-    },
-    month: {
-        textAlign: "center",
-        color: "rgba(255, 255, 255, 0.6)",
-        fontWeight: "700",
-    },
-});
 
 const headerHeightCache = new Map<number, { minHeight: number }>();
 const getHeaderStyle = (cellSize: number) => {
@@ -69,16 +53,6 @@ const getMonthTextStyle = (cellSize: number) => {
     return style;
 };
 
-type CalendarColumn = {
-    key: string;
-    dates: string[];
-    statuses: DayStatus[];
-    amounts: (number | undefined)[];
-    showMonth: boolean;
-    month: string;
-    year: string;
-};
-
 export default function HabitCalendar({
     displaysDate,
     isClickable,
@@ -92,14 +66,14 @@ export default function HabitCalendar({
     const currentDate = useCurrentDate((s) => s.currentDate)
     const scrollRef = useRef<FlashListRef<CalendarColumn>>(null);
 
-    // Render just enough columns to fill the screen (plus a little), instead of
-    // a fixed multi-month window. Older days are appended while scrolling.
+    // Render just enough columns to fill the screen (plus a little)
     const [loadedDays, setLoadedDays] = useState(() => {
         const { width } = Dimensions.get("window");
         const columnsPerScreen = Math.ceil(width / (cellSize + 4));
         return Math.max(MIN_COLUMNS, columnsPerScreen + 2) * CALENDAR_ROWS;
     });
 
+    // This one is for 'today'
     const endDate = useMemo(() => {
         return currentDate
             ? new Date(`${currentDate}T12:00:00`)
@@ -108,7 +82,7 @@ export default function HabitCalendar({
     const startDate = useMemo(() => {
         const start = new Date(endDate);
         start.setDate(start.getDate() - (loadedDays - 1));
-        return start < START ? START : start;
+        return start < RENDER_TILL ? RENDER_TILL : start;
     }, [endDate, loadedDays]);
 
     const loadingOlder = useRef(false);
@@ -125,14 +99,10 @@ export default function HabitCalendar({
 
     const { targetGoal } = habitOptions;
 
-    // Resolve every day once per history change instead of doing it inside
-    // each row's render pass.
+    // Creates each column
     const columns = useMemo(() => {
         const result: CalendarColumn[] = [];
 
-        // Anchor columns at the newest day and walk backwards. Chunking from
-        // the start date makes the newest week reflow whenever the range is
-        // clamped at START (the day count stops being a multiple of 7).
         for (let endIndex = cellDates.length - 1; endIndex >= 0; endIndex -= CALENDAR_ROWS) {
             const startIndex = Math.max(0, endIndex - CALENDAR_ROWS + 1);
             const dates = cellDates.slice(startIndex, endIndex + 1);
@@ -166,7 +136,7 @@ export default function HabitCalendar({
 
     const loadOlder = useCallback(() => {
         if (loadingOlder.current) return;
-        if (startDate.getTime() <= START.getTime()) return;
+        if (startDate.getTime() <= RENDER_TILL.getTime()) return;
 
         loadingOlder.current = true;
 
@@ -176,14 +146,9 @@ export default function HabitCalendar({
         })
     }, [startDate]);
 
-    // One scroll path for both the virtualized and eager calendars. This avoids
-    // FlashList's onEndReached, which can fire once before the user scrolls and
-    // then never fire again for short content (the user cannot leave the
-    // end-reached zone).
     const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
         const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
 
-        // Ignore the initial position and negative bounce.
         if (contentOffset.x <= 0) return;
 
         if (
@@ -267,10 +232,6 @@ export default function HabitCalendar({
                     renderItem={renderItem}
                 />
             ) : (
-                // The embedded HabitBody calendar is small and expands from a
-                // collapsed state. Render it eagerly so the entire grid paints
-                // in the same commit instead of FlashList filling the last
-                // column after its initial layout pass.
                 <ScrollView
                     style={listStyle}
                     contentContainerStyle={contentStyle}
