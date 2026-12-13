@@ -25,14 +25,14 @@ export default function CreateHabit({
     );
     const [target, setTarget] = useState(initialOptions.targetGoal ? String(initialOptions.targetGoal) : "");
     const [frequency, setFrequency] = useState<HabitFrequency>(initialOptions.frequencyType ?? DEFAULT_HABIT_FREQUENCY);
-    const [frequencyAmount, setFrequencyAmount] = useState(initialOptions.frequencyAmount ? String(initialOptions.frequencyAmount) : "")
+    const [everyXDaysValue, setEveryXDaysValue] = useState(initialOptions.everyXDaysValue ? String(initialOptions.everyXDaysValue) : "")
     const [logDays, setLogDays] = useState<HabitWeekday[]>(
         (initialOptions.logDays ?? []).filter(
             (day): day is HabitWeekday => day >= 0 && day <= 6
         )
     )
     const [daysMenuOpen, setDaysMenuOpen] = useState(false)
-    const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0 && Number.isFinite(Number(target))) && (frequency !== "amount" || Number(frequencyAmount) > 0 && Number(frequencyAmount) < 8) && (frequency !== "specificDays" || logDays.length !== 0);
+    const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0 && Number.isFinite(Number(target))) && (frequency !== "everyXDays" || Number(everyXDaysValue) > 0 && Number(everyXDaysValue) < 8) && (frequency !== "specificDays" || logDays.length !== 0);
 
     const save = async () => {
         if (!canSave) return;
@@ -45,7 +45,7 @@ export default function CreateHabit({
                 type: habitType,
                 targetGoal: targetGoal,
                 frequencyType: frequency,
-                frequencyAmount: Number(frequencyAmount),
+                everyXDaysValue: Number(everyXDaysValue),
                 logDays: logDays
             },
         });
@@ -141,15 +141,15 @@ export default function CreateHabit({
                         <FrequencySelect value={frequency} onChange={setFrequency} />
                     </View>
 
-                    {frequency === "amount" && (
+                    {frequency === "everyXDays" && (
                         <View className="w-24">
                             <Text className="text-xs text-white/90 font-bold uppercase mb-2">
                                 Amount
                             </Text>
                             <TextInput
-                                value={frequencyAmount}
+                                value={everyXDaysValue}
                                 onChangeText={(text) => {
-                                    setFrequencyAmount(text.replace(/[^1-9.]/g, ""))
+                                    setEveryXDaysValue(text.replace(/[^1-9.]/g, ""))
                                 }
                                 }
                                 placeholder="1-7"

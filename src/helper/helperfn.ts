@@ -35,12 +35,12 @@ export const applyHistoryValue = (
     return history;
 }
 
-export const timeDifference = (latestMark: Date): number => {
-    if (Number.isNaN(latestMark.getTime())) return NaN;
-
+export const timeDifference = (dayB: Date, dayA: Date = new Date()): number => {
+    // day A is a day after day B
+    if (Number.isNaN(dayB.getTime())) return NaN;
     const localDay = (d: Date) =>
         Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    return Math.round((localDay(new Date()) - localDay(latestMark)) / 864e5);
+    return Math.round((localDay(dayA) - localDay(dayB)) / 864e5);
 };
 
 export const calculateTotalUnits = (history: HabitHistory) => {
@@ -68,7 +68,6 @@ export const hexCalculator = (hex: string): HexCalculator => {
 
     const sum = r + g + b;
 
-    console.log(sum)
     if (sum <= 111) return "too_dark";
     if (sum >= 612) return "too_light";
     return "ok";

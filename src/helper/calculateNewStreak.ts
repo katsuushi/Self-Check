@@ -9,14 +9,16 @@ export const calculateNewStreak = (
 ): NewStreaks => {
     if (Number.isNaN(createdAt.getTime())) throw new Error("The createdAt date is invalid!")
 
+    const historyDates = Object.keys(history).filter(isValidISODate).sort()
+    const start = options.frequencyType === "specificDays" ? historyDates[0] < localISODate(createdAt) ? historyDates[0] : localISODate(createdAt) : historyDates[0] ?? localISODate(createdAt)
+    const today = localISODate(currentDate);
+    const xDaysInterval = options.everyXDaysValue
+    const date = options.frequencyType !== "everyXDays" ? new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate(), 12) : new Date(start)
+    
     let runStreak = 0;
     let currentStreak = 0;
     let bestStreak = 0;
     let foundCurrent = false;
-    const historyDates = Object.keys(history).filter(isValidISODate).sort()
-    const start = options.frequencyType === "specificDays" ? historyDates[0] < localISODate(createdAt) ? historyDates[0] : localISODate(createdAt) : historyDates[0] ?? localISODate(createdAt)
-    const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate(), 12)
-    const today = localISODate(currentDate);
     let isoDate: string;
 
     do {

@@ -20,7 +20,7 @@ const makeRow = (overrides: Record<string, unknown> = {}): Record<string, unknow
         type: "yesNo",
         targetGoal: 0,
         frequencyType: "everyday",
-        frequencyAmount: 0,
+        everyXDaysValue: 0,
         logDays: [],
     },
     completed: true,
@@ -135,7 +135,7 @@ describe("dayReroll", () => {
                 type: "yesNo",
                 targetGoal: 0,
                 frequencyType: "everyday",
-                frequencyAmount: 1,
+                everyXDaysValue: 1,
                 logDays: [],
             },
         });

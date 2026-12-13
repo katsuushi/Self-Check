@@ -18,7 +18,7 @@ export const dayReroll = async (): Promise<Result> => {
                         if (!("type" in habitOptions && typeof habitOptions.type === "string") ||
                             !("targetGoal" in habitOptions && typeof habitOptions.targetGoal === "number") ||
                             !("frequencyType" in habitOptions && typeof habitOptions.frequencyType === "string") ||
-                            !("frequencyAmount" in habitOptions && typeof habitOptions.frequencyAmount === "number") ||
+                            !("everyXDaysValue" in habitOptions && typeof habitOptions.everyXDaysValue === "number") ||
                             !("logDays" in habitOptions && Array.isArray(habitOptions.logDays))) {
                             const newOptions = migrateHabitOptions(habitOptions);
                             row.habitOptions = newOptions

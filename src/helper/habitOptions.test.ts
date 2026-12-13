@@ -7,7 +7,7 @@ describe("migrateHabitOptions", () => {
             type: "measurable",
             targetGoal: 10,
             frequencyType: "everyday",
-            frequencyAmount: 1,
+            everyXDaysValue: 1,
             logDays: [],
         });
     });
@@ -17,13 +17,13 @@ describe("migrateHabitOptions", () => {
             type: "measurable",
             targetGoal: "10",
             frequencyType: "specificDays",
-            frequencyAmount: "3",
+            everyXDaysValue: "3",
             logDays: [1, 1, 7, -1, 0, 6],
         })).toEqual({
             type: "measurable",
             targetGoal: 10,
             frequencyType: "specificDays",
-            frequencyAmount: 3,
+            everyXDaysValue: 3,
             logDays: [1, 0, 6],
         });
     });
@@ -33,13 +33,13 @@ describe("migrateHabitOptions", () => {
             type: "not-a-type",
             targetGoal: "not-a-number",
             frequencyType: "not-a-frequency",
-            frequencyAmount: 0,
+            everyXDaysValue: 0,
             logDays: "not-an-array",
         })).toEqual({
             type: "yesNo",
             targetGoal: 0,
             frequencyType: "everyday",
-            frequencyAmount: 1,
+            everyXDaysValue: 1,
             logDays: [],
         });
     });

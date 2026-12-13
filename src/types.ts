@@ -4,13 +4,13 @@ export type HabitHistory = Record<string, HabitHistoryValue>;
 export type HabitHistoryValue = boolean | number;
 export type DayStatus = 0 | 1 | 2;
 export type HabitType = "yesNo" | "measurable";
-export type HabitFrequency = "amount" | "specificDays" | "everyday";
+export type HabitFrequency = "everyXDays" | "specificDays" | "everyday";
 export type HabitWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type HabitOptions = {
     type: HabitType;
     targetGoal: number;
     frequencyType: HabitFrequency;
-    frequencyAmount: number;
+    everyXDaysValue: number;
     logDays: Array<number>
 
 };

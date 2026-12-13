@@ -6,7 +6,7 @@ const makeOptions = (overrides: Partial<HabitOptions> = {}): HabitOptions => ({
     type: "yesNo",
     targetGoal: 0,
     frequencyType: "everyday",
-    frequencyAmount: 0,
+    everyXDaysValue: 0,
     logDays: [],
     ...overrides,
 });

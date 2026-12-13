@@ -18,6 +18,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
         const res = await listHabits()
         if (res.success) {
             setHabits(res.data)
+            console.log(res.data.at(-1))
         }
         else setSpawnExceptionMessage(res.error)
     }, [])
