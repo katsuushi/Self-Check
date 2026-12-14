@@ -8,7 +8,7 @@ export const calculateNewStreak = (
     currentDate = new Date(),
 ): NewStreaks => {
     if (Number.isNaN(createdAt.getTime())) throw new Error("The createdAt date is invalid!")
-
+    if (options.frequencyType === "everyXDays") process.stdout.write("test init\n")
     const historyDates = Object.keys(history).filter(isValidISODate).sort()
     const firstLog = options.frequencyType === "specificDays" ? historyDates[0] < localISODate(createdAt) ? historyDates[0] : localISODate(createdAt) : historyDates[0] ?? localISODate(createdAt)
     const today = localISODate(currentDate);
@@ -34,6 +34,7 @@ const evaluateDate = (options: HabitOptions, date: string, firstLog: string, tod
     const thisDay = new Date(date)
     const dayOfWeek = thisDay.getDay()
     let checkLog = true;
+    let getNextDate = true;
     if (doesntNeedLogging(date, dayOfWeek, everyXDays_expectedLog, options)) {
         checkLog = false;
         runStreak += 1
@@ -41,13 +42,16 @@ const evaluateDate = (options: HabitOptions, date: string, firstLog: string, tod
     if (checkLog) {
         if (date in history) {
             if (wasMarked(date, history, options)) {
-                runStreak += 1
-                everyXDays_expectedLog = getNextExpectedDate(xDaysInterval, everyXDays_expectedLog)
+                runStreak += 1;
+                ({ everyXDays_expectedLog, getNextDate } = getNextExpectedDate(xDaysInterval, date))
             }
+            else if (wasSkipped(history, date) && date === everyXDays_expectedLog) ({ everyXDays_expectedLog, getNextDate } = getNextExpectedDate(xDaysInterval, date))
+
             else if (!(wasSkipped(history, date))) ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
         }
         else {
-            ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
+            if (getNextDate) ({ everyXDays_expectedLog, getNextDate } = getNextExpectedDate(xDaysInterval, date));
+            ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today));
         }
     }
     ({ currentStreak, bestStreak } = checkEndReached(currentStreak, bestStreak, runStreak, date, firstLog, today, foundCurrent, options))
@@ -91,9 +95,9 @@ const doesntNeedLogging = (date: string, dayOfWeek: number, xDays_ExpectedLog: s
     return !options.logDays.includes(dayOfWeek) && options.frequencyType === "specificDays" || date !== xDays_ExpectedLog && options.frequencyType === "everyXDays"
 }
 
-const getNextExpectedDate = (xDaysInterval: number, xDays_ExpectedLog: string) => {
-    const newDate = new Date(xDays_ExpectedLog)
+const getNextExpectedDate = (xDaysInterval: number, date: string) => {
+    const newDate = new Date(date)
     newDate.setDate(newDate.getDate() + xDaysInterval)
     const newExpectedDate = localISODate(newDate);
-    return newExpectedDate;
+    return { everyXDays_expectedLog: newExpectedDate, getNextDate: false };
 }

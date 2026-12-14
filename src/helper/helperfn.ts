@@ -72,3 +72,7 @@ export const hexCalculator = (hex: string): HexCalculator => {
     if (sum >= 612) return "too_light";
     return "ok";
 };
+
+export const xDays_GetRequiredDays = (options: HabitOptions, history: HabitHistory, interval: number, today: string) => {
+    
+}

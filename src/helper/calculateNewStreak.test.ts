@@ -125,8 +125,7 @@ describe("calculateNewStreak", () => {
             "2026-11-05": true,
         };
 
-        expect(
-            calculateNewStreak(
+        expect( calculateNewStreak(
                 history,
                 makeOptions({ frequencyType: "specificDays", logDays: [1, 2, 3, 4, 5] }),
                 new Date(CREATED_AT),
@@ -135,6 +134,110 @@ describe("calculateNewStreak", () => {
         ).toEqual({
             newStreak: 9,
             newBestStreak: 9,
+        });
+    });
+
+    describe("everyXDays", () => {
+        const everyTwoDays = makeOptions({
+            frequencyType: "everyXDays",
+            everyXDaysValue: 2,
+        });
+
+        it("keeps the streak on the expected day before it is marked", () => {
+            const history = {
+                "2026-11-02": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    everyTwoDays,
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 4, 12)
+                )
+            ).toEqual({
+                newStreak: 1,
+                newBestStreak: 1,
+            });
+        });
+
+        it("resets the current streak when the expected day is missed", () => {
+            const history = {
+                "2026-11-02": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    everyTwoDays,
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 5, 12)
+                )
+            ).toEqual({
+                newStreak: 0,
+                newBestStreak: 1,
+            });
+        });
+
+        it("counts marked expected days without inflating on rest days", () => {
+            const history = {
+                "2026-11-02": true,
+                "2026-11-04": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    everyTwoDays,
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 4, 12)
+                )
+            ).toEqual({
+                newStreak: 2,
+                newBestStreak: 2,
+            });
+        });
+
+        it("moves the next expected day when an extra day is marked", () => {
+            const history = {
+                "2026-11-02": true,
+                "2026-11-03": true,
+                "2026-11-05": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    everyTwoDays,
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 5, 12)
+                )
+            ).toEqual({
+                newStreak: 3,
+                newBestStreak: 3,
+            });
+        });
+
+        it("uses everyXDaysValue to advance the schedule", () => {
+            const history = {
+                "2026-11-02": true,
+                "2026-11-05": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    makeOptions({
+                        frequencyType: "everyXDays",
+                        everyXDaysValue: 3,
+                    }),
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 5, 12)
+                )
+            ).toEqual({
+                newStreak: 2,
+                newBestStreak: 2,
+            });
         });
     });
 
