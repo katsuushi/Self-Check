@@ -31,6 +31,8 @@ export const calculateNewStreak = (
 }
 
 const evaluateDate = (options: HabitOptions, date: string, firstLog: string, today: string, runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, xDaysInterval: number, everyXDays_expectedLog: string, history: HabitHistory): EvaluateDate => {
+    // Need to build a firstlog to today simulation and build according to that dates that need logging
+    // Then its simple as hooking it up into doesntNeedLogging and we can change the iteration logic back
     const thisDay = new Date(date)
     const dayOfWeek = thisDay.getDay()
     let checkLog = true;
