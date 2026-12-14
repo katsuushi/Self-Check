@@ -1,4 +1,4 @@
-import type { EvaluateDate, HabitFrequency, HabitHistory, HabitOptions, NewStreaks } from "@/types";
+import type { EvaluateDate, EvaluateDate_EndRun, HabitFrequency, HabitHistory, HabitOptions, NewStreaks } from "@/types";
 import { isValidISODate, localISODate } from "./helperfn";
 
 export const calculateNewStreak = (
@@ -19,27 +19,31 @@ export const calculateNewStreak = (
     let bestStreak = 0;
     let foundCurrent = false;
     let isoDate: string;
+    let everyXDays_expectedLog = firstLog
 
     do {
         isoDate = localISODate(date);
-        ({ runStreak, currentStreak, bestStreak, foundCurrent } = evaluateDate(options, isoDate, firstLog, today, runStreak, currentStreak, bestStreak, foundCurrent, xDaysInterval, history));
+        ({ runStreak, currentStreak, bestStreak, foundCurrent, everyXDays_expectedLog } = evaluateDate(options, isoDate, firstLog, today, runStreak, currentStreak, bestStreak, foundCurrent, xDaysInterval, everyXDays_expectedLog, history));
         date.setDate(options.frequencyType !== "everyXDays" ? date.getDate() - 1 : date.getDate() + 1)
-    } while (isoDate > firstLog)
+    } while (options.frequencyType !== "everyXDays" ? isoDate > firstLog : isoDate < today)
 
     return { newStreak: currentStreak, newBestStreak: bestStreak }
 }
 
-const evaluateDate = (options: HabitOptions, date: string, firstLog: string, today: string, runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, xDaysInterval: number, history: HabitHistory): EvaluateDate => {
+const evaluateDate = (options: HabitOptions, date: string, firstLog: string, today: string, runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, xDaysInterval: number, everyXDays_expectedLog: string, history: HabitHistory): EvaluateDate => {
     const thisDay = new Date(date)
     const dayOfWeek = thisDay.getDay()
     let checkLog = true;
-    if (!options.logDays.includes(dayOfWeek) && options.frequencyType === "specificDays") {
+    if (doesntNeedLogging(date, dayOfWeek, everyXDays_expectedLog, options)) {
         checkLog = false;
         runStreak += 1
     }
     if (checkLog) {
         if (date in history) {
-            if (wasMarked(date, history, options)) runStreak += 1
+            if (wasMarked(date, history, options)) {
+                runStreak += 1
+                everyXDays_expectedLog = getNextExpectedDate(xDaysInterval, everyXDays_expectedLog)
+            }
             else if (!(wasSkipped(history, date))) ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
         }
         else {
@@ -47,10 +51,10 @@ const evaluateDate = (options: HabitOptions, date: string, firstLog: string, tod
         }
     }
     ({ currentStreak, bestStreak } = checkEndReached(currentStreak, bestStreak, runStreak, date, firstLog, today, foundCurrent, options))
-    return { runStreak: runStreak, currentStreak: currentStreak, bestStreak: bestStreak, foundCurrent: foundCurrent }
+    return { runStreak: runStreak, currentStreak: currentStreak, bestStreak: bestStreak, foundCurrent: foundCurrent, everyXDays_expectedLog: everyXDays_expectedLog }
 }
 
-const endRun = (runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, isoDate: string, today: string): EvaluateDate => {
+const endRun = (runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, isoDate: string, today: string): EvaluateDate_EndRun => {
     if (!foundCurrent && isoDate !== today) {
         currentStreak = runStreak
         foundCurrent = true
@@ -81,4 +85,15 @@ const checkEndReached = (currentStreak: number, bestStreak: number, runStreak: n
         }
     }
     return { currentStreak: currentStreak, bestStreak: bestStreak }
+}
+
+const doesntNeedLogging = (date: string, dayOfWeek: number, xDays_ExpectedLog: string, options: HabitOptions) => {
+    return !options.logDays.includes(dayOfWeek) && options.frequencyType === "specificDays" || date !== xDays_ExpectedLog && options.frequencyType === "everyXDays"
+}
+
+const getNextExpectedDate = (xDaysInterval: number, xDays_ExpectedLog: string) => {
+    const newDate = new Date(xDays_ExpectedLog)
+    newDate.setDate(newDate.getDate() + xDaysInterval)
+    const newExpectedDate = localISODate(newDate);
+    return newExpectedDate;
 }

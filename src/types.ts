@@ -201,6 +201,14 @@ export type EvaluateDate = {
     currentStreak: number;
     bestStreak: number;
     foundCurrent: boolean;
+    everyXDays_expectedLog: string;
+}
+
+export type EvaluateDate_EndRun = {
+    runStreak: number;
+    currentStreak: number;
+    bestStreak: number;
+    foundCurrent: boolean;
 }
 
 export type HexCalculator = "too_dark" | "too_light" | "ok" | "error";
