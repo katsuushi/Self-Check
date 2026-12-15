@@ -24,4 +24,13 @@ describe("calculateInterval", () => {
 
         expect(calculateInterval(options, history)).toBe(4);
     });
+
+    it("returns everyXDaysValue plus one for every-X-days habits", () => {
+        const options = makeOptions({
+            frequencyType: "everyXDays",
+            everyXDaysValue: 3,
+        });
+
+        expect(calculateInterval(options, {})).toBe(4);
+    });
 });

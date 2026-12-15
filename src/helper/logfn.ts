@@ -54,6 +54,11 @@ export const calculateInterval = (options: HabitOptions, history: HabitHistory):
             iterations += 1
         }
         return iterations
+    } else if (options.frequencyType === "everyXDays") {
+        const everyXDaysValue = Number.isFinite(options.everyXDaysValue) && options.everyXDaysValue > 0
+            ? Math.floor(options.everyXDaysValue)
+            : 1;
+        return everyXDaysValue + 1;
     }
     return 2 // Fallback
 }

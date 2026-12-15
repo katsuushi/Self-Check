@@ -6,6 +6,13 @@ export function localISODate(date = new Date()) {
     const d = String(date.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
 }
+export const addDaysToISODate = (isoDate: string, days: number) => {
+    const [year, month, day] = isoDate.split("-").map(Number);
+    const date = new Date(year, month - 1, day, 12);
+    date.setDate(date.getDate() + days);
+    return localISODate(date);
+};
+
 export const isoDateRange = (start: Date = new Date("2026-01-01"), end = new Date()) => {
     const out: string[] = [];
     const d = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()));

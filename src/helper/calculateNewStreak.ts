@@ -1,6 +1,6 @@
-import type { EvaluateDate, EvaluateDate_EndRun, HabitFrequency, HabitHistory, HabitOptions, NewStreaks } from "@/types";
-import { isValidISODate, localISODate } from "./helperfn";
-import { getNextExpectedDate, xDays_GetRequiredDays, endRun, getStartDate, wasMarked, wasSkipped, checkEndReached, doesntNeedLogging } from "./streakfn"
+import type { EvaluateDate, HabitHistory, HabitOptions, NewStreaks } from "@/types";
+import { addDaysToISODate, isValidISODate, localISODate } from "./helperfn";
+import { checkEndReached, doesntNeedLogging, endRun, wasMarked, wasSkipped, xDays_GetRequiredDays } from "./streakfn"
 
 export const calculateNewStreak = (
     history: HabitHistory,
@@ -12,58 +12,100 @@ export const calculateNewStreak = (
     const historyDates = Object.keys(history).filter(isValidISODate).sort()
     const firstLog = options.frequencyType === "specificDays" ? historyDates[0] < localISODate(createdAt) ? historyDates[0] : localISODate(createdAt) : historyDates[0] ?? localISODate(createdAt)
     const today = localISODate(currentDate);
-    const xDaysInterval = options.everyXDaysValue
-    const date = getStartDate(currentDate, new Date(firstLog), options.frequencyType)
-    const requiredDates = xDays_GetRequiredDays(options, history, xDaysInterval, today, firstLog)
+
+    if (options.frequencyType === "everyXDays") {
+        return calculateEveryXDaysStreak(history, options, firstLog, today);
+    }
+
+    const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate(), 12)
     let runStreak = 0;
     let currentStreak = 0;
     let bestStreak = 0;
     let foundCurrent = false;
     let isoDate: string;
-    let everyXDays_expectedLog = firstLog
-
-    if (options.frequencyType === "everyXDays") {
-        process.stdout.write("test init\n")
-        process.stdout.write(`Array: ${requiredDates}\n`)
-
-    }
 
     do {
         isoDate = localISODate(date);
-        ({ runStreak, currentStreak, bestStreak, foundCurrent, everyXDays_expectedLog } = evaluateDate(options, isoDate, firstLog, today, runStreak, currentStreak, bestStreak, foundCurrent, xDaysInterval, everyXDays_expectedLog, history));
-        date.setDate(options.frequencyType !== "everyXDays" ? date.getDate() - 1 : date.getDate() + 1)
-    } while (options.frequencyType !== "everyXDays" ? isoDate > firstLog : isoDate < today)
+        ({ runStreak, currentStreak, bestStreak, foundCurrent } = evaluateDate(options, isoDate, firstLog, today, runStreak, currentStreak, bestStreak, foundCurrent, history));
+        date.setDate(date.getDate() - 1)
+    } while (isoDate > firstLog)
 
     return { newStreak: currentStreak, newBestStreak: bestStreak }
 }
 
-const evaluateDate = (options: HabitOptions, date: string, firstLog: string, today: string, runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, xDaysInterval: number, everyXDays_expectedLog: string, history: HabitHistory): EvaluateDate => {
-    // Need to build a firstlog to today simulation and build according to that dates that need logging
-    // Then its simple as hooking it up into doesntNeedLogging and we can change the iteration logic back
+const calculateEveryXDaysStreak = (history: HabitHistory, options: HabitOptions, firstLog: string, today: string): NewStreaks => {
+    const expectedDays = xDays_GetRequiredDays(options, history, options.everyXDaysValue, today, firstLog);
+    const expected = new Set(expectedDays);
+
+    let runStreak = 0;
+    let runHasMark = false;
+    let currentStreak = 0;
+    let bestStreak = 0;
+    let foundCurrent = false;
+    let date = today;
+
+    while (date >= firstLog) {
+        // The current day is still in progress, so it cannot add to the streak yet.
+        if (date !== today) {
+            const marked = wasMarked(date, history, options);
+
+            if (expected.has(date)) {
+                if (marked) {
+                    runStreak += 1;
+                    runHasMark = true;
+                } else if (!wasSkipped(history, date)) {
+                    // A missed required day ends the run. Days after the miss can
+                    // still form the current streak if they contain a mark.
+                    if (!foundCurrent) {
+                        currentStreak = runHasMark ? runStreak : 0;
+                        foundCurrent = true;
+                    }
+                    if (runHasMark && runStreak > bestStreak) bestStreak = runStreak;
+
+                    runStreak = 0;
+                    runHasMark = false;
+                }
+            } else {
+                // Rest days count toward the streak. An extra mark only moves
+                // the next required day; it does not count twice.
+                runStreak += 1;
+                if (marked) runHasMark = true;
+            }
+        }
+
+        date = addDaysToISODate(date, -1);
+    }
+
+    if (!foundCurrent) {
+        currentStreak = runHasMark ? runStreak : 0;
+    }
+    if (runHasMark && runStreak > bestStreak) bestStreak = runStreak;
+
+    return { newStreak: currentStreak, newBestStreak: bestStreak }
+}
+
+const evaluateDate = (options: HabitOptions, date: string, firstLog: string, today: string, runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, history: HabitHistory): EvaluateDate => {
     const thisDay = new Date(date)
     const dayOfWeek = thisDay.getDay()
     let checkLog = true;
-    let getNextDate = true;
-    if (doesntNeedLogging(date, dayOfWeek, everyXDays_expectedLog, options)) {
+
+    if (doesntNeedLogging(date, dayOfWeek, [], options)) {
         checkLog = false;
-        runStreak += 1
+        if (date !== today) runStreak += 1
     }
+
     if (checkLog) {
         if (date in history) {
             if (wasMarked(date, history, options)) {
                 runStreak += 1;
-                ({ everyXDays_expectedLog, getNextDate } = getNextExpectedDate(xDaysInterval, date))
             }
-            else if (wasSkipped(history, date) && date === everyXDays_expectedLog) ({ everyXDays_expectedLog, getNextDate } = getNextExpectedDate(xDaysInterval, date))
-
             else if (!(wasSkipped(history, date))) ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today))
         }
         else {
-            if (getNextDate) ({ everyXDays_expectedLog, getNextDate } = getNextExpectedDate(xDaysInterval, date));
             ({ runStreak, currentStreak, bestStreak, foundCurrent } = endRun(runStreak, currentStreak, bestStreak, foundCurrent, date, today));
         }
     }
-    ({ currentStreak, bestStreak } = checkEndReached(currentStreak, bestStreak, runStreak, date, firstLog, today, foundCurrent, options))
-    return { runStreak: runStreak, currentStreak: currentStreak, bestStreak: bestStreak, foundCurrent: foundCurrent, everyXDays_expectedLog: everyXDays_expectedLog }
-}
 
+    ({ currentStreak, bestStreak } = checkEndReached(currentStreak, bestStreak, runStreak, date, firstLog, today, foundCurrent, options))
+    return { runStreak: runStreak, currentStreak: currentStreak, bestStreak: bestStreak, foundCurrent: foundCurrent }
+}

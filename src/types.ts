@@ -201,7 +201,6 @@ export type EvaluateDate = {
     currentStreak: number;
     bestStreak: number;
     foundCurrent: boolean;
-    everyXDays_expectedLog: string;
 }
 
 export type EvaluateDate_EndRun = {

@@ -125,12 +125,12 @@ describe("calculateNewStreak", () => {
             "2026-11-05": true,
         };
 
-        expect( calculateNewStreak(
-                history,
-                makeOptions({ frequencyType: "specificDays", logDays: [1, 2, 3, 4, 5] }),
-                new Date(CREATED_AT),
-                NOW
-            )
+        expect(calculateNewStreak(
+            history,
+            makeOptions({ frequencyType: "specificDays", logDays: [1, 2, 3, 4, 5] }),
+            new Date(CREATED_AT),
+            NOW
+        )
         ).toEqual({
             newStreak: 9,
             newBestStreak: 9,
@@ -156,8 +156,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 4, 12)
                 )
             ).toEqual({
-                newStreak: 1,
-                newBestStreak: 1,
+                newStreak: 2,
+                newBestStreak: 2,
             });
         });
 
@@ -175,11 +175,11 @@ describe("calculateNewStreak", () => {
                 )
             ).toEqual({
                 newStreak: 0,
-                newBestStreak: 1,
+                newBestStreak: 2,
             });
         });
 
-        it("counts marked expected days without inflating on rest days", () => {
+        it("counts rest days toward the streak", () => {
             const history = {
                 "2026-11-02": true,
                 "2026-11-04": true,
@@ -233,6 +233,110 @@ describe("calculateNewStreak", () => {
                     }),
                     new Date(CREATED_AT),
                     new Date(2026, 10, 5, 12)
+                )
+            ).toEqual({
+                newStreak: 3,
+                newBestStreak: 3,
+            });
+        });
+
+        it("treats everyXDaysValue of 1 like daily logging", () => {
+            const history = {
+                "2026-11-02": true,
+                "2026-11-03": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    makeOptions({
+                        frequencyType: "everyXDays",
+                        everyXDaysValue: 1,
+                    }),
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 3, 12)
+                )
+            ).toEqual({
+                newStreak: 1,
+                newBestStreak: 1,
+            });
+        });
+
+        it("does not count today's rest day while the day is still in progress", () => {
+            const history = {
+                "2026-11-02": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    everyTwoDays,
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 3, 12)
+                )
+            ).toEqual({
+                newStreak: 1,
+                newBestStreak: 1,
+            });
+        });
+
+        it("treats the old expected day as a rest day after an extra mark", () => {
+            const history = {
+                "2026-11-02": true,
+                "2026-11-03": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    everyTwoDays,
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 4, 12)
+                )
+            ).toEqual({
+                newStreak: 2,
+                newBestStreak: 2,
+            });
+        });
+
+        it("keeps shifting the schedule after multiple extra marks", () => {
+            const history = {
+                "2026-11-02": true,
+                "2026-11-03": true,
+                "2026-11-04": true,
+                "2026-11-06": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    everyTwoDays,
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 6, 12)
+                )
+            ).toEqual({
+                newStreak: 4,
+                newBestStreak: 4,
+            });
+        });
+
+        it("counts measurable every-X-days logs that meet the target", () => {
+            const history = {
+                "2026-11-02": 5,
+                "2026-11-04": 5,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    makeOptions({
+                        type: "measurable",
+                        targetGoal: 5,
+                        frequencyType: "everyXDays",
+                        everyXDaysValue: 2,
+                    }),
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 4, 12)
                 )
             ).toEqual({
                 newStreak: 2,
