@@ -45,32 +45,25 @@ const calculateEveryXDaysStreak = (history: HabitHistory, options: HabitOptions,
     let date = today;
 
     while (date >= firstLog) {
-        // The current day is still in progress, so it cannot add to the streak yet.
-        if (date !== today) {
-            const marked = wasMarked(date, history, options);
+        const marked = wasMarked(date, history, options);
 
-            if (expected.has(date)) {
-                if (marked) {
-                    runStreak += 1;
-                    runHasMark = true;
-                } else if (!wasSkipped(history, date)) {
-                    // A missed required day ends the run. Days after the miss can
-                    // still form the current streak if they contain a mark.
-                    if (!foundCurrent) {
-                        currentStreak = runHasMark ? runStreak : 0;
-                        foundCurrent = true;
-                    }
-                    if (runHasMark && runStreak > bestStreak) bestStreak = runStreak;
-
-                    runStreak = 0;
-                    runHasMark = false;
-                }
-            } else {
-                // Rest days count toward the streak. An extra mark only moves
-                // the next required day; it does not count twice.
+        if (expected.has(date)) {
+            if (marked) {
                 runStreak += 1;
-                if (marked) runHasMark = true;
+                runHasMark = true;
+            } else if (!wasSkipped(history, date) && date !== today) {
+                if (!foundCurrent) {
+                    currentStreak = runHasMark ? runStreak : 0;
+                    foundCurrent = true;
+                }
+                if (runHasMark && runStreak > bestStreak) bestStreak = runStreak;
+
+                runStreak = 0;
+                runHasMark = false;
             }
+        } else {
+            runStreak += 1;
+            if (marked) runHasMark = true;
         }
 
         date = addDaysToISODate(date, -1);

@@ -193,8 +193,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 4, 12)
                 )
             ).toEqual({
-                newStreak: 2,
-                newBestStreak: 2,
+                newStreak: 3,
+                newBestStreak: 3,
             });
         });
 
@@ -213,8 +213,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 5, 12)
                 )
             ).toEqual({
-                newStreak: 3,
-                newBestStreak: 3,
+                newStreak: 4,
+                newBestStreak: 4,
             });
         });
 
@@ -235,8 +235,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 5, 12)
                 )
             ).toEqual({
-                newStreak: 3,
-                newBestStreak: 3,
+                newStreak: 4,
+                newBestStreak: 4,
             });
         });
 
@@ -257,8 +257,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 3, 12)
                 )
             ).toEqual({
-                newStreak: 1,
-                newBestStreak: 1,
+                newStreak: 2,
+                newBestStreak: 2,
             });
         });
 
@@ -275,8 +275,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 3, 12)
                 )
             ).toEqual({
-                newStreak: 1,
-                newBestStreak: 1,
+                newStreak: 2,
+                newBestStreak: 2,
             });
         });
 
@@ -294,8 +294,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 4, 12)
                 )
             ).toEqual({
-                newStreak: 2,
-                newBestStreak: 2,
+                newStreak: 3,
+                newBestStreak: 3,
             });
         });
 
@@ -315,8 +315,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 6, 12)
                 )
             ).toEqual({
-                newStreak: 4,
-                newBestStreak: 4,
+                newStreak: 5,
+                newBestStreak: 5,
             });
         });
 
@@ -339,8 +339,8 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 4, 12)
                 )
             ).toEqual({
-                newStreak: 2,
-                newBestStreak: 2,
+                newStreak: 3,
+                newBestStreak: 3,
             });
         });
     });
