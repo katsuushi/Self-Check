@@ -36,6 +36,7 @@ export type ReturnFromEditDay =
 
 export type ListHabits = Habit & {
     needsLogging: boolean;
+    requiredDays: Array<string> | undefined;
 }
 
 export type EditHabit =
@@ -121,6 +122,7 @@ export type HabitBodyProps = {
     createdAt: Date;
     habitHistory: HabitHistory;
     needsLogging: boolean;
+    requiredDays: Array<string> | undefined;
     updateUI: () => void;
 };
 
@@ -137,9 +139,10 @@ export type HabitData = {
     habitOptions: HabitOptions;
     habitHistory: HabitHistory;
     streak: number;
-    bestStreak: number
+    bestStreak: number;
     createdAt: Date;
-    totalUnits?: number
+    totalUnits?: number;
+    requiredDays: Array<string> | undefined;
 };
 
 export type HabitOverviewParams = {
@@ -165,6 +168,7 @@ export type HabitCalendarProps = {
     oldestDate: string;
     createdAt: string;
     habitOptions: HabitOptions;
+    requiredDays: Array<string> | undefined;
     onEditCell: (date: string, value: DayStatus, amount?: number) => void;
 };
 
@@ -178,6 +182,7 @@ export type CalendarCellProps = {
     createdAt: string;
     habitOptions: HabitOptions;
     measurableValue?: number;
+    requiredDays: Array<string> | undefined;
     onSelectDate: (date: string) => void;
 };
 

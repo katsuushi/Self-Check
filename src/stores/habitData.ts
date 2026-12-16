@@ -4,6 +4,7 @@ import { create } from "zustand";
 export type HabitDataCache = {
     history: HabitHistory;
     options: HabitOptions;
+    requiredDays: Array<string> | undefined;
 };
 
 type HabitDataStore = {

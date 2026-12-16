@@ -58,9 +58,7 @@ export default function HabitCalendar({
     isClickable,
     cellSize,
     habitHistory,
-    oldestDate,
-    createdAt,
-    habitOptions,
+    oldestDate, createdAt, habitOptions, requiredDays,
     onEditCell,
 }: HabitCalendarProps) {
     const currentDate = useCurrentDate((s) => s.currentDate)
@@ -185,6 +183,7 @@ export default function HabitCalendar({
                             createdAt,
                             habitOptions,
                             measurableValue: column.amounts[index],
+                            requiredDays: requiredDays,
                             onSelectDate,
                         })
                     )}

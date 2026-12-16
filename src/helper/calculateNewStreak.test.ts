@@ -174,7 +174,7 @@ describe("calculateNewStreak", () => {
                     new Date(2026, 10, 5, 12)
                 )
             ).toEqual({
-                newStreak: 0,
+                newStreak: 1, // Because 02 marked, 03 rest, 04 ending run, and 05 is rest day so +1
                 newBestStreak: 2,
             });
         });

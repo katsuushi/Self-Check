@@ -80,20 +80,21 @@ const getCellStyle = (size: number, fontSize: number) => {
 };
 
 export default function createCalendarCell(props: CalendarCellProps) {
+
     const day = props.date.slice(-2);
 
     let showNeedsLog = true;
+    const startDate = props.oldestDate ?? props.createdAt;
     if (
-        props.habitOptions.frequencyType === "specificDays" &&
-        ((props.oldestDate && props.date >= props.oldestDate) ||
-            props.date >= props.createdAt)
+        (props.habitOptions.frequencyType === "specificDays" || props.habitOptions.frequencyType === "everyXDays") && props.date >= startDate
     ) {
+        console.log(`${startDate}, ${props.date}, ${props.date >= startDate}`)
         const year = Number(props.date.slice(0, 4));
         const month = Number(props.date.slice(5, 7));
         const dayNumber = Number(props.date.slice(8, 10));
-        showNeedsLog = props.habitOptions.logDays.includes(
-            getWeekday(year, month, dayNumber)
-        );
+        showNeedsLog = ((props.habitOptions.frequencyType === "specificDays" && props.habitOptions.logDays.includes(getWeekday(year, month, dayNumber))
+            ||
+            props.habitOptions.frequencyType === "everyXDays" && props.requiredDays && props.requiredDays.includes(props.date)) ? true : false);
     }
 
     const valueLabel =

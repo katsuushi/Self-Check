@@ -1,5 +1,5 @@
 import type { HabitOptions, HabitHistory, HabitFrequency, EvaluateDate_EndRun } from "@/types";
-import { addDaysToISODate } from "./helperfn";
+import { addDaysToISODate, isValidISODate } from "./helperfn";
 
 export const endRun = (runStreak: number, currentStreak: number, bestStreak: number, foundCurrent: boolean, isoDate: string, today: string): EvaluateDate_EndRun => {
     if (!foundCurrent && isoDate !== today) {
@@ -44,9 +44,10 @@ export const getNextExpectedDate = (xDaysInterval: number, date: string) => {
     return { everyXDays_expectedLog: newExpectedDate, getNextDate: false };
 }
 
-export const xDays_GetRequiredDays = (options: HabitOptions, history: HabitHistory, dayInterval: number, today: string, firstLog: string) => {
+export const xDays_GetRequiredDays = (options: HabitOptions, history: HabitHistory, today: string) => {
     if (options.frequencyType !== "everyXDays") return []
-
+    const dayInterval = options.everyXDaysValue
+    const firstLog = Object.keys(history).filter(isValidISODate).sort()[0]
     const interval = Number.isFinite(dayInterval) && dayInterval > 0 ? Math.floor(dayInterval) : 1;
     const requiredDays: Array<string> = [];
     let everyXDays_expectedLog = firstLog
@@ -59,13 +60,10 @@ export const xDays_GetRequiredDays = (options: HabitOptions, history: HabitHisto
         if (date === everyXDays_expectedLog) {
             requiredDays.push(date)
 
-            // A skipped or missed required day still advances the recurring schedule.
-            // Today's required day stays pending until it has actually passed.
             if (marked || skipped || date < today) {
                 everyXDays_expectedLog = addDaysToISODate(date, interval)
             }
         } else if (marked) {
-            // Logging on a rest day restarts the interval from that day.
             everyXDays_expectedLog = addDaysToISODate(date, interval)
         }
 

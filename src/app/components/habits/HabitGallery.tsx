@@ -18,7 +18,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
         const res = await listHabits()
         if (res.success) {
             setHabits(res.data)
-            console.log(res.data.at(-1))
+            console.log(res.data.at(-2))
         }
         else setSpawnExceptionMessage(res.error)
     }, [])
@@ -59,6 +59,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
                             createdAt={habit.createdAt}
                             habitHistory={habit.habitHistory}
                             needsLogging={habit.needsLogging}
+                            requiredDays={habit.requiredDays ?? undefined}
                             updateUI={incrementRefreshKey}
                         />
                     </View>

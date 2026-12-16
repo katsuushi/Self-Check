@@ -19,6 +19,7 @@ import { DEFAULT_HABIT_OPTIONS, normalizeHabitOptions } from "@/helper/habitOpti
 import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
 import { useHabitDataStore } from "@/stores/habitData";
+import { xDays_GetRequiredDays } from "@/helper/streakfn";
 
 export default function HabitOverview() {
     const router = useRouter();
@@ -43,6 +44,7 @@ export default function HabitOverview() {
     const cachedHabit = useHabitDataStore((s) => s.byId[habitId])
     const historyCheckout = cachedHabit?.history ?? {}
     const optionsCheckout = cachedHabit?.options ?? DEFAULT_HABIT_OPTIONS
+    const requiredCheckout = cachedHabit?.requiredDays ?? undefined
     const init = useRef(false)
     const [firstDate, setFirstDate] = useState(oldestDate)
     const [habitData, setHabitData] = useState<HabitData>({
@@ -54,6 +56,7 @@ export default function HabitOverview() {
         streak: Number(streak) || 0,
         bestStreak: Number(bestStreak) || 0,
         createdAt: createdAt ? new Date(createdAt) : new Date(),
+        requiredDays: requiredCheckout ?? undefined,
     })
     const onUpdate = async ({
         title,
@@ -73,6 +76,7 @@ export default function HabitOverview() {
             useHabitDataStore.getState().setHabit(habitId, {
                 history: habitData.habitHistory,
                 options: normalizedOptions,
+                requiredDays: habitData.requiredDays
             });
             setHabitData((prev) => ({
                 ...prev,
@@ -104,16 +108,20 @@ export default function HabitOverview() {
         const res = await editDay(habitId, date, value, amount)
         if (res.success) {
             const normalizedOptions = normalizeHabitOptions(habitData.habitOptions);
+            const newRequiredDays = xDays_GetRequiredDays(normalizedOptions, res.data.newHistory, localISODate(new Date()))
+
             useHabitDataStore.getState().setHabit(habitId, {
                 history: res.data.newHistory,
                 options: normalizedOptions,
+                requiredDays: newRequiredDays
             });
             setHabitData((prev) => ({
                 ...prev,
                 habitOptions: normalizedOptions,
                 habitHistory: res.data.newHistory,
                 streak: res.data.newStreak,
-                bestStreak: res.data.newBestStreak
+                bestStreak: res.data.newBestStreak,
+                requiredDays: newRequiredDays
             }))
             setFirstDate(Object.keys(res.data.newHistory).filter(isValidISODate).sort()[0]);
             setTotalH(normalizedOptions.type === "measurable" ? calculateTotalUnits(res.data.newHistory) : -1);
@@ -134,6 +142,7 @@ export default function HabitOverview() {
                 useHabitDataStore.getState().setHabit(habitId, {
                     history: res.data.habitHistory,
                     options: habitOptions,
+                    requiredDays: habitData.requiredDays
                 })
                 setHabitData((prev) => ({
                     ...prev,
@@ -308,6 +317,7 @@ export default function HabitOverview() {
                         oldestDate={firstDate}
                         createdAt={createdAt.slice(0, 10)}
                         habitOptions={habitData.habitOptions}
+                        requiredDays={habitData.requiredDays}
                         onEditCell={updateCells}
                     />
 
@@ -322,6 +332,7 @@ export default function HabitOverview() {
                                 oldestDate={firstDate}
                                 createdAt={createdAt.slice(0, 10)}
                                 habitOptions={habitData.habitOptions}
+                                requiredDays={habitData.requiredDays}
                                 onEditCell={updateCells}
                             />
 

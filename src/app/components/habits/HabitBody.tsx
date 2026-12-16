@@ -22,6 +22,7 @@ export default function HabitBody({
     createdAt,
     habitHistory,
     needsLogging,
+    requiredDays,
     updateUI
 }: HabitBodyProps) {
 
@@ -42,6 +43,14 @@ export default function HabitBody({
 
     const openMeasurableMark = () => {
         setMarkMenuOpen(true);
+    }
+
+    const setStore = () => {
+        useHabitDataStore.getState().setHabit(id, {
+            history: habitHistory,
+            options: habitOptions,
+            requiredDays: requiredDays,
+        });
     }
 
     const submitMark = async (value: DayStatus, amount?: number) => {
@@ -68,10 +77,7 @@ export default function HabitBody({
     }
 
     const onOverview = () => {
-        useHabitDataStore.getState().setHabit(id, {
-            history: habitHistory,
-            options: habitOptions,
-        });
+        setStore();
         router.push({
             pathname: '/pages/habitoverview',
             params: {
@@ -165,6 +171,7 @@ export default function HabitBody({
                             oldestDate={oldestDate}
                             createdAt={localISODate(createdAt)}
                             habitOptions={habitOptions}
+                            requiredDays={requiredDays}
                             onEditCell={noopEditCell}
                         />
                     </View>

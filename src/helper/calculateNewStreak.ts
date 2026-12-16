@@ -34,7 +34,7 @@ export const calculateNewStreak = (
 }
 
 const calculateEveryXDaysStreak = (history: HabitHistory, options: HabitOptions, firstLog: string, today: string): NewStreaks => {
-    const expectedDays = xDays_GetRequiredDays(options, history, options.everyXDaysValue, today, firstLog);
+    const expectedDays = xDays_GetRequiredDays(options, history, today);
     const expected = new Set(expectedDays);
 
     let runStreak = 0;
@@ -43,7 +43,7 @@ const calculateEveryXDaysStreak = (history: HabitHistory, options: HabitOptions,
     let bestStreak = 0;
     let foundCurrent = false;
     let date = today;
-
+    console.log(expected)
     while (date >= firstLog) {
         const marked = wasMarked(date, history, options);
 
@@ -53,8 +53,9 @@ const calculateEveryXDaysStreak = (history: HabitHistory, options: HabitOptions,
                 runHasMark = true;
             } else if (!wasSkipped(history, date) && date !== today) {
                 if (!foundCurrent) {
-                    currentStreak = runHasMark ? runStreak : 0;
+                    currentStreak = runStreak;
                     foundCurrent = true;
+                    console.log(currentStreak)
                 }
                 if (runHasMark && runStreak > bestStreak) bestStreak = runStreak;
 
