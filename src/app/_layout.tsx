@@ -1,4 +1,5 @@
 import { SplashScreen, Stack } from "expo-router";
+import { LogBox } from 'react-native';
 import { Text, View } from "react-native"
 import { useEffect } from "react"
 import "../../global.css"
@@ -13,6 +14,9 @@ import { useFirstLaunch } from "@/hooks/useFirstLaunch";
 export default function RootLayout() {
     const { ready, migrationError, rerollError, dismissRerollError } = useAppBootStrap()
     const { isFirstLaunch, markLaunched } = useFirstLaunch()
+
+    LogBox.ignoreLogs(['InteractionManager has been deprecated']);
+    LogBox.ignoreLogs(['[Reanimated]']);
 
     useEffect(() => {
         SystemUI.setBackgroundColorAsync('#000000').catch(() => {
