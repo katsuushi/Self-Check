@@ -1,6 +1,7 @@
 import { Text, type TextStyle } from "react-native";
 import type { DayStatus, HabitHistoryValue, CalendarCellProps } from "@/types";
 import { styles } from "@/styles/CalendarCellStyle"
+import { localISODate } from "@/helper/helperfn";
 
 export const CALENDAR_GAP = 2;
 export const CALENDAR_ROWS = 7;
@@ -84,9 +85,9 @@ export default function createCalendarCell(props: CalendarCellProps) {
     const day = props.date.slice(-2);
 
     let showNeedsLog = true;
-    const startDate = props.oldestDate ?? props.createdAt;
+    const startDate = props.oldestDate ?? undefined;
     if (
-        (props.habitOptions.frequencyType === "specificDays" || props.habitOptions.frequencyType === "everyXDays") && props.date >= startDate
+        (props.habitOptions.frequencyType === "specificDays" || props.habitOptions.frequencyType === "everyXDays") && startDate && props.date >= startDate
     ) {
         console.log(`${startDate}, ${props.date}, ${props.date >= startDate}`)
         const year = Number(props.date.slice(0, 4));
