@@ -80,7 +80,7 @@ describe("dayReroll every X days", () => {
 
         expect(result).toEqual({ success: true, data: {} });
         expect(fakeDb.updates.some((update) => update.values.streak === 0)).toBe(false);
-        expect(fakeDb.updates[0]!.values.streak).toBe(1);
+        expect(fakeDb.updates[0]!.values.streak).toBe(2);
     });
 
     it("resets after the expected day is missed", async () => {

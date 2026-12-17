@@ -1,27 +1,32 @@
 import { listHabits } from "@/services/listHabits";
 import { normalizeHabitOptions } from "@/helper/habitOptions";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ScrollView, TouchableOpacity, View } from "react-native";
 import HabitBody from "./HabitBody";
 import { useFocusEffect } from "expo-router";
-import type { ListHabits, HabitDisplayProps, Habit, HabitData } from "@/types";
+import type { ListHabits, HabitDisplayProps } from "@/types";
 import UnexpectedError from "../UnexpectedError";
 import { useCurrentDate } from "@/stores/currentDate";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedRef } from "react-native-reanimated"
 import Sortable from "react-native-sortables"
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<ListHabits[]>([])
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
+    const [loadingHabits, setLoadingHabits] = useState<Boolean>(true);
     const isFirstRender = useRef(true)
     const currentDate = useCurrentDate((state) => state.currentDate)
     const scrollRef = useAnimatedRef<Animated.ScrollView>()
 
     const getHabits = useCallback(async () => {
         const res = await listHabits()
+        const order: number[] = JSON.parse((await AsyncStorage.getItem("habitOrder")) ?? '[]')
+        const rank = (id: number) => { const i = order.indexOf(id); return i === -1 ? Infinity : i }
         if (res.success) {
+            res.data.sort((a, b) => rank(a.id) - rank(b.id))
             setHabits(res.data)
+            setLoadingHabits(false)
         }
         else setSpawnExceptionMessage(res.error)
     }, [])
@@ -70,19 +75,26 @@ export default function HabitGallery(props: HabitDisplayProps) {
                     ref={scrollRef}
                     contentContainerStyle={{ padding: 8, paddingTop: 12, paddingBottom: 160 }}
                 >
-                    <Sortable.Grid
-                        columns={1}
-                        rowGap={12}
-                        data={habits}
-                        keyExtractor={(habit) => String(habit.id)}
-                        scrollableRef={scrollRef}
-                        activeItemScale={1.01}
-                        inactiveItemOpacity={1}
-                        dragActivationDelay={250}
-                        onDragEnd={({ data }) => setHabits(data)}
-                        overDrag="none"
-                        renderItem={renderHabit}
-                    />
+                    {!loadingHabits &&
+
+                        <Sortable.Grid
+                            columns={1}
+                            rowGap={14}
+                            data={habits}
+                            keyExtractor={(habit) => String(habit.id)}
+                            scrollableRef={scrollRef}
+                            activeItemScale={1.025}
+                            inactiveItemOpacity={1}
+                            dragActivationDelay={300}
+                            onDragEnd={({ data }) => {
+                                setHabits(data)
+                                AsyncStorage.setItem("habitOrder", JSON.stringify(data.map(habit => habit.id)))
+                            }}
+                            overDrag="none"
+                            renderItem={renderHabit}
+                        />
+
+                    }
                 </Animated.ScrollView>
             </GestureHandlerRootView >
             {SpawnExceptionMessage !== null && (
