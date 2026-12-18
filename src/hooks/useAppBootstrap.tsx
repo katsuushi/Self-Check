@@ -2,26 +2,19 @@ import { useMigrations } from "drizzle-orm/expo-sqlite/migrator"
 import { db } from "../db/client"
 import migrations from "../../drizzle/migrations"
 import { dayReroll } from "@/services/dayReroll";
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect } from "react"
 import { Asset } from "expo-asset";
 import { useCurrentDate } from "@/stores/currentDate";
 import { localISODate } from "@/helper/helperfn";
 import { useTimeListener } from "./useTimeListener";
 
-const localImgs = [
+const primaryImages = [
     require("@/assets/images/arrow-down.png"),
     require("@/assets/images/arrow-up.png"),
     require("@/assets/images/checkmark.png"),
     require("@/assets/images/checkmark-black.png"),
     require("@/assets/images/checkmark-grayed.png"),
     require("@/assets/images/dots.png"),
-
-    require("@/assets/images/clock.png"),
-    require("@/assets/images/fire.png"),
-    require("@/assets/images/medal.png"),
-    require("@/assets/images/right-arrow.png"),
-    require("@/assets/images/left-arrow.png"),
-    require("@/assets/images/calendar.png"),
 ]
 
 export default function useAppBootStrap() {
@@ -53,7 +46,7 @@ export default function useAppBootStrap() {
     const preloadImages = async (isCancelled: () => boolean) => {
         if (isCancelled()) return;
         try {
-            const localPromise = localImgs.map((img) => Asset.fromModule(img).downloadAsync());
+            const localPromise = primaryImages.map((img) => Asset.fromModule(img).downloadAsync());
             await Promise.all(localPromise)
         } catch {
             console.warn("Preloading assets failed.")

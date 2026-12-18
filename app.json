@@ -2,18 +2,20 @@
   "expo": {
     "name": "SelfCheck",
     "slug": "selfcheck",
-    "version": "1.0.6.2-beta",
+    "version": "1.0.6",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "selfcheck",
     "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.katsuu.selfcheck"
     },
+    "backgroundColor": "#000000",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#000",
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.katsuu.selfcheck"
@@ -28,9 +30,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#000",
+          "backgroundColor": "#000000",
           "image": "./assets/images/adaptive-icon.png",
-          "imageWidth": 76
+          "imageWidth": 79
         }
       ],
       "expo-sqlite"
