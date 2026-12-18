@@ -179,8 +179,8 @@ export default function CreateHabit({
                         </View>
                     )}
                 </View>
-                {frequency === "specificDays" && (
-                    <Text className="color-yellow-300 px-2">Specific days is still an early feature. Be mindful that bugs may occur.</Text>
+                {frequency === "everyXDays" && (
+                    <Text className="color-yellow-300 px-2">Every X Days frequency is still early. You may encounter some bugs.</Text>
                 )}
             </View>
 

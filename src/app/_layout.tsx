@@ -12,11 +12,11 @@ import useAppBootStrap from "../hooks/useAppBootstrap";
 import { useFirstLaunch } from "@/hooks/useFirstLaunch";
 import { Asset } from "expo-asset";
 
-SplashScreen.preventAutoHideAsync();
-
 SystemUI.setBackgroundColorAsync('#000000').catch(() => {
     return;
 })
+SplashScreen.preventAutoHideAsync();
+
 export default function RootLayout() {
     const { ready, migrationError, rerollError, dismissRerollError } = useAppBootStrap()
     const { isFirstLaunch, markLaunched } = useFirstLaunch()
