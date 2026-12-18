@@ -1,7 +1,7 @@
 import { SplashScreen, Stack } from "expo-router";
 import { InteractionManager, LogBox } from 'react-native';
 import { Text, View } from "react-native"
-import { useEffect } from "react"
+import { useCallback, useEffect } from "react"
 import "../../global.css"
 import Logo from "./components/Logo"
 import FirstTimePopup from "./components/FirstTimePopup"
@@ -33,28 +33,29 @@ export default function RootLayout() {
     LogBox.ignoreLogs(['InteractionManager has been deprecated']);
     LogBox.ignoreLogs(['[Reanimated]']);
 
-    useEffect(() => {
+    const onLayoutRootView = useCallback(() => {
         if (ready) {
-            SplashScreen.hideAsync();
+            SplashScreen.hide();
             Asset.loadAsync(secondaryImages).catch(() => { });
         }
     }, [ready]);
 
 
     if (migrationError) {
-        SplashScreen.hideAsync();
+        SplashScreen.hide();
         return <View><Text>Error during useAppBootstrap: {migrationError}</Text></View>;
     }
 
     if (!ready) return null;
 
     return (
-        <>
+        <View style={{ flex: 1, backgroundColor: "#000000", }} onLayout={onLayoutRootView}>
             <Logo />
             <Stack
                 screenOptions={{
                     headerShown: false,
                     animation: 'none',
+                    contentStyle: { backgroundColor: "#000000" }
                 }}
             />
             {isFirstLaunch && !rerollError && (
@@ -66,6 +67,6 @@ export default function RootLayout() {
                     onClose={dismissRerollError}
                 />
             )}
-        </>
+        </View>
     );
 }
