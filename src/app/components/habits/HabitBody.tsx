@@ -9,6 +9,7 @@ import { calculateTotalUnits, hexCalculator, isValidISODate, localISODate } from
 import type { DayStatus, HabitBodyProps } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
+import { getPrimaryImage } from "@/helper/primaryImages";
 
 export default function HabitBody({
     id,
@@ -127,23 +128,23 @@ export default function HabitBody({
                     >
                         <View pointerEvents="none">
                             {
-                                isTooLight && completed ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark-black.png")} />
+                                isTooLight && completed ? <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmarkBlack")} />
                                     :
-                                    needsLogging ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
-                                        : completed ? <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark.png")} />
+                                    needsLogging ? <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmark")} />
+                                        : completed ? <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmark")} />
                                             :
-                                            <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/checkmark-grayed.png")} />
+                                            <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmarkGrayed")} />
 
                             }
                         </View>
                     </Pressable>
 
                     <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
-                        <Image style={{ width: 12, height: 12 }} source={displayCalendar ? require('@/assets/images/arrow-up.png') : require('@/assets/images/arrow-down.png')}></Image>
+                        <Image cachePolicy="memory-disk" style={{ width: 12, height: 12 }} source={getPrimaryImage(displayCalendar ? "arrowUp" : "arrowDown")}></Image>
                     </Pressable>
 
                     <Pressable onPress={onOverview} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
-                        <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/dots.png")} />
+                        <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("dots")} />
                     </Pressable>
                 </View>
             </View>

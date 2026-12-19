@@ -21,12 +21,13 @@ export const resetStreak = (tx: HabitTx, row: InferSelectModel<typeof habit>) =>
     }).where(eq(habit.id, row.id)).run()
 }
 
-export const todayNeedsLogging = (options: HabitOptions, today: string = localISODate()) => {
-    if (options.frequencyType !== "specificDays") return true;
-    const date = new Date(today)
-    const weekDay = date.getDay();
-    if (options.logDays.includes(weekDay) && options.frequencyType === "specificDays") return true;
-    else return false;
+export const todayNeedsLogging = (options: HabitOptions, today: string = localISODate(), requiredDays: Array<string> = []) => {
+    if (options.frequencyType === "specificDays") {
+        const date = new Date(today)
+        return options.logDays.includes(date.getDay());
+    }
+    if (options.frequencyType === "everyXDays") return requiredDays.includes(today);
+    return true;
 }
 
 export const skipDay = (tx: HabitTx, row: InferSelectModel<typeof habit>) => {

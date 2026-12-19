@@ -3,19 +3,10 @@ import { db } from "../db/client"
 import migrations from "../../drizzle/migrations"
 import { dayReroll } from "@/services/dayReroll";
 import { useState, useEffect } from "react"
-import { Asset } from "expo-asset";
 import { useCurrentDate } from "@/stores/currentDate";
 import { localISODate } from "@/helper/helperfn";
 import { useTimeListener } from "./useTimeListener";
-
-const primaryImages = [
-    require("@/assets/images/arrow-down.png"),
-    require("@/assets/images/arrow-up.png"),
-    require("@/assets/images/checkmark.png"),
-    require("@/assets/images/checkmark-black.png"),
-    require("@/assets/images/checkmark-grayed.png"),
-    require("@/assets/images/dots.png"),
-]
+import { preloadPrimaryImages } from "@/helper/primaryImages";
 
 export default function useAppBootStrap() {
     const { success, error: migrationError } = useMigrations(db, migrations);
@@ -46,8 +37,7 @@ export default function useAppBootStrap() {
     const preloadImages = async (isCancelled: () => boolean) => {
         if (isCancelled()) return;
         try {
-            const localPromise = primaryImages.map((img) => Asset.fromModule(img).downloadAsync());
-            await Promise.all(localPromise)
+            await preloadPrimaryImages();
         } catch {
             console.warn("Preloading assets failed.")
         } finally {

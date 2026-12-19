@@ -9,11 +9,18 @@ import { localISODate } from "@/helper/helperfn"
 export const listHabits = async (): Promise<ReturnData<ListHabits[]>> => {
     try {
         const res = await db.select().from(habit).orderBy(asc(habit.id));
-        const data: ListHabits[] = res.map((row) => ({
-            ...row,
-            needsLogging: row.habitOptions.frequencyType === "specificDays" ? todayNeedsLogging(row.habitOptions) : true,
-            requiredDays: row.habitOptions.frequencyType === "everyXDays" ? xDays_GetRequiredDays(row.habitOptions, row.habitHistory, localISODate(new Date())) : undefined
-        }));
+        const today = localISODate();
+        const data: ListHabits[] = res.map((row) => {
+            const requiredDays = row.habitOptions.frequencyType === "everyXDays"
+                ? xDays_GetRequiredDays(row.habitOptions, row.habitHistory, today)
+                : undefined;
+            const needsLogging = row.habitOptions.frequencyType === "everyXDays" ? requiredDays && requiredDays.length > 0 ? todayNeedsLogging(row.habitOptions, today, requiredDays) : true : todayNeedsLogging(row.habitOptions, today, requiredDays)
+            return {
+                ...row,
+                needsLogging,
+                requiredDays,
+            };
+        });
         return { success: true, data: data }
     } catch {
         return { success: false, error: "There was an error trying to load habits." }
