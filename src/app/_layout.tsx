@@ -22,12 +22,12 @@ export default function RootLayout() {
     const { isFirstLaunch, markLaunched } = useFirstLaunch()
 
     const secondaryImages = [
-        require("@/assets/images/clock.png"),
-        require("@/assets/images/fire.png"),
-        require("@/assets/images/medal.png"),
-        require("@/assets/images/right-arrow.png"),
-        require("@/assets/images/left-arrow.png"),
-        require("@/assets/images/calendar.png"),
+        require("@/assets/webp/clock.webp"),
+        require("@/assets/webp/fire.webp"),
+        require("@/assets/webp/medal.webp"),
+        require("@/assets/webp/right-arrow.webp"),
+        require("@/assets/webp/left-arrow.webp"),
+        require("@/assets/webp/calendar.webp"),
     ]
 
     LogBox.ignoreLogs(['InteractionManager has been deprecated']);

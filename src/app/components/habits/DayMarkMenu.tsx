@@ -101,7 +101,7 @@ export default function DayMarkMenu({
                             accessibilityLabel="Mark completed"
                         >
                             <Image
-                                source={require("../../../../assets/images/right-arrow.png")}
+                                source={require("../../../../assets/webp/right-arrow.webp")}
                                 style={{ width: 24, height: 24 }}
                                 resizeMode="contain"
                             />

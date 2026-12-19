@@ -1,12 +1,12 @@
 import { Image, type ImageRef } from "expo-image";
 
 const primaryImageModules = {
-    arrowDown: require("@/assets/images/arrow-down.png"),
-    arrowUp: require("@/assets/images/arrow-up.png"),
-    checkmark: require("@/assets/images/checkmark.png"),
-    checkmarkBlack: require("@/assets/images/checkmark-black.png"),
-    checkmarkGrayed: require("@/assets/images/checkmark-grayed.png"),
-    dots: require("@/assets/images/dots.png"),
+    arrowDown: require("@/assets/webp/arrow-down.webp"),
+    arrowUp: require("@/assets/webp/arrow-up.webp"),
+    checkmark: require("@/assets/webp/checkmark.webp"),
+    checkmarkBlack: require("@/assets/webp/checkmark-black.webp"),
+    checkmarkGrayed: require("@/assets/webp/checkmark-grayed.webp"),
+    dots: require("@/assets/webp/dots.webp"),
 } as const;
 
 export type PrimaryImageName = keyof typeof primaryImageModules;

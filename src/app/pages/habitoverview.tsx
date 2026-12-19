@@ -181,7 +181,7 @@ export default function HabitOverview() {
                     className="w-10 h-10 rounded-xl items-center justify-center active:bg-white/10"
                     accessibilityLabel="Go back"
                 >
-                    <Image style={{ width: 16, height: 16 }} source={require("@/assets/images/left-arrow.png")} />
+                    <Image style={{ width: 16, height: 16 }} source={require("@/assets/webp/left-arrow.webp")} />
                 </Pressable>
                 <View className="flex flex-row justify-between gap-x-2 align-center">
 
@@ -236,7 +236,7 @@ export default function HabitOverview() {
                         <View className="flex-1 items-center">
                             <View className="flex-row items-center gap-x-2">
                                 <Image
-                                    source={require("../../../assets/images/fire.png")}
+                                    source={require("../../../assets/webp/fire.webp")}
                                     style={{ width: 24, height: 24 }}
                                     contentFit="contain"
                                 />
@@ -252,7 +252,7 @@ export default function HabitOverview() {
                         <View className="flex-1 items-center">
                             <View className="flex-row items-center gap-x-2">
                                 <Image
-                                    source={require("../../../assets/images/medal.png")}
+                                    source={require("../../../assets/webp/medal.webp")}
                                     style={{ width: 24, height: 24 }}
                                     contentFit="contain"
                                 />
@@ -268,7 +268,7 @@ export default function HabitOverview() {
                         <View className="flex-1 items-center h-full">
                             <View className="flex-row items-center gap-x-2">
                                 <Image
-                                    source={require("../../../assets/images/calendar.png")}
+                                    source={require("../../../assets/webp/calendar.webp")}
                                     style={{ width: 28, height: 28 }}
                                     contentFit="contain"
                                 />
@@ -289,7 +289,7 @@ export default function HabitOverview() {
                             <View className="flex-1 items-center">
                                 <View className="flex-row items-center gap-x-2">
                                     <Image
-                                        source={require("../../../assets/images/clock.png")}
+                                        source={require("../../../assets/webp/clock.webp")}
                                         style={{ width: 24, height: 24 }}
                                         contentFit="contain"
                                     />

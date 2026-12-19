@@ -128,23 +128,23 @@ export default function HabitBody({
                     >
                         <View pointerEvents="none">
                             {
-                                isTooLight && completed ? <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmarkBlack")} />
+                                isTooLight && completed ? <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmarkBlack")} />
                                     :
-                                    needsLogging ? <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmark")} />
-                                        : completed ? <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmark")} />
+                                    needsLogging ? <Image priority="high" cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmark")} />
+                                        : completed ? <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmark")} />
                                             :
-                                            <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmarkGrayed")} />
+                                            <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmarkGrayed")} />
 
                             }
                         </View>
                     </Pressable>
 
                     <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
-                        <Image cachePolicy="memory-disk" style={{ width: 12, height: 12 }} source={getPrimaryImage(displayCalendar ? "arrowUp" : "arrowDown")}></Image>
+                        <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 12, height: 12 }} source={getPrimaryImage(displayCalendar ? "arrowUp" : "arrowDown")}></Image>
                     </Pressable>
 
                     <Pressable onPress={onOverview} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
-                        <Image cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("dots")} />
+                        <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("dots")} />
                     </Pressable>
                 </View>
             </View>

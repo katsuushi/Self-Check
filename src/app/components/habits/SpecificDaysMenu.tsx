@@ -56,7 +56,7 @@ export default function SpecificDaysMenu({
                                     accessibilityLabel={day.label}
                                 >
                                     <Image
-                                        source={require("@/assets/images/checkmark.png")}
+                                        source={require("@/assets/webp/checkmark.webp")}
                                         style={{ width: 16, height: 16, opacity: isSelected ? 1 : 0.25 }}
                                     />
                                     <Text className="text-base text-white">
@@ -77,7 +77,7 @@ export default function SpecificDaysMenu({
                             accessibilityLabel="Save selected days"
                         >
                             <Image
-                                source={require("@/assets/images/checkmark.png")}
+                                source={require("@/assets/webp/checkmark.webp")}
                                 style={{ width: 20, height: 20, opacity: canSave ? 1 : 0.25 }}
                             />
                         </Pressable>

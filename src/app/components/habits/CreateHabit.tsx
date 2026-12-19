@@ -172,7 +172,7 @@ export default function CreateHabit({
                                 accessibilityLabel="Choose specific days"
                             >
                                 <Image
-                                    source={require("@/assets/images/dots.png")}
+                                    source={require("@/assets/webp/dots.webp")}
                                     style={{ width: 16, height: 16 }}
                                 />
                             </Pressable>
