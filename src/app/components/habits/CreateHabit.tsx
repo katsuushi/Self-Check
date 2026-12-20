@@ -7,7 +7,7 @@ import FrequencySelect from "./FrequencySelect";
 import SpecificDaysMenu from "./SpecificDaysMenu";
 import StreakCalculationSelect from "./StreakCalculationSelect";
 import { StreakCalculationType } from "@/types";
-import { DEFAULT_HABIT_OPTIONS, DEFAULT_HABIT_FREQUENCY, DEFAULT_HABIT_TYPE } from "@/helper/habitOptions";
+import { DEFAULT_HABIT_OPTIONS, DEFAULT_HABIT_FREQUENCY, DEFAULT_HABIT_TYPE, DEFAULT_STREAK_TYPE } from "@/helper/habitOptions";
 import type { CreateHabitProps, HabitFrequency, HabitType, HabitWeekday } from "@/types";
 
 export default function CreateHabit({
@@ -33,7 +33,7 @@ export default function CreateHabit({
             (day): day is HabitWeekday => day >= 0 && day <= 6
         )
     )
-    const [streakCalculation, setStreakCalculation] = useState<StreakCalculationType>("phantom")
+    const [streakCalculation, setStreakCalculation] = useState<StreakCalculationType>(initialOptions.streakCalculationType ?? DEFAULT_STREAK_TYPE)
     const [daysMenuOpen, setDaysMenuOpen] = useState(false)
     const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0 && Number.isFinite(Number(target))) && (frequency !== "everyXDays" || Number(everyXDaysValue) > 0 && Number(everyXDaysValue) < 8) && (frequency !== "specificDays" || logDays.length !== 0);
 
@@ -183,6 +183,9 @@ export default function CreateHabit({
                         </View>
                     )}
                 </View>
+                {frequency === "everyXDays" && (
+                    <Text className="color-yellow-300 px-2">Every X Days frequency is still early. You may encounter some bugs.</Text>
+                )}
                 {(frequency === "everyXDays" || frequency === "specificDays") && (
                     <View className="mt-4">
                         <StreakCalculationSelect
@@ -190,9 +193,6 @@ export default function CreateHabit({
                             onChange={setStreakCalculation}
                         />
                     </View>
-                )}
-                {frequency === "everyXDays" && (
-                    <Text className="color-yellow-300 px-2">Every X Days frequency is still early. You may encounter some bugs.</Text>
                 )}
             </View>
 

@@ -72,7 +72,7 @@ export default function DayMarkMenu({
                         </Text>
                     )}
 
-                    <View className="mt-4 flex-row items-center justify-between">
+                    <View className="mt-5 flex-row items-center justify-between">
                         <View className="flex-row items-center gap-2">
                             <Pressable
                                 onPress={() => submit(2)}
@@ -96,7 +96,7 @@ export default function DayMarkMenu({
                         <Pressable
                             onPress={() => submit(1)}
                             disabled={isMeasurable && !isMeasureValueValid}
-                            className={`ml-4 h-14 w-14 items-center justify-center rounded-md ${!isMeasurable || isMeasureValueValid ? "active:bg-white/20" : ""}`}
+                            className={`ml-4 h-11 w-11 items-center justify-center rounded-md ${!isMeasurable || isMeasureValueValid ? "active:bg-white/20" : ""}`}
                             accessibilityRole="button"
                             accessibilityLabel="Mark completed"
                         >
