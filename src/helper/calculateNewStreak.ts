@@ -43,7 +43,6 @@ const calculateEveryXDaysStreak = (history: HabitHistory, options: HabitOptions,
     let bestStreak = 0;
     let foundCurrent = false;
     let date = today;
-    console.log(expected)
     while (date >= firstLog) {
         const marked = wasMarked(date, history, options);
 
@@ -55,7 +54,6 @@ const calculateEveryXDaysStreak = (history: HabitHistory, options: HabitOptions,
                 if (!foundCurrent) {
                     currentStreak = runStreak;
                     foundCurrent = true;
-                    console.log(currentStreak)
                 }
                 if (runHasMark && runStreak > bestStreak) bestStreak = runStreak;
 

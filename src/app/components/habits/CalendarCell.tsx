@@ -89,7 +89,6 @@ export default function createCalendarCell(props: CalendarCellProps) {
     if (
         (props.habitOptions.frequencyType === "specificDays" || props.habitOptions.frequencyType === "everyXDays") && startDate && props.date >= startDate
     ) {
-        console.log(`${startDate}, ${props.date}, ${props.date >= startDate}`)
         const year = Number(props.date.slice(0, 4));
         const month = Number(props.date.slice(5, 7));
         const dayNumber = Number(props.date.slice(8, 10));
