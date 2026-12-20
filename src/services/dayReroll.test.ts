@@ -22,6 +22,7 @@ const makeRow = (overrides: Record<string, unknown> = {}): Record<string, unknow
         frequencyType: "everyday",
         everyXDaysValue: 0,
         logDays: [],
+        streakCalculationType: "phantom",
     },
     completed: true,
     latestMark: new Date(2026, 10, 4, 12),
@@ -137,6 +138,7 @@ describe("dayReroll", () => {
                 frequencyType: "everyday",
                 everyXDaysValue: 1,
                 logDays: [],
+                streakCalculationType: "phantom",
             },
         });
     });

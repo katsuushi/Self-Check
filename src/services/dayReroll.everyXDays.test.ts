@@ -17,6 +17,7 @@ const makeOptions = (overrides: Partial<HabitOptions> = {}): HabitOptions => ({
     frequencyType: "everyXDays",
     everyXDaysValue: 2,
     logDays: [],
+    streakCalculationType: "phantom",
     ...overrides,
 });
 

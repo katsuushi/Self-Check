@@ -16,6 +16,7 @@ const makeOptions = (overrides: Partial<HabitOptions> = {}): HabitOptions => ({
     frequencyType: "everyday",
     everyXDaysValue: 0,
     logDays: [],
+    streakCalculationType: "phantom",
     ...overrides,
 });
 
@@ -137,6 +138,59 @@ describe("calculateNewStreak", () => {
         });
     });
 
+    it("excludes rest days from specific-day streaks when only marked days count", () => {
+        const history = {
+            "2026-10-28": true,
+            "2026-10-29": true,
+            "2026-10-30": true,
+            "2026-11-02": true,
+            "2026-11-03": true,
+            "2026-11-04": true,
+            "2026-11-05": true,
+        };
+
+        expect(calculateNewStreak(
+            history,
+            makeOptions({
+                frequencyType: "specificDays",
+                logDays: [1, 2, 3, 4, 5],
+                streakCalculationType: "onlyMarked",
+            }),
+            new Date(CREATED_AT),
+            NOW
+        )).toEqual({
+            newStreak: 7,
+            newBestStreak: 7,
+        });
+    });
+
+    it("keeps the best specific-day streak based only on marked days", () => {
+        const history = {
+            "2026-10-26": true,
+            "2026-10-27": true,
+            "2026-10-28": true,
+            "2026-10-29": true,
+            "2026-10-30": true,
+            "2026-11-03": true,
+            "2026-11-04": true,
+            "2026-11-05": true,
+        };
+
+        expect(calculateNewStreak(
+            history,
+            makeOptions({
+                frequencyType: "specificDays",
+                logDays: [1, 2, 3, 4, 5],
+                streakCalculationType: "onlyMarked",
+            }),
+            new Date(CREATED_AT),
+            NOW
+        )).toEqual({
+            newStreak: 3,
+            newBestStreak: 5,
+        });
+    });
+
     describe("everyXDays", () => {
         const everyTwoDays = makeOptions({
             frequencyType: "everyXDays",
@@ -194,6 +248,55 @@ describe("calculateNewStreak", () => {
                 )
             ).toEqual({
                 newStreak: 3,
+                newBestStreak: 3,
+            });
+        });
+
+        it("excludes rest days from every-X-days streaks when only marked days count", () => {
+            const history = {
+                "2026-11-02": true,
+                "2026-11-04": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    makeOptions({
+                        frequencyType: "everyXDays",
+                        everyXDaysValue: 2,
+                        streakCalculationType: "onlyMarked",
+                    }),
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 4, 12)
+                )
+            ).toEqual({
+                newStreak: 2,
+                newBestStreak: 2,
+            });
+        });
+
+        it("keeps the best every-X-days streak based only on marked days", () => {
+            const history = {
+                "2026-10-26": true,
+                "2026-10-28": true,
+                "2026-10-30": true,
+                "2026-11-03": true,
+                "2026-11-05": true,
+            };
+
+            expect(
+                calculateNewStreak(
+                    history,
+                    makeOptions({
+                        frequencyType: "everyXDays",
+                        everyXDaysValue: 2,
+                        streakCalculationType: "onlyMarked",
+                    }),
+                    new Date(CREATED_AT),
+                    new Date(2026, 10, 5, 12)
+                )
+            ).toEqual({
+                newStreak: 2,
                 newBestStreak: 3,
             });
         });

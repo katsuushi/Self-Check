@@ -9,6 +9,7 @@ describe("migrateHabitOptions", () => {
             frequencyType: "everyday",
             everyXDaysValue: 1,
             logDays: [],
+            streakCalculationType: "phantom",
         });
     });
 
@@ -25,7 +26,23 @@ describe("migrateHabitOptions", () => {
             frequencyType: "specificDays",
             everyXDaysValue: 3,
             logDays: [1, 0, 6],
+            streakCalculationType: "phantom",
         });
+    });
+
+    it("defaults missing streak calculation to phantom", () => {
+        expect(migrateHabitOptions({
+            type: "yesNo",
+            targetGoal: 0,
+        }).streakCalculationType).toBe("phantom");
+    });
+
+    it("preserves only marked streak calculation", () => {
+        expect(migrateHabitOptions({
+            type: "yesNo",
+            targetGoal: 0,
+            streakCalculationType: "onlyMarked",
+        }).streakCalculationType).toBe("onlyMarked");
     });
 
     it("falls back to defaults for invalid values", () => {
@@ -41,6 +58,7 @@ describe("migrateHabitOptions", () => {
             frequencyType: "everyday",
             everyXDaysValue: 1,
             logDays: [],
+            streakCalculationType: "phantom",
         });
     });
 });
