@@ -1,7 +1,8 @@
-import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday } from "@/types";
+import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday, StreakCalculationType } from "@/types";
 
 export const DEFAULT_HABIT_TYPE: HabitType = "yesNo";
 export const DEFAULT_HABIT_FREQUENCY: HabitFrequency = "everyday";
+export const DEFAULT_STREAK_TYPE: StreakCalculationType = "phantom";
 
 export const HABIT_TYPE_OPTIONS: { label: string; value: HabitType; description: string }[] = [
     {
@@ -51,12 +52,26 @@ export const HABIT_WEEKDAYS: { label: string; value: HabitWeekday }[] = [
     { label: "Sunday", value: 0 },
 ];
 
+export const STREAK_CALCULATION_OPTIONS: { label: string; value: StreakCalculationType; description: string }[] = [
+    {
+        label: "Phantom",
+        value: "phantom",
+        description: "Rest days are automatically counted towards the streak",
+    },
+    {
+        label: "Only Marked",
+        value: "onlyMarked",
+        description: "Only days marked count towards the streak",
+    },
+];
+
 export const DEFAULT_HABIT_OPTIONS: HabitOptions = {
     type: DEFAULT_HABIT_TYPE,
     targetGoal: 0,
     frequencyType: DEFAULT_HABIT_FREQUENCY,
     everyXDaysValue: 0,
     logDays: [],
+    streakCalculationType: DEFAULT_STREAK_TYPE,
 };
 
 export const normalizeHabitType = (type: unknown): HabitType =>
@@ -77,6 +92,11 @@ const normalizeLogDays = (days: unknown): number[] => {
     ));
 };
 
+const normalizeStreakType = (streakType: unknown): StreakCalculationType => {
+    if (!streakType || streakType === "phantom") return "phantom"
+    else return "onlyMarked";
+}
+
 // Used as a runtime guard for invalid habitOptions values
 export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
     const type = options.type;
@@ -89,6 +109,7 @@ export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
         frequencyType: normalizeHabitFrequency(options?.frequencyType),
         everyXDaysValue: Number.isFinite(everyXDaysValue) ? everyXDaysValue : 2,
         logDays: normalizeLogDays(options?.logDays),
+        streakCalculationType: normalizeStreakType(options?.streakCalculationType),
     };
 };
 
@@ -102,5 +123,6 @@ export const migrateHabitOptions = (options: Record<string, unknown>): HabitOpti
         frequencyType: normalizeHabitFrequency(options.frequencyType),
         everyXDaysValue: Number.isFinite(everyXDaysValue) && everyXDaysValue > 0 ? everyXDaysValue : 1,
         logDays: normalizeLogDays(options.logDays),
+        streakCalculationType: normalizeStreakType(options.streakCalculationType)
     };
 };

@@ -4,7 +4,7 @@
     "slug": "selfcheck",
     "version": "1.0.6",
     "orientation": "portrait",
-    "icon": "./assets/webp/icon.webp",
+    "icon": "./assets/images/icon.png",
     "scheme": "selfcheck",
     "userInterfaceStyle": "dark",
     "ios": {
@@ -15,7 +15,7 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#000000",
-        "foregroundImage": "./assets/webp/adaptive-icon.webp"
+        "foregroundImage": "./assets/images/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.katsuu.selfcheck"
@@ -23,7 +23,7 @@
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/webp/icon.webp"
+      "favicon": "./assets/images/icon.png"
     },
     "plugins": [
       "expo-router",
@@ -31,7 +31,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#000000",
-          "image": "./assets/webp/adaptive-icon.webp",
+          "image": "./assets/images/adaptive-icon.png",
           "imageWidth": 79
         }
       ],

@@ -78,4 +78,4 @@ export const hexCalculator = (hex: string): HexCalculator => {
     if (sum <= 111) return "too_dark";
     if (sum >= 612) return "too_light";
     return "ok";
-};
+}

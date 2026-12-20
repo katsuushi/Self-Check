@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedRef } from "react-native-reanimated"
 import Sortable from "react-native-sortables"
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useStartupStore } from "@/stores/startup";
 
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<ListHabits[]>([])
@@ -18,6 +19,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
     const isFirstRender = useRef(true)
     const currentDate = useCurrentDate((state) => state.currentDate)
     const scrollRef = useAnimatedRef<Animated.ScrollView>()
+    const markContentMounted = useStartupStore((state) => state.markContentMounted)
 
     const getHabits = useCallback(async () => {
         const res = await listHabits()
@@ -48,6 +50,10 @@ export default function HabitGallery(props: HabitDisplayProps) {
         }
         void getHabits()
     }, [props.refreshKey, currentDate, getHabits])
+
+    useEffect(() => {
+        if (!loadingHabits) markContentMounted()
+    }, [loadingHabits, markContentMounted])
 
     const renderHabit = ({ item }: any) => (
         <HabitBody

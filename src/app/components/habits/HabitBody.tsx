@@ -1,6 +1,5 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
-import { Image } from "expo-image";
 import { useState, useCallback } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
@@ -9,7 +8,7 @@ import { calculateTotalUnits, hexCalculator, isValidISODate, localISODate } from
 import type { DayStatus, HabitBodyProps } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
-import { getPrimaryImage } from "@/helper/primaryImages";
+import PrimaryImage from "../PrimaryImage";
 
 export default function HabitBody({
     id,
@@ -128,23 +127,23 @@ export default function HabitBody({
                     >
                         <View pointerEvents="none">
                             {
-                                isTooLight && completed ? <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmarkBlack")} />
+                                isTooLight && completed ? <PrimaryImage name="checkmarkBlack" priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
                                     :
-                                    needsLogging ? <Image priority="high" cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmark")} />
-                                        : completed ? <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmark")} />
+                                    needsLogging ? <PrimaryImage name="checkmark" priority="high" cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
+                                        : completed ? <PrimaryImage name="checkmark" priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
                                             :
-                                            <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("checkmarkGrayed")} />
+                                            <PrimaryImage name="checkmarkGrayed" priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
 
                             }
                         </View>
                     </Pressable>
 
                     <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
-                        <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 12, height: 12 }} source={getPrimaryImage(displayCalendar ? "arrowUp" : "arrowDown")}></Image>
+                        <PrimaryImage name={displayCalendar ? "arrowUp" : "arrowDown"} priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 12, height: 12 }} />
                     </Pressable>
 
                     <Pressable onPress={onOverview} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
-                        <Image priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} source={getPrimaryImage("dots")} />
+                        <PrimaryImage name="dots" priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
                     </Pressable>
                 </View>
             </View>

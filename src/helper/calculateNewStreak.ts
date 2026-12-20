@@ -63,7 +63,7 @@ const calculateEveryXDaysStreak = (history: HabitHistory, options: HabitOptions,
                 runHasMark = false;
             }
         } else {
-            runStreak += 1;
+            if (options.streakCalculationType === "phantom") runStreak += 1;
             if (marked) runHasMark = true;
         }
 
@@ -85,7 +85,7 @@ const evaluateDate = (options: HabitOptions, date: string, firstLog: string, tod
 
     if (doesntNeedLogging(date, dayOfWeek, [], options)) {
         checkLog = false;
-        if (date !== today) runStreak += 1
+        if (date !== today && options.streakCalculationType === "phantom") runStreak += 1
     }
 
     if (checkLog) {

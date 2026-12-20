@@ -6,12 +6,14 @@ export type DayStatus = 0 | 1 | 2;
 export type HabitType = "yesNo" | "measurable";
 export type HabitFrequency = "everyXDays" | "specificDays" | "everyday";
 export type HabitWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type StreakCalculationType = "phantom" | "onlyMarked";
 export type HabitOptions = {
     type: HabitType;
     targetGoal: number;
     frequencyType: HabitFrequency;
     everyXDaysValue: number;
     logDays: Array<number>
+    streakCalculationType: StreakCalculationType;
 
 };
 export type HabitRow = typeof import("@/db/schema").habit.$inferSelect;
