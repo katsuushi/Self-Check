@@ -7,6 +7,12 @@ export type HabitType = "yesNo" | "measurable";
 export type HabitFrequency = "everyXDays" | "specificDays" | "everyday";
 export type HabitWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type StreakCalculationType = "phantom" | "onlyMarked";
+export type VisibilityOptions = {
+    streak: boolean;
+    bestStreak: boolean;
+    total: boolean;
+    createdAt: boolean;
+};
 export type HabitOptions = {
     type: HabitType;
     targetGoal: number;
@@ -14,7 +20,7 @@ export type HabitOptions = {
     everyXDaysValue: number;
     logDays: Array<number>
     streakCalculationType: StreakCalculationType;
-
+    visibilityOptions: VisibilityOptions;
 };
 export type HabitRow = typeof import("@/db/schema").habit.$inferSelect;
 export type Habit = HabitRow;
@@ -86,6 +92,12 @@ export type SpecificDaysMenuProps = {
     selectedDays: HabitWeekday[];
     onClose: () => void;
     onSave: (days: HabitWeekday[]) => void;
+};
+
+export type VisibilityOptionsMenuProps = {
+    visibilityOptions: VisibilityOptions;
+    onClose: () => void;
+    onSave: (visibilityOptions: VisibilityOptions) => void;
 };
 
 export type DayMarkMenuProps = {

@@ -36,7 +36,7 @@ export default function HabitBody({
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
         ? todayHistoryValue
         : undefined;
-    const totalUnits = calculateTotalUnits(habitHistory)
+    const totalUnits = calculateTotalUnits(habitOptions.type, habitHistory)
     const isoCreatedAt = createdAt.toISOString()
     const isTooLight = hexCalculator(color.slice(1, 7)) === "too_light" ? true : false
     const isTooDark = hexCalculator(color.slice(1, 7)) === "too_dark" ? true : false
@@ -102,7 +102,7 @@ export default function HabitBody({
                     <Text
                         numberOfLines={1}
                         style={{ maxWidth: "80%" }}
-                        className={`${title.length > 20 ? "text-lg" : "text-xl"}  self-start font-semibold text-white`}
+                        className={`${title.length > 20 ? "text-lg" : "text-xl"} h-[90%] self-start font-semibold text-white`}
                     >
                         {title}
                     </Text>

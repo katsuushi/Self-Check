@@ -1,8 +1,14 @@
-import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday, StreakCalculationType } from "@/types";
+import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday, StreakCalculationType, VisibilityOptions } from "@/types";
 
 export const DEFAULT_HABIT_TYPE: HabitType = "yesNo";
 export const DEFAULT_HABIT_FREQUENCY: HabitFrequency = "everyday";
 export const DEFAULT_STREAK_TYPE: StreakCalculationType = "phantom";
+export const DEFAULT_VISIBILITY_OPTIONS: VisibilityOptions = {
+    streak: true,
+    bestStreak: true,
+    total: true,
+    createdAt: true,
+};
 
 export const HABIT_TYPE_OPTIONS: { label: string; value: HabitType; description: string }[] = [
     {
@@ -72,6 +78,7 @@ export const DEFAULT_HABIT_OPTIONS: HabitOptions = {
     everyXDaysValue: 0,
     logDays: [],
     streakCalculationType: DEFAULT_STREAK_TYPE,
+    visibilityOptions: { ...DEFAULT_VISIBILITY_OPTIONS },
 };
 
 export const normalizeHabitType = (type: unknown): HabitType =>
@@ -97,6 +104,19 @@ const normalizeStreakType = (streakType: unknown): StreakCalculationType => {
     else return "onlyMarked";
 }
 
+const normalizeVisibilityOptions = (visibilityOptions: unknown): VisibilityOptions => {
+    const value = typeof visibilityOptions === "object" && visibilityOptions !== null
+        ? visibilityOptions as Partial<VisibilityOptions>
+        : {};
+
+    return {
+        streak: typeof value.streak === "boolean" ? value.streak : true,
+        bestStreak: typeof value.bestStreak === "boolean" ? value.bestStreak : true,
+        total: typeof value.total === "boolean" ? value.total : true,
+        createdAt: typeof value.createdAt === "boolean" ? value.createdAt : true,
+    };
+};
+
 // Used as a runtime guard for invalid habitOptions values
 export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
     const type = options.type;
@@ -110,6 +130,7 @@ export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
         everyXDaysValue: Number.isFinite(everyXDaysValue) ? everyXDaysValue : 2,
         logDays: normalizeLogDays(options?.logDays),
         streakCalculationType: normalizeStreakType(options?.streakCalculationType),
+        visibilityOptions: normalizeVisibilityOptions(options?.visibilityOptions),
     };
 };
 
@@ -123,6 +144,7 @@ export const migrateHabitOptions = (options: Record<string, unknown>): HabitOpti
         frequencyType: normalizeHabitFrequency(options.frequencyType),
         everyXDaysValue: Number.isFinite(everyXDaysValue) && everyXDaysValue > 0 ? everyXDaysValue : 1,
         logDays: normalizeLogDays(options.logDays),
-        streakCalculationType: normalizeStreakType(options.streakCalculationType)
+        streakCalculationType: normalizeStreakType(options.streakCalculationType),
+        visibilityOptions: normalizeVisibilityOptions(options.visibilityOptions),
     };
 };

@@ -1,4 +1,4 @@
-import type { HabitHistory, HabitOptions, HexCalculator, HexValues } from "@/types";
+import type { HabitHistory, HabitOptions, HabitType, HexCalculator, HexValues } from "@/types";
 
 export function localISODate(date = new Date()) {
     const y = date.getFullYear();
@@ -50,7 +50,9 @@ export const timeDifference = (dayB: Date, dayA: Date = new Date()): number => {
     return Math.round((localDay(dayA) - localDay(dayB)) / 864e5);
 };
 
-export const calculateTotalUnits = (history: HabitHistory) => {
+export const calculateTotalUnits = (frequencyType: HabitType, history: HabitHistory) => {
+    if (frequencyType === "yesNo") return Object.keys(history).length;
+
     let totalUnits = 0;
     for (const date in history) {
         if (typeof history[date] === "number") {

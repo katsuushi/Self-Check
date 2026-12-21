@@ -7,7 +7,7 @@ import FrequencySelect from "./FrequencySelect";
 import SpecificDaysMenu from "./SpecificDaysMenu";
 import StreakCalculationSelect from "./StreakCalculationSelect";
 import { StreakCalculationType } from "@/types";
-import { DEFAULT_HABIT_OPTIONS, DEFAULT_HABIT_FREQUENCY, DEFAULT_HABIT_TYPE, DEFAULT_STREAK_TYPE } from "@/helper/habitOptions";
+import { DEFAULT_HABIT_OPTIONS, DEFAULT_HABIT_FREQUENCY, DEFAULT_HABIT_TYPE, DEFAULT_STREAK_TYPE, DEFAULT_VISIBILITY_OPTIONS } from "@/helper/habitOptions";
 import type { CreateHabitProps, HabitFrequency, HabitType, HabitWeekday } from "@/types";
 
 export default function CreateHabit({
@@ -50,7 +50,8 @@ export default function CreateHabit({
                 frequencyType: frequency,
                 everyXDaysValue: Number(everyXDaysValue),
                 logDays: logDays,
-                streakCalculationType: streakCalculation
+                streakCalculationType: streakCalculation,
+                visibilityOptions: initialOptions.visibilityOptions ?? DEFAULT_VISIBILITY_OPTIONS,
             },
         });
         if (success) onClose();

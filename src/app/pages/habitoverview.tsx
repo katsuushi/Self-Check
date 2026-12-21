@@ -5,21 +5,25 @@ import { Image } from "expo-image";
 import { deleteHabit } from "@/services/deleteHabit";
 import { updateHabit } from "@/services/editHabit";
 import CreateHabit from "../components/habits/CreateHabit";
+import VisibilityOptionsMenu from "../components/habits/VisibilityOptionsMenu";
 import type {
     DayStatus,
     HabitData,
     HabitFormValues,
     HabitOverviewParams,
+    VisibilityOptions,
 } from "@/types";
 import HabitCalendar from "../components/habits/HabitCalendar";
 import UnexpectedError from "../components/UnexpectedError";
 import { editDay } from "@/services/editDay";
 import { calculateTotalUnits, isValidISODate, localISODate } from "@/helper/helperfn";
-import { DEFAULT_HABIT_OPTIONS, normalizeHabitOptions } from "@/helper/habitOptions";
+import { DEFAULT_HABIT_OPTIONS, DEFAULT_VISIBILITY_OPTIONS, normalizeHabitOptions } from "@/helper/habitOptions";
 import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
 import { useHabitDataStore } from "@/stores/habitData";
 import { xDays_GetRequiredDays } from "@/helper/streakfn";
+import { getVisibilityOptions } from "@/services/getVisibilityOptions";
+import { updateVisibilityOptions } from "@/services/updateVisibilityOptions";
 
 export default function HabitOverview() {
     const router = useRouter();
@@ -58,6 +62,18 @@ export default function HabitOverview() {
         createdAt: createdAt ? new Date(createdAt) : new Date(),
         requiredDays: requiredCheckout ?? undefined,
     })
+    const [visibilityOptionsActive, setVisibilityOptionsActive] = useState(false)
+    const [visibilityOptions, setVisibilityOptions] = useState<VisibilityOptions>(DEFAULT_VISIBILITY_OPTIONS);
+
+    useEffect(() => {
+        (async () => {
+            const res = await getVisibilityOptions(Number(id));
+            if (res.success)
+                setVisibilityOptions(res.data)
+            else setSpawnExceptionMessage(res.error)
+        })();
+    }, [])
+
     const onUpdate = async ({
         title,
         description,
@@ -124,7 +140,7 @@ export default function HabitOverview() {
                 requiredDays: newRequiredDays
             }))
             setFirstDate(Object.keys(res.data.newHistory).filter(isValidISODate).sort()[0]);
-            setTotalH(normalizedOptions.type === "measurable" ? calculateTotalUnits(res.data.newHistory) : -1);
+            setTotalH(calculateTotalUnits(habitData.habitOptions.type, res.data.newHistory));
         } else {
             setSpawnExceptionMessage(res.error)
         }
@@ -151,7 +167,7 @@ export default function HabitOverview() {
                     streak: res.data.streak,
                     bestStreak: res.data.bestStreak,
                 }))
-                setTotalH(habitOptions.type === "measurable" ? calculateTotalUnits(res.data.habitHistory) : -1)
+                setTotalH(calculateTotalUnits(res.data.habitOptions.type, res.data.habitHistory))
             } catch (err) {
                 setSpawnExceptionMessage("Couldn't update habit data, information might be stale.")
             }
@@ -209,13 +225,24 @@ export default function HabitOverview() {
                 </View>
                 {
                     optionsActive && (
-                        <View className="bg-[#000] absolute w-32 h-16 right-2 top-2 flex justify-center align-center z-20">
+                        <View style={{ backgroundColor: "#000", borderRadius: 16 }} className="absolute w-40 right-2 top-10 flex z-20">
 
-                            <Pressable onPress={onDelete} className=" min-h-full active:bg-[#000] flex justify-center align-center">
+                            <Pressable
+                                onPress={() => {
+                                    setOptionsActive(false);
+                                    setVisibilityOptionsActive(true);
+                                }}
+                                className="h-12 active:bg-white/10 flex justify-center items-center px-2"
+                            >
                                 <View pointerEvents="none">
-                                    <Text className=" text-center text-white  text-xl">Delete habit</Text>
+                                    <Text className="text-center text-white text-lg">Visibility options</Text>
                                 </View>
+                            </Pressable>
 
+                            <Pressable onPress={onDelete} className="h-12 active:bg-white/10 flex justify-center items-center px-2">
+                                <View pointerEvents="none">
+                                    <Text className="text-center text-white text-lg">Delete habit</Text>
+                                </View>
                             </Pressable>
 
                         </View>
@@ -228,65 +255,73 @@ export default function HabitOverview() {
 
                     <Text className="text-4xl font-bold text-white mt-2">{habitData.title}</Text>
 
-                    <Text className="text-xl mt-2" style={{ color: habitData.color }}>
+                    <Text className={`text-xl mt-2
+                        ${!visibilityOptions.streak && !visibilityOptions.bestStreak && !visibilityOptions.createdAt && !visibilityOptions.total ? "" : "mb-8"}`}
+                        style={{ color: habitData.color }}>
                         {habitData.description}
                     </Text>
 
-                    <View className="flex-row justify-evenly items-center mt-8">
-                        <View className="flex-1 items-center">
-                            <View className="flex-row items-center gap-x-2">
-                                <Image
-                                    source={require("../../../assets/webp/fire.webp")}
-                                    style={{ width: 24, height: 24 }}
-                                    contentFit="contain"
-                                />
-                                <Text className="text-2xl font-bold text-white">
-                                    {habitData.streak}
+                    <View className="flex-row flex-wrap content-start justify-evenly mb-8 gap-y-4 w-[90%] ml-auto mr-auto">
+                        {
+                            visibilityOptions.streak &&
+                            <View className="w-1/3 flex items-center">
+                                <View className="flex-row items-center gap-x-2">
+                                    <Image
+                                        source={require("../../../assets/webp/fire.webp")}
+                                        style={{ width: 24, height: 24 }}
+                                        contentFit="contain"
+                                    />
+                                    <Text className="text-2xl font-bold text-white">
+                                        {habitData.streak}
+                                    </Text>
+                                </View>
+                                <Text className="text-xs text-white/60 mt-1">
+                                    Current Streak
                                 </Text>
                             </View>
-                            <Text className="text-xs text-white/60 mt-1">
-                                Current Streak
-                            </Text>
-                        </View>
+                        }
+                        {
+                            visibilityOptions.bestStreak &&
+                            <View className="w-1/3 flex items-center">
+                                <View className="flex-row items-center gap-x-2">
+                                    <Image
+                                        source={require("../../../assets/webp/medal.webp")}
+                                        style={{ width: 24, height: 24 }}
+                                        contentFit="contain"
+                                    />
+                                    <Text className="text-2xl font-bold text-white">
+                                        {habitData.bestStreak}
+                                    </Text>
+                                </View>
+                                <Text className="text-xs text-white/60 mt-1">
+                                    Best Streak
+                                </Text>
+                            </View>
 
-                        <View className="flex-1 items-center">
-                            <View className="flex-row items-center gap-x-2">
-                                <Image
-                                    source={require("../../../assets/webp/medal.webp")}
-                                    style={{ width: 24, height: 24 }}
-                                    contentFit="contain"
-                                />
-                                <Text className="text-2xl font-bold text-white">
-                                    {habitData.bestStreak}
-                                </Text>
-                            </View>
-                            <Text className="text-xs text-white/60 mt-1">
-                                Best Streak
-                            </Text>
-                        </View>
 
-                        <View className="flex-1 items-center h-full">
-                            <View className="flex-row items-center gap-x-2">
-                                <Image
-                                    source={require("../../../assets/webp/calendar.webp")}
-                                    style={{ width: 28, height: 28 }}
-                                    contentFit="contain"
-                                />
-                                <Text
-                                    className="text-xs font-bold text-white"
-                                    numberOfLines={1}
-                                >
-                                    {createdOn}
+                        }
+                        {visibilityOptions.createdAt &&
+                            <View className="w-1/3 flex items-center">
+                                <View className="flex-row items-center gap-x-2">
+                                    <Image
+                                        source={require("../../../assets/webp/calendar.webp")}
+                                        style={{ width: 28, height: 28 }}
+                                        contentFit="contain"
+                                    />
+                                    <Text
+                                        className="text-xs font-bold text-white"
+                                        numberOfLines={1}
+                                    >
+                                        {createdOn}
+                                    </Text>
+                                </View>
+                                <Text className="text-xs text-white/60 mt-1">
+                                    Created
                                 </Text>
                             </View>
-                            <Text className="text-xs text-white/60 mt-1">
-                                Created
-                            </Text>
-                        </View>
-                    </View>
-                    {habitData.habitOptions.type === "measurable" ?
-                        <View className="flex-row justify-evenly items-center mt-8">
-                            <View className="flex-1 items-center">
+                        }
+                        {visibilityOptions.total &&
+                            <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
                                     <Image
                                         source={require("../../../assets/webp/clock.webp")}
@@ -301,12 +336,9 @@ export default function HabitOverview() {
                                     Total
                                 </Text>
                             </View>
-
-                        </View>
-                        :
-                        <></>
-                    }
-                    <View className="h-px bg-white/10 my-8" />
+                        }
+                    </View>
+                    <View className="h-px bg-white/10 mb-8" />
 
                     <Text className="text-white text-2xl font-bold mb-4">Completion Log</Text>
                     <HabitCalendar
@@ -341,29 +373,47 @@ export default function HabitOverview() {
                 </ScrollView>
 
 
-            </View>
-            {optionsActive && <Pressable onPress={() => setOptionsActive(false)} className="absolute inset-0 z-10"></Pressable>}
+            </View >
+            {optionsActive && <Pressable onPress={() => setOptionsActive(false)} className="absolute inset-0 z-10"></Pressable>
+            }
 
-            {editingHabit && (
-                <CreateHabit
-                    isEditing
-                    initialTitle={habitData.title}
-                    initialDescription={habitData.description}
-                    initialColor={habitData.color}
-                    initialOptions={habitData.habitOptions}
-                    onClose={() => setEditingHabit(false)}
-                    onSave={onUpdate}
-                />
-            )}
+            {
+                editingHabit && (
+                    <CreateHabit
+                        isEditing
+                        initialTitle={habitData.title}
+                        initialDescription={habitData.description}
+                        initialColor={habitData.color}
+                        initialOptions={habitData.habitOptions}
+                        onClose={() => setEditingHabit(false)}
+                        onSave={onUpdate}
+                    />
+                )
+            }
 
-        </View>
+            {
+                visibilityOptionsActive && (
+                    <VisibilityOptionsMenu
+                        visibilityOptions={visibilityOptions}
+                        onClose={() => setVisibilityOptionsActive(false)}
+                        onSave={(nextVisibilityOptions) => {
+                            setVisibilityOptions(nextVisibilityOptions);
+                            updateVisibilityOptions(Number(id), nextVisibilityOptions)
+                            setVisibilityOptionsActive(false);
+                        }}
+                    />
+                )
+            }
+
+        </View >
 
         {SpawnExceptionMessage !== null && (
             <UnexpectedError
                 description={SpawnExceptionMessage}
                 onClose={() => setSpawnExceptionMessage(null)}
             />
-        )}
+        )
+        }
 
     </>
     );

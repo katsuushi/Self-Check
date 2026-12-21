@@ -23,6 +23,12 @@ const makeRow = (overrides: Record<string, unknown> = {}): Record<string, unknow
         everyXDaysValue: 0,
         logDays: [],
         streakCalculationType: "phantom",
+        visibilityOptions: {
+            streak: true,
+            bestStreak: true,
+            total: true,
+            createdAt: true,
+        },
     },
     completed: true,
     latestMark: new Date(2026, 10, 4, 12),
@@ -139,6 +145,12 @@ describe("dayReroll", () => {
                 everyXDaysValue: 1,
                 logDays: [],
                 streakCalculationType: "phantom",
+                visibilityOptions: {
+                    streak: true,
+                    bestStreak: true,
+                    total: true,
+                    createdAt: true,
+                },
             },
         });
     });

@@ -10,6 +10,12 @@ describe("migrateHabitOptions", () => {
             everyXDaysValue: 1,
             logDays: [],
             streakCalculationType: "phantom",
+            visibilityOptions: {
+                streak: true,
+                bestStreak: true,
+                total: true,
+                createdAt: true,
+            },
         });
     });
 
@@ -27,6 +33,12 @@ describe("migrateHabitOptions", () => {
             everyXDaysValue: 3,
             logDays: [1, 0, 6],
             streakCalculationType: "phantom",
+            visibilityOptions: {
+                streak: true,
+                bestStreak: true,
+                total: true,
+                createdAt: true,
+            },
         });
     });
 
@@ -59,6 +71,12 @@ describe("migrateHabitOptions", () => {
             everyXDaysValue: 1,
             logDays: [],
             streakCalculationType: "phantom",
+            visibilityOptions: {
+                streak: true,
+                bestStreak: true,
+                total: true,
+                createdAt: true,
+            },
         });
     });
 });

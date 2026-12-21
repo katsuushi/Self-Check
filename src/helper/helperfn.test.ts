@@ -193,9 +193,9 @@ describe("calculateTotalUnits", () => {
         vi.restoreAllMocks();
     });
     it("calculates all hours spend", () => {
-        expect(calculateTotalUnits({ "2026-10-10": 3.2, "2026-10-11": 1.2, "2026-10-12": 1.6 })).toBe(6.00)
+        expect(calculateTotalUnits("measurable", { "2026-10-10": 3.2, "2026-10-11": 1.2, "2026-10-12": 1.6 })).toBe(6.00)
     })
     it("omits any boolean values", () => {
-        expect(calculateTotalUnits({ "2026-10-10": 3.2, "2026-10-11": false, "2026-10-12": 1.6, "2026-10-13": true })).toBe(4.80)
+        expect(calculateTotalUnits("measurable", { "2026-10-10": 3.2, "2026-10-11": false, "2026-10-12": 1.6, "2026-10-13": true })).toBe(4.80)
     })
 })
