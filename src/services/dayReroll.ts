@@ -15,11 +15,14 @@ export const dayReroll = async (): Promise<Result> => {
                 try {
                     tx.transaction((tx2) => {
                         const habitOptions = row.habitOptions ?? {};
-                        if (!("type" in habitOptions && typeof habitOptions.type === "string") ||
+                        if (
+                            !("type" in habitOptions && typeof habitOptions.type === "string") ||
                             !("targetGoal" in habitOptions && typeof habitOptions.targetGoal === "number") ||
                             !("frequencyType" in habitOptions && typeof habitOptions.frequencyType === "string") ||
                             !("everyXDaysValue" in habitOptions && typeof habitOptions.everyXDaysValue === "number") ||
-                            !("logDays" in habitOptions && Array.isArray(habitOptions.logDays))) {
+                            !("logDays" in habitOptions && Array.isArray(habitOptions.logDays)) ||
+                            !("visibilityOptions" in habitOptions)
+                        ) {
                             const newOptions = migrateHabitOptions(habitOptions);
                             row.habitOptions = newOptions
                             tx2.update(habit)

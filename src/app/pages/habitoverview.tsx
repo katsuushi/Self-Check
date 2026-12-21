@@ -68,6 +68,7 @@ export default function HabitOverview() {
     useEffect(() => {
         (async () => {
             const res = await getVisibilityOptions(Number(id));
+            console.log(res)
             if (res.success)
                 setVisibilityOptions(res.data)
             else setSpawnExceptionMessage(res.error)
