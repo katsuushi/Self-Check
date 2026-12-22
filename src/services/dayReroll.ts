@@ -21,7 +21,7 @@ export const dayReroll = async (): Promise<Result> => {
                             !("frequencyType" in habitOptions && typeof habitOptions.frequencyType === "string") ||
                             !("everyXDaysValue" in habitOptions && typeof habitOptions.everyXDaysValue === "number") ||
                             !("logDays" in habitOptions && Array.isArray(habitOptions.logDays)) ||
-                            !("visibilityOptions" in habitOptions)
+                            !("overviewStatVisibility" in habitOptions)
                         ) {
                             const newOptions = migrateHabitOptions(habitOptions);
                             row.habitOptions = newOptions

@@ -9,7 +9,7 @@ const makeOptions = (overrides: Partial<HabitOptions> = {}): HabitOptions => ({
     everyXDaysValue: 0,
     logDays: [],
     streakCalculationType: "phantom",
-    visibilityOptions: {
+    overviewStatVisibility: {
         streak: true,
         bestStreak: true,
         total: true,

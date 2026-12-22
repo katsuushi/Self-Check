@@ -1,23 +1,23 @@
 import { useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
-import type { VisibilityOptions, VisibilityOptionsMenuProps } from "@/types";
+import type { OverviewStatVisibility, OverviewStatVisibilityMenuProps } from "@/types";
 
-const VISIBILITY_STAT_OPTIONS: { label: string; key: keyof VisibilityOptions }[] = [
+const VISIBILITY_STAT_OPTIONS: { label: string; key: keyof OverviewStatVisibility }[] = [
     { label: "Streak", key: "streak" },
     { label: "Best Streak", key: "bestStreak" },
     { label: "Created At", key: "createdAt" },
     { label: "Total", key: "total" },
 ];
 
-export default function VisibilityOptionsMenu({
-    visibilityOptions,
+export default function OverviewStatVisibilityMenu({
+    overviewStatVisibility,
     onClose,
     onSave,
-}: VisibilityOptionsMenuProps) {
-    const [selected, setSelected] = useState(visibilityOptions);
+}: OverviewStatVisibilityMenuProps) {
+    const [selected, setSelected] = useState(overviewStatVisibility);
 
-    const toggleVisibility = (key: keyof VisibilityOptions) => {
+    const toggleVisibility = (key: keyof OverviewStatVisibility) => {
         setSelected((prev) => ({
             ...prev,
             [key]: !prev[key],

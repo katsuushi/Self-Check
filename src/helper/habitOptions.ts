@@ -1,9 +1,9 @@
-import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday, StreakCalculationType, VisibilityOptions } from "@/types";
+import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday, StreakCalculationType, OverviewStatVisibility } from "@/types";
 
 export const DEFAULT_HABIT_TYPE: HabitType = "yesNo";
 export const DEFAULT_HABIT_FREQUENCY: HabitFrequency = "everyday";
 export const DEFAULT_STREAK_TYPE: StreakCalculationType = "phantom";
-export const DEFAULT_VISIBILITY_OPTIONS: VisibilityOptions = {
+export const DEFAULT_OVERVIEW_STAT_VISIBILITY: OverviewStatVisibility = {
     streak: true,
     bestStreak: true,
     total: true,
@@ -78,7 +78,7 @@ export const DEFAULT_HABIT_OPTIONS: HabitOptions = {
     everyXDaysValue: 0,
     logDays: [],
     streakCalculationType: DEFAULT_STREAK_TYPE,
-    visibilityOptions: { ...DEFAULT_VISIBILITY_OPTIONS },
+    overviewStatVisibility: { ...DEFAULT_OVERVIEW_STAT_VISIBILITY },
 };
 
 export const normalizeHabitType = (type: unknown): HabitType =>
@@ -104,9 +104,9 @@ const normalizeStreakType = (streakType: unknown): StreakCalculationType => {
     else return "onlyMarked";
 }
 
-const normalizeVisibilityOptions = (visibilityOptions: unknown): VisibilityOptions => {
-    const value = typeof visibilityOptions === "object" && visibilityOptions !== null
-        ? visibilityOptions as Partial<VisibilityOptions>
+const normalizeOverviewStatVisibility = (overviewStatVisibility: unknown): OverviewStatVisibility => {
+    const value = typeof overviewStatVisibility === "object" && overviewStatVisibility !== null
+        ? overviewStatVisibility as Partial<OverviewStatVisibility>
         : {};
 
     return {
@@ -130,7 +130,7 @@ export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
         everyXDaysValue: Number.isFinite(everyXDaysValue) ? everyXDaysValue : 2,
         logDays: normalizeLogDays(options?.logDays),
         streakCalculationType: normalizeStreakType(options?.streakCalculationType),
-        visibilityOptions: normalizeVisibilityOptions(options?.visibilityOptions),
+        overviewStatVisibility: normalizeOverviewStatVisibility(options?.overviewStatVisibility),
     };
 };
 
@@ -145,6 +145,6 @@ export const migrateHabitOptions = (options: Record<string, unknown>): HabitOpti
         everyXDaysValue: Number.isFinite(everyXDaysValue) && everyXDaysValue > 0 ? everyXDaysValue : 1,
         logDays: normalizeLogDays(options.logDays),
         streakCalculationType: normalizeStreakType(options.streakCalculationType),
-        visibilityOptions: normalizeVisibilityOptions(options.visibilityOptions),
+        overviewStatVisibility: normalizeOverviewStatVisibility(options.overviewStatVisibility),
     };
 };

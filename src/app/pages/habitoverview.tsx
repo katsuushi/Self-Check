@@ -5,25 +5,25 @@ import { Image } from "expo-image";
 import { deleteHabit } from "@/services/deleteHabit";
 import { updateHabit } from "@/services/editHabit";
 import CreateHabit from "../components/habits/CreateHabit";
-import VisibilityOptionsMenu from "../components/habits/VisibilityOptionsMenu";
+import OverviewStatVisibilityMenu from "../components/habits/OverviewStatVisibilityMenu";
 import type {
     DayStatus,
     HabitData,
     HabitFormValues,
     HabitOverviewParams,
-    VisibilityOptions,
+    OverviewStatVisibility,
 } from "@/types";
 import HabitCalendar from "../components/habits/HabitCalendar";
 import UnexpectedError from "../components/UnexpectedError";
 import { editDay } from "@/services/editDay";
 import { calculateTotalUnits, isValidISODate, localISODate } from "@/helper/helperfn";
-import { DEFAULT_HABIT_OPTIONS, DEFAULT_VISIBILITY_OPTIONS, normalizeHabitOptions } from "@/helper/habitOptions";
+import { DEFAULT_HABIT_OPTIONS, DEFAULT_OVERVIEW_STAT_VISIBILITY, normalizeHabitOptions } from "@/helper/habitOptions";
 import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
 import { useHabitDataStore } from "@/stores/habitData";
 import { xDays_GetRequiredDays } from "@/helper/streakfn";
-import { getVisibilityOptions } from "@/services/getVisibilityOptions";
-import { updateVisibilityOptions } from "@/services/updateVisibilityOptions";
+import { getOverviewStatVisibility } from "@/services/getOverviewStatVisibility";
+import { updateOverviewStatVisibility } from "@/services/updateOverviewStatVisibility";
 
 export default function HabitOverview() {
     const router = useRouter();
@@ -62,15 +62,15 @@ export default function HabitOverview() {
         createdAt: createdAt ? new Date(createdAt) : new Date(),
         requiredDays: requiredCheckout ?? undefined,
     })
-    const [visibilityOptionsActive, setVisibilityOptionsActive] = useState(false)
-    const [visibilityOptions, setVisibilityOptions] = useState<VisibilityOptions>(DEFAULT_VISIBILITY_OPTIONS);
+    const [overviewStatVisibilityActive, setOverviewStatVisibilityActive] = useState(false)
+    const [overviewStatVisibility, setOverviewStatVisibility] = useState<OverviewStatVisibility>(DEFAULT_OVERVIEW_STAT_VISIBILITY);
 
     useEffect(() => {
         (async () => {
-            const res = await getVisibilityOptions(Number(id));
+            const res = await getOverviewStatVisibility(Number(id));
             console.log(res)
             if (res.success)
-                setVisibilityOptions(res.data)
+                setOverviewStatVisibility(res.data)
             else setSpawnExceptionMessage(res.error)
         })();
     }, [])
@@ -231,7 +231,7 @@ export default function HabitOverview() {
                             <Pressable
                                 onPress={() => {
                                     setOptionsActive(false);
-                                    setVisibilityOptionsActive(true);
+                                    setOverviewStatVisibilityActive(true);
                                 }}
                                 className="h-12 active:bg-white/10 flex justify-center items-center px-2"
                             >
@@ -257,14 +257,14 @@ export default function HabitOverview() {
                     <Text className="text-4xl font-bold text-white mt-2">{habitData.title}</Text>
 
                     <Text className={`text-xl mt-2
-                        ${!visibilityOptions.streak && !visibilityOptions.bestStreak && !visibilityOptions.createdAt && !visibilityOptions.total ? "" : "mb-8"}`}
+                        ${!overviewStatVisibility.streak && !overviewStatVisibility.bestStreak && !overviewStatVisibility.createdAt && !overviewStatVisibility.total ? "" : "mb-8"}`}
                         style={{ color: habitData.color }}>
                         {habitData.description}
                     </Text>
 
                     <View className="flex-row flex-wrap content-start justify-evenly mb-8 gap-y-4 w-[90%] ml-auto mr-auto">
                         {
-                            visibilityOptions.streak &&
+                            overviewStatVisibility.streak &&
                             <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
                                     <Image
@@ -282,7 +282,7 @@ export default function HabitOverview() {
                             </View>
                         }
                         {
-                            visibilityOptions.bestStreak &&
+                            overviewStatVisibility.bestStreak &&
                             <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
                                     <Image
@@ -301,7 +301,7 @@ export default function HabitOverview() {
 
 
                         }
-                        {visibilityOptions.createdAt &&
+                        {overviewStatVisibility.createdAt &&
                             <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
                                     <Image
@@ -321,7 +321,7 @@ export default function HabitOverview() {
                                 </Text>
                             </View>
                         }
-                        {visibilityOptions.total &&
+                        {overviewStatVisibility.total &&
                             <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
                                     <Image
@@ -393,14 +393,14 @@ export default function HabitOverview() {
             }
 
             {
-                visibilityOptionsActive && (
-                    <VisibilityOptionsMenu
-                        visibilityOptions={visibilityOptions}
-                        onClose={() => setVisibilityOptionsActive(false)}
-                        onSave={(nextVisibilityOptions) => {
-                            setVisibilityOptions(nextVisibilityOptions);
-                            updateVisibilityOptions(Number(id), nextVisibilityOptions)
-                            setVisibilityOptionsActive(false);
+                overviewStatVisibilityActive && (
+                    <OverviewStatVisibilityMenu
+                        overviewStatVisibility={overviewStatVisibility}
+                        onClose={() => setOverviewStatVisibilityActive(false)}
+                        onSave={(nextOverviewStatVisibility) => {
+                            setOverviewStatVisibility(nextOverviewStatVisibility);
+                            updateOverviewStatVisibility(Number(id), nextOverviewStatVisibility)
+                            setOverviewStatVisibilityActive(false);
                         }}
                     />
                 )

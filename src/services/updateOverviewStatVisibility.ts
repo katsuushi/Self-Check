@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm"
 import { db } from "../db/client"
-import type { Success, VisibilityOptions } from "@/types"
+import type { Success, OverviewStatVisibility } from "@/types"
 import { habit } from "@/db/schema"
 
-export const updateVisibilityOptions = async (id: number, newVisibilityOptions: VisibilityOptions): Promise<Success> => {
+export const updateOverviewStatVisibility = async (id: number, newOverviewStatVisibility: OverviewStatVisibility): Promise<Success> => {
     if (!id) return { success: false, error: "You haven't passed an id!" }
     try {
         console.log("rusn")
@@ -12,13 +12,13 @@ export const updateVisibilityOptions = async (id: number, newVisibilityOptions: 
 
         const newOptions = {
             ...row.habitOptions,
-            visibilityOptions: newVisibilityOptions
+            overviewStatVisibility: newOverviewStatVisibility
         }
 
         console.log(newOptions)
         await db.update(habit).set({ habitOptions: newOptions }).where(eq(habit.id, id))
         return { success: true }
     } catch {
-        return { success: false, error: "Failed to setVisibilityOptions" }
+        return { success: false, error: "Failed to setOverviewStatVisibility" }
     }
 }

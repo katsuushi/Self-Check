@@ -7,7 +7,7 @@ import FrequencySelect from "./FrequencySelect";
 import SpecificDaysMenu from "./SpecificDaysMenu";
 import StreakCalculationSelect from "./StreakCalculationSelect";
 import { StreakCalculationType } from "@/types";
-import { DEFAULT_HABIT_OPTIONS, DEFAULT_HABIT_FREQUENCY, DEFAULT_HABIT_TYPE, DEFAULT_STREAK_TYPE, DEFAULT_VISIBILITY_OPTIONS } from "@/helper/habitOptions";
+import { DEFAULT_HABIT_OPTIONS, DEFAULT_HABIT_FREQUENCY, DEFAULT_HABIT_TYPE, DEFAULT_STREAK_TYPE, DEFAULT_OVERVIEW_STAT_VISIBILITY } from "@/helper/habitOptions";
 import type { CreateHabitProps, HabitFrequency, HabitType, HabitWeekday } from "@/types";
 
 export default function CreateHabit({
@@ -36,6 +36,8 @@ export default function CreateHabit({
     const [streakCalculation, setStreakCalculation] = useState<StreakCalculationType>(initialOptions.streakCalculationType ?? DEFAULT_STREAK_TYPE)
     const [daysMenuOpen, setDaysMenuOpen] = useState(false)
     const canSave = title.trim().length > 0 && (habitType !== "measurable" || Number(target) !== 0 && Number.isFinite(Number(target))) && (frequency !== "everyXDays" || Number(everyXDaysValue) > 0 && Number(everyXDaysValue) < 8) && (frequency !== "specificDays" || logDays.length !== 0);
+    const currentFrequency = initialOptions.frequencyType ?? DEFAULT_HABIT_FREQUENCY
+
 
     const save = async () => {
         if (!canSave) return;
@@ -51,7 +53,7 @@ export default function CreateHabit({
                 everyXDaysValue: Number(everyXDaysValue),
                 logDays: logDays,
                 streakCalculationType: streakCalculation,
-                visibilityOptions: initialOptions.visibilityOptions ?? DEFAULT_VISIBILITY_OPTIONS,
+                overviewStatVisibility: initialOptions.overviewStatVisibility ?? DEFAULT_OVERVIEW_STAT_VISIBILITY,
             },
         });
         if (success) onClose();
@@ -184,8 +186,8 @@ export default function CreateHabit({
                         </View>
                     )}
                 </View>
-                {frequency === "everyXDays" && (
-                    <Text className="color-yellow-300 px-2">Every X Days frequency is still early. You may encounter some bugs.</Text>
+                {isEditing && frequency !== currentFrequency && (
+                    <Text className="color-red-500 px-2">Warning: Editing the frequency type after creating the habit is not supported and will result in a full streak and best streak recalculation.</Text>
                 )}
                 {(frequency === "everyXDays" || frequency === "specificDays") && (
                     <View className="mt-4">

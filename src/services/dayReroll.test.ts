@@ -23,7 +23,7 @@ const makeRow = (overrides: Record<string, unknown> = {}): Record<string, unknow
         everyXDaysValue: 0,
         logDays: [],
         streakCalculationType: "phantom",
-        visibilityOptions: {
+        overviewStatVisibility: {
             streak: true,
             bestStreak: true,
             total: true,
@@ -145,7 +145,7 @@ describe("dayReroll", () => {
                 everyXDaysValue: 1,
                 logDays: [],
                 streakCalculationType: "phantom",
-                visibilityOptions: {
+                overviewStatVisibility: {
                     streak: true,
                     bestStreak: true,
                     total: true,
