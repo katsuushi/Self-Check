@@ -16,6 +16,7 @@ describe("migrateHabitOptions", () => {
                 total: true,
                 createdAt: true,
             },
+            primaryStats: ["streak"],
         });
     });
 
@@ -39,7 +40,30 @@ describe("migrateHabitOptions", () => {
                 total: true,
                 createdAt: true,
             },
+            primaryStats: ["streak"],
         });
+    });
+
+    it("preserves valid primary stats, including an empty array", () => {
+        expect(migrateHabitOptions({
+            type: "yesNo",
+            targetGoal: 0,
+            primaryStats: ["bestStreak", "total"],
+        }).primaryStats).toEqual(["bestStreak", "total"]);
+
+        expect(migrateHabitOptions({
+            type: "yesNo",
+            targetGoal: 0,
+            primaryStats: [],
+        }).primaryStats).toEqual([]);
+    });
+
+    it("defaults invalid primary stats to streak", () => {
+        expect(migrateHabitOptions({
+            type: "yesNo",
+            targetGoal: 0,
+            primaryStats: ["streak", "invalid"],
+        }).primaryStats).toEqual(["streak"]);
     });
 
     it("defaults missing streak calculation to phantom", () => {
@@ -77,6 +101,7 @@ describe("migrateHabitOptions", () => {
                 total: true,
                 createdAt: true,
             },
+            primaryStats: ["streak"],
         });
     });
 });

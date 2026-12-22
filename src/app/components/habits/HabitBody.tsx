@@ -1,14 +1,17 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
-import { useState, useCallback } from "react"
+import { useState, useCallback, useEffect } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
+import { getOverviewStatVisibility } from "@/services/getOverviewStatVisibility";
 import { calculateTotalUnits, hexCalculator, isValidISODate, localISODate } from "@/helper/helperfn";
-import type { DayStatus, HabitBodyProps } from "@/types";
+import { DEFAULT_OVERVIEW_STAT_VISIBILITY } from "@/helper/habitOptions";
+import type { DayStatus, HabitBodyProps, OverviewStatVisibility, PrimaryStat } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
 import PrimaryImage from "../PrimaryImage";
+import { habit } from "@/db/schema";
 
 export default function HabitBody({
     id,
@@ -30,6 +33,9 @@ export default function HabitBody({
     const [markMenuOpen, setMarkMenuOpen] = useState(false);
     const [displayCalendar, setDisplayCalendar] = useState(false);
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
+    const [overviewStatVisibility, setOverviewStatVisibility] = useState<OverviewStatVisibility>(
+        habitOptions.overviewStatVisibility ?? DEFAULT_OVERVIEW_STAT_VISIBILITY
+    );
     const [oldestDate] = useState(Object.keys(habitHistory).filter(isValidISODate).sort()[0])
     const noopEditCell = useCallback(() => { }, []);
     const todayHistoryValue = habitHistory[localISODate()];
@@ -40,6 +46,23 @@ export default function HabitBody({
     const isoCreatedAt = createdAt.toISOString()
     const isTooLight = hexCalculator(color.slice(1, 7)) === "too_light" ? true : false
     const isTooDark = hexCalculator(color.slice(1, 7)) === "too_dark" ? true : false
+
+    useEffect(() => {
+        (async () => {
+            const res = await getOverviewStatVisibility(id);
+            if (res.success) setOverviewStatVisibility(res.data);
+            else setSpawnExceptionMessage(res.error);
+        })();
+    }, [id]);
+
+    useEffect(() => {
+        setOverviewStatVisibility(habitOptions.overviewStatVisibility);
+    }, [
+        habitOptions.overviewStatVisibility.streak,
+        habitOptions.overviewStatVisibility.bestStreak,
+        habitOptions.overviewStatVisibility.total,
+        habitOptions.overviewStatVisibility.createdAt,
+    ]);
 
     const openMeasurableMark = () => {
         setMarkMenuOpen(true);
@@ -90,23 +113,33 @@ export default function HabitBody({
                 bestStreak: bestStreak,
                 createdAt: isoCreatedAt,
                 oldestDate: oldestDate,
-                totalUnits: totalUnits
+                totalUnits: totalUnits,
+                overviewStatVisibility: JSON.stringify(overviewStatVisibility),
             }
         })
     }
 
     return (
-        <View>
-            <View className={`flex-row items-center justify-between gap-4 bg-black p-[0.9rem] border-l-4 ${displayCalendar ? 'rounded-none' : "rounded-lg"}`} style={{ borderLeftColor: color }}>
-                <Pressable onPress={onOverview} className="flex-1 flex-row justify-start gap-x-4 min-w-0 items-center ">
+        <View className="">
+            <View className={`px-[0.9rem] flex-row items-center justify-between gap-4 bg-black border-l-4 ${displayCalendar ? 'rounded-none' : "rounded-lg"}`} style={{ height: 60, borderLeftColor: color }}>
+                <Pressable onPress={onOverview} className="flex-1 h-[100%] flex-row justify-start gap-x-4 min-w-0 items-center ">
                     <Text
                         numberOfLines={1}
                         style={{ maxWidth: "80%" }}
-                        className={`${title.length > 20 ? "text-lg" : "text-xl"} h-[90%] self-start font-semibold text-white`}
+                        className={`${title.length > 20 ? "text-lg" : "text-xl"} font-semibold text-white`}
                     >
                         {title}
                     </Text>
-                    <Text className="text-xl font-semibold text-white truncate text-center">{streak}</Text>
+                    {
+                        habitOptions.primaryStats.map((value: PrimaryStat) => (
+                            <Text key={value} className="text-xl font-semibold text-white truncate text-center">{
+                                value === "streak" ? streak :
+                                    value === "bestStreak" ? bestStreak :
+                                        value === "total" && totalUnits
+                            }
+                            </Text>
+                        ))
+                    }
                 </Pressable>
                 <View className="flex-row items-center gap-2">
                     <Pressable

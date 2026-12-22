@@ -15,6 +15,7 @@ const makeOptions = (overrides: Partial<HabitOptions> = {}): HabitOptions => ({
         total: true,
         createdAt: true,
     },
+    primaryStats: ["streak"],
     ...overrides,
 });
 

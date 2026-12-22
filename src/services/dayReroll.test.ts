@@ -29,6 +29,7 @@ const makeRow = (overrides: Record<string, unknown> = {}): Record<string, unknow
             total: true,
             createdAt: true,
         },
+        primaryStats: ["streak"],
     },
     completed: true,
     latestMark: new Date(2026, 10, 4, 12),
@@ -151,6 +152,7 @@ describe("dayReroll", () => {
                     total: true,
                     createdAt: true,
                 },
+                primaryStats: ["streak"],
             },
         });
     });

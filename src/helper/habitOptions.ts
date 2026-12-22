@@ -1,4 +1,4 @@
-import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday, StreakCalculationType, OverviewStatVisibility } from "@/types";
+import type { HabitFrequency, HabitOptions, HabitType, HabitWeekday, StreakCalculationType, OverviewStatVisibility, PrimaryStat } from "@/types";
 
 export const DEFAULT_HABIT_TYPE: HabitType = "yesNo";
 export const DEFAULT_HABIT_FREQUENCY: HabitFrequency = "everyday";
@@ -9,6 +9,8 @@ export const DEFAULT_OVERVIEW_STAT_VISIBILITY: OverviewStatVisibility = {
     total: true,
     createdAt: true,
 };
+export const DEFAULT_PRIMARY_STATS: PrimaryStat[] = ["streak"];
+const VALID_PRIMARY_STATS: PrimaryStat[] = ["streak", "bestStreak", "total"];
 
 export const HABIT_TYPE_OPTIONS: { label: string; value: HabitType; description: string }[] = [
     {
@@ -79,6 +81,7 @@ export const DEFAULT_HABIT_OPTIONS: HabitOptions = {
     logDays: [],
     streakCalculationType: DEFAULT_STREAK_TYPE,
     overviewStatVisibility: { ...DEFAULT_OVERVIEW_STAT_VISIBILITY },
+    primaryStats: [...DEFAULT_PRIMARY_STATS],
 };
 
 export const normalizeHabitType = (type: unknown): HabitType =>
@@ -117,6 +120,17 @@ const normalizeOverviewStatVisibility = (overviewStatVisibility: unknown): Overv
     };
 };
 
+const normalizePrimaryStats = (primaryStats: unknown): PrimaryStat[] => {
+    if (!Array.isArray(primaryStats)) return [...DEFAULT_PRIMARY_STATS];
+    if (primaryStats.length === 0) return [];
+
+    const isValid = primaryStats.every((stat) =>
+        VALID_PRIMARY_STATS.includes(stat as PrimaryStat)
+    );
+
+    return isValid ? [...primaryStats] as PrimaryStat[] : [...DEFAULT_PRIMARY_STATS];
+};
+
 // Used as a runtime guard for invalid habitOptions values
 export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
     const type = options.type;
@@ -131,6 +145,7 @@ export const normalizeHabitOptions = (options: HabitOptions): HabitOptions => {
         logDays: normalizeLogDays(options?.logDays),
         streakCalculationType: normalizeStreakType(options?.streakCalculationType),
         overviewStatVisibility: normalizeOverviewStatVisibility(options?.overviewStatVisibility),
+        primaryStats: normalizePrimaryStats(options?.primaryStats),
     };
 };
 
@@ -146,5 +161,6 @@ export const migrateHabitOptions = (options: Record<string, unknown>): HabitOpti
         logDays: normalizeLogDays(options.logDays),
         streakCalculationType: normalizeStreakType(options.streakCalculationType),
         overviewStatVisibility: normalizeOverviewStatVisibility(options.overviewStatVisibility),
+        primaryStats: normalizePrimaryStats(options.primaryStats),
     };
 };

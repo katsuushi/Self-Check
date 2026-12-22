@@ -7,6 +7,7 @@ export type HabitType = "yesNo" | "measurable";
 export type HabitFrequency = "everyXDays" | "specificDays" | "everyday";
 export type HabitWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 export type StreakCalculationType = "phantom" | "onlyMarked";
+export type PrimaryStat = "streak" | "bestStreak" | "total";
 export type OverviewStatVisibility = {
     streak: boolean;
     bestStreak: boolean;
@@ -21,6 +22,7 @@ export type HabitOptions = {
     logDays: Array<number>
     streakCalculationType: StreakCalculationType;
     overviewStatVisibility: OverviewStatVisibility;
+    primaryStats: Array<PrimaryStat>;
 };
 export type HabitRow = typeof import("@/db/schema").habit.$inferSelect;
 export type Habit = HabitRow;
@@ -94,10 +96,16 @@ export type SpecificDaysMenuProps = {
     onSave: (days: HabitWeekday[]) => void;
 };
 
+export type OverviewStatVisibilityTab = "overview" | "primary";
+export type OverviewStatVisibilityMenuValues = {
+    overviewStatVisibility: OverviewStatVisibility;
+    primaryStats: Array<PrimaryStat>;
+};
 export type OverviewStatVisibilityMenuProps = {
     overviewStatVisibility: OverviewStatVisibility;
+    primaryStats: Array<PrimaryStat>;
     onClose: () => void;
-    onSave: (overviewStatVisibility: OverviewStatVisibility) => void;
+    onSave: (values: OverviewStatVisibilityMenuValues) => void;
 };
 
 export type DayMarkMenuProps = {
@@ -171,6 +179,7 @@ export type HabitOverviewParams = {
     createdAt: string;
     oldestDate: string;
     totalUnits?: string;
+    overviewStatVisibility?: string;
 };
 
 // Calendar

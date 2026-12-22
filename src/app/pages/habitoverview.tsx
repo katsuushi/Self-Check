@@ -12,6 +12,7 @@ import type {
     HabitFormValues,
     HabitOverviewParams,
     OverviewStatVisibility,
+    OverviewStatVisibilityMenuValues,
 } from "@/types";
 import HabitCalendar from "../components/habits/HabitCalendar";
 import UnexpectedError from "../components/UnexpectedError";
@@ -22,8 +23,18 @@ import { getHabit } from "@/services/getHabit";
 import { useCurrentDate } from "@/stores/currentDate";
 import { useHabitDataStore } from "@/stores/habitData";
 import { xDays_GetRequiredDays } from "@/helper/streakfn";
-import { getOverviewStatVisibility } from "@/services/getOverviewStatVisibility";
 import { updateOverviewStatVisibility } from "@/services/updateOverviewStatVisibility";
+import { updatePrimaryStats } from "@/services/updatePrimaryStats";
+
+const parseOverviewStatVisibility = (value?: string): OverviewStatVisibility => {
+    if (!value) return DEFAULT_OVERVIEW_STAT_VISIBILITY;
+
+    try {
+        return JSON.parse(value) as OverviewStatVisibility;
+    } catch {
+        return DEFAULT_OVERVIEW_STAT_VISIBILITY;
+    }
+}
 
 export default function HabitOverview() {
     const router = useRouter();
@@ -36,7 +47,8 @@ export default function HabitOverview() {
         bestStreak,
         createdAt,
         oldestDate,
-        totalUnits
+        totalUnits,
+        overviewStatVisibility: overviewStatVisibilityParam,
     } = useLocalSearchParams<HabitOverviewParams>();
 
     const [optionsActive, setOptionsActive] = useState(false)
@@ -63,17 +75,9 @@ export default function HabitOverview() {
         requiredDays: requiredCheckout ?? undefined,
     })
     const [overviewStatVisibilityActive, setOverviewStatVisibilityActive] = useState(false)
-    const [overviewStatVisibility, setOverviewStatVisibility] = useState<OverviewStatVisibility>(DEFAULT_OVERVIEW_STAT_VISIBILITY);
-
-    useEffect(() => {
-        (async () => {
-            const res = await getOverviewStatVisibility(Number(id));
-            console.log(res)
-            if (res.success)
-                setOverviewStatVisibility(res.data)
-            else setSpawnExceptionMessage(res.error)
-        })();
-    }, [])
+    const [overviewStatVisibility, setOverviewStatVisibility] = useState<OverviewStatVisibility>(
+        () => parseOverviewStatVisibility(overviewStatVisibilityParam)
+    );
 
     const onUpdate = async ({
         title,
@@ -396,11 +400,39 @@ export default function HabitOverview() {
                 overviewStatVisibilityActive && (
                     <OverviewStatVisibilityMenu
                         overviewStatVisibility={overviewStatVisibility}
+                        primaryStats={habitData.habitOptions.primaryStats}
                         onClose={() => setOverviewStatVisibilityActive(false)}
-                        onSave={(nextOverviewStatVisibility) => {
+                        onSave={async ({
+                            overviewStatVisibility: nextOverviewStatVisibility,
+                            primaryStats: nextPrimaryStats,
+                        }: OverviewStatVisibilityMenuValues) => {
                             setOverviewStatVisibility(nextOverviewStatVisibility);
-                            updateOverviewStatVisibility(Number(id), nextOverviewStatVisibility)
                             setOverviewStatVisibilityActive(false);
+
+                            const normalizedOptions = normalizeHabitOptions({
+                                ...habitData.habitOptions,
+                                primaryStats: nextPrimaryStats,
+                            });
+                            setHabitData((prev) => ({
+                                ...prev,
+                                habitOptions: normalizedOptions,
+                            }));
+                            useHabitDataStore.getState().setHabit(habitId, {
+                                history: habitData.habitHistory,
+                                options: normalizedOptions,
+                                requiredDays: habitData.requiredDays,
+                            });
+
+                            const overviewRes = await updateOverviewStatVisibility(habitId, nextOverviewStatVisibility);
+                            if (!overviewRes.success) {
+                                setSpawnExceptionMessage(overviewRes.error);
+                                return;
+                            }
+
+                            const primaryRes = await updatePrimaryStats(habitId, nextPrimaryStats);
+                            if (!primaryRes.success) {
+                                setSpawnExceptionMessage(primaryRes.error);
+                            }
                         }}
                     />
                 )
