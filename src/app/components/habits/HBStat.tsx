@@ -20,7 +20,7 @@ export default function HBStat(prop: Stat) {
                 {prop.value}
             </Text>
 
-            <Text className={`${valLen > 4 ? "top-[15px]" : "top-[18px]"} text-[6px] absolute mt-[2px] text-white/60 font-bold uppercase`}>
+            <Text className={`${valLen > 4 ? "top-[16px]" : "top-[18px]"} text-[6px] absolute mt-[2px] text-white/60 font-bold uppercase`}>
                 {prop.stat}
             </Text>
 
