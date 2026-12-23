@@ -11,6 +11,7 @@ import Animated, { useAnimatedRef } from "react-native-reanimated"
 import Sortable from "react-native-sortables"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useStartupStore } from "@/stores/startup";
+import HabitTabs from "./HabitTabs";
 
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<ListHabits[]>([])
@@ -76,6 +77,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
 
     return (
         <>
+            <HabitTabs />
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <Animated.ScrollView
                     ref={scrollRef}

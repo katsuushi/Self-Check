@@ -9,8 +9,7 @@ import type {
 import PrimaryImage from "../PrimaryImage";
 
 const VISIBILITY_STAT_OPTIONS: { label: string; key: keyof OverviewStatVisibility }[] = [
-    { label: "Streak", key: "streak" },
-    { label: "Best Streak", key: "bestStreak" },
+    { label: "Streak", key: "streak" }, { label: "Best Streak", key: "bestStreak" },
     { label: "Created At", key: "createdAt" },
     { label: "Total", key: "total" },
 ];
