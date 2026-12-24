@@ -11,10 +11,12 @@ import Animated, { useAnimatedRef } from "react-native-reanimated"
 import Sortable from "react-native-sortables"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useStartupStore } from "@/stores/startup";
-import HabitTabs from "./HabitTabs";
-
+import HabitTabs, { ActiveTab, TABS } from "./HabitTabs";
+import { getHabitsFromTab } from "@/helper/helperfn";
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<ListHabits[]>([])
+    const [activeHabits, setActiveHabits] = useState<ListHabits[]>([])
+    const [activeTab, setActiveTab] = useState("All")
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const [loadingHabits, setLoadingHabits] = useState<Boolean>(true);
     const isFirstRender = useRef(true)
@@ -29,10 +31,18 @@ export default function HabitGallery(props: HabitDisplayProps) {
         if (res.success) {
             res.data.sort((a, b) => rank(a.id) - rank(b.id))
             setHabits(res.data)
+            setActiveHabits(res.data)
             setLoadingHabits(false)
         }
         else setSpawnExceptionMessage(res.error)
     }, [])
+
+    const onSwitchTab = (tab: string) => {
+        if (!TABS.includes(tab)) return;
+        const res = getHabitsFromTab(tab, habits)
+        setActiveHabits(res)
+        setActiveTab(tab);
+    }
 
     const incrementRefreshKey = () => {
         props.updateUI()
@@ -77,7 +87,10 @@ export default function HabitGallery(props: HabitDisplayProps) {
 
     return (
         <>
-            <HabitTabs />
+            <HabitTabs
+                activeTab={activeTab}
+                onSwitch={onSwitchTab}
+            />
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <Animated.ScrollView
                     ref={scrollRef}
@@ -88,7 +101,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
                         <Sortable.Grid
                             columns={1}
                             rowGap={14}
-                            data={habits}
+                            data={activeHabits}
                             keyExtractor={(habit) => String(habit.id)}
                             scrollableRef={scrollRef}
                             activeItemScale={1.025}

@@ -1,4 +1,4 @@
-import type { HabitHistory, HabitOptions, HabitType, HexCalculator, HexValues } from "@/types";
+import type { Habit, HabitHistory, HabitOptions, HabitType, HexCalculator, HexValues, ListHabits } from "@/types";
 
 export function localISODate(date = new Date()) {
     const y = date.getFullYear();
@@ -80,4 +80,19 @@ export const hexCalculator = (hex: string): HexCalculator => {
     if (sum <= 111) return "too_dark";
     if (sum >= 612) return "too_light";
     return "ok";
+}
+
+export const getHabitsFromTab = (tab: string, habits: ListHabits[]) => {
+    if (tab === "All") return habits;
+    let newHabits;
+    if (tab === "Completed") {
+        newHabits = habits.filter((habit: Habit) =>
+            habit.completed === true
+        )
+    } else if (tab === "Not completed") {
+        newHabits = habits.filter((habit: Habit) =>
+            habit.completed === false
+        )
+    }
+    return newHabits ? newHabits : habits;
 }
