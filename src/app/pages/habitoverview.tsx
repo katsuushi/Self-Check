@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Image } from "expo-image";
 import { deleteHabit } from "@/services/deleteHabit";
 import { updateHabit } from "@/services/editHabit";
 import CreateHabit from "../components/habits/CreateHabit";
@@ -25,6 +24,11 @@ import { useHabitDataStore } from "@/stores/habitData";
 import { xDays_GetRequiredDays } from "@/helper/streakfn";
 import { updateOverviewStatVisibility } from "@/services/updateOverviewStatVisibility";
 import { updatePrimaryStats } from "@/services/updatePrimaryStats";
+import CalendarIcon from "@/assets/svg/calendar.svg";
+import ClockIcon from "@/assets/svg/clock.svg";
+import FireIcon from "@/assets/svg/fire.svg";
+import LeftArrowIcon from "@/assets/svg/left-arrow.svg";
+import MedalIcon from "@/assets/svg/medal.svg";
 
 const parseOverviewStatVisibility = (value?: string): OverviewStatVisibility => {
     if (!value) return DEFAULT_OVERVIEW_STAT_VISIBILITY;
@@ -202,7 +206,7 @@ export default function HabitOverview() {
                     className="w-10 h-10 rounded-xl items-center justify-center active:bg-white/10"
                     accessibilityLabel="Go back"
                 >
-                    <Image style={{ width: 16, height: 16 }} source={require("@/assets/webp/left-arrow.webp")} />
+                    <LeftArrowIcon width={16} height={16} color="#FFFFFF" />
                 </Pressable>
                 <View className="flex flex-row justify-between gap-x-2 align-center">
 
@@ -271,11 +275,7 @@ export default function HabitOverview() {
                             overviewStatVisibility.streak &&
                             <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
-                                    <Image
-                                        source={require("../../../assets/webp/fire.webp")}
-                                        style={{ width: 24, height: 24 }}
-                                        contentFit="contain"
-                                    />
+                                    <FireIcon width={24} height={24} color="#FEFEFE" />
                                     <Text className="text-2xl font-bold text-white">
                                         {habitData.streak}
                                     </Text>
@@ -289,11 +289,7 @@ export default function HabitOverview() {
                             overviewStatVisibility.bestStreak &&
                             <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
-                                    <Image
-                                        source={require("../../../assets/webp/medal.webp")}
-                                        style={{ width: 24, height: 24 }}
-                                        contentFit="contain"
-                                    />
+                                    <MedalIcon width={24} height={24} color="#FFFFFF" />
                                     <Text className="text-2xl font-bold text-white">
                                         {habitData.bestStreak}
                                     </Text>
@@ -308,11 +304,7 @@ export default function HabitOverview() {
                         {overviewStatVisibility.createdAt &&
                             <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
-                                    <Image
-                                        source={require("../../../assets/webp/calendar.webp")}
-                                        style={{ width: 28, height: 28 }}
-                                        contentFit="contain"
-                                    />
+                                    <CalendarIcon width={28} height={28} color="#FFFFFF" />
                                     <Text
                                         className="text-xs font-bold text-white"
                                         numberOfLines={1}
@@ -328,11 +320,7 @@ export default function HabitOverview() {
                         {overviewStatVisibility.total &&
                             <View className="w-1/3 flex items-center">
                                 <View className="flex-row items-center gap-x-2">
-                                    <Image
-                                        source={require("../../../assets/webp/clock.webp")}
-                                        style={{ width: 24, height: 24 }}
-                                        contentFit="contain"
-                                    />
+                                    <ClockIcon width={24} height={24} color="#FFFFFF" />
                                     <Text className="text-2xl font-bold text-white">
                                         {totalH}
                                     </Text>

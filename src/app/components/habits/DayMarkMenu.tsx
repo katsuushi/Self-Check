@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from "react-native";
 import type { DayMarkMenuProps, DayStatus } from "@/types";
+import RightArrowIcon from "@/assets/svg/right-arrow.svg";
 
 export default function DayMarkMenu({
     title,
@@ -100,11 +101,7 @@ export default function DayMarkMenu({
                             accessibilityRole="button"
                             accessibilityLabel="Mark completed"
                         >
-                            <Image
-                                source={require("../../../../assets/webp/right-arrow.webp")}
-                                style={{ width: 24, height: 24 }}
-                                resizeMode="contain"
-                            />
+                            <RightArrowIcon width={24} height={24} color="#FFFFFF" />
                         </Pressable>
                     </View>
                 </View>

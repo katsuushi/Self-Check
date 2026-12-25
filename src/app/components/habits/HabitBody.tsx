@@ -10,9 +10,14 @@ import { DEFAULT_OVERVIEW_STAT_VISIBILITY } from "@/helper/habitOptions";
 import type { DayStatus, HabitBodyProps, OverviewStatVisibility, PrimaryStat } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
-import PrimaryImage from "../PrimaryImage";
 import { habit } from "@/db/schema";
 import HBStat from "./HBStat";
+import ArrowDownIcon from "@/assets/svg/arrow-down.svg";
+import ArrowUpIcon from "@/assets/svg/arrow-up.svg";
+import CheckmarkBlackIcon from "@/assets/svg/checkmark-black.svg";
+import CheckmarkGrayedIcon from "@/assets/svg/checkmark-grayed.svg";
+import CheckmarkIcon from "@/assets/svg/checkmark.svg";
+import DotsIcon from "@/assets/svg/dots.svg";
 
 export default function HabitBody({
     id,
@@ -166,23 +171,21 @@ export default function HabitBody({
                     >
                         <View pointerEvents="none">
                             {
-                                isTooLight && completed ? <PrimaryImage name="checkmarkBlack" priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
-                                    :
-                                    needsLogging ? <PrimaryImage name="checkmark" priority="high" cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
-                                        : completed ? <PrimaryImage name="checkmark" priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
-                                            :
-                                            <PrimaryImage name="checkmarkGrayed" priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
 
+                                <CheckmarkIcon width={16} height={16} color={`${isTooLight && completed ? "#FFFFFF" : needsLogging || completed ? "#FFFFFF" : "#5C5C5C"}`} />
                             }
                         </View>
                     </Pressable>
 
                     <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
-                        <PrimaryImage name={displayCalendar ? "arrowUp" : "arrowDown"} priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 12, height: 12 }} />
+                        {displayCalendar
+                            ? <ArrowUpIcon width={12} height={12} color="#FFFFFF" />
+                            : <ArrowDownIcon width={12} height={12} color="#FFFFFF" />
+                        }
                     </Pressable>
 
                     <Pressable onPress={onOverview} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
-                        <PrimaryImage name="dots" priority="high" transition={0} cachePolicy="memory-disk" style={{ width: 16, height: 16 }} />
+                        <DotsIcon width={16} height={16} color="#FEFEFE" />
                     </Pressable>
                 </View>
             </View>

@@ -6,7 +6,8 @@ import type {
     OverviewStatVisibilityTab,
     PrimaryStat,
 } from "@/types";
-import PrimaryImage from "../PrimaryImage";
+import CheckmarkBlackIcon from "@/assets/svg/checkmark-black.svg";
+import CheckmarkIcon from "@/assets/svg/checkmark.svg";
 
 const VISIBILITY_STAT_OPTIONS: { label: string; key: keyof OverviewStatVisibility }[] = [
     { label: "Streak", key: "streak" }, { label: "Best Streak", key: "bestStreak" },
@@ -58,13 +59,10 @@ export default function OverviewStatVisibilityMenu({
             <View
                 className={`h-8 w-8 items-center justify-center rounded-md border-2 border-white ${isSelected ? "bg-white" : "bg-[#000]"}`}
             >
-                <PrimaryImage
-                    name={isSelected ? "checkmarkBlack" : "checkmark"}
-                    priority="high"
-                    transition={0}
-                    cachePolicy="memory-disk"
-                    style={{ width: 16, height: 16 }}
-                />
+                {isSelected
+                    ? <CheckmarkBlackIcon width={16} height={16} color="#000000" />
+                    : <CheckmarkIcon width={16} height={16} color="#FFFFFF" />
+                }
             </View>
             <Text className="text-md text-white">
                 {label}
@@ -142,13 +140,7 @@ export default function OverviewStatVisibilityMenu({
                             accessibilityRole="button"
                             accessibilityLabel="Save visibility options"
                         >
-                            <PrimaryImage
-                                name="checkmark"
-                                priority="high"
-                                transition={0}
-                                cachePolicy="memory-disk"
-                                style={{ width: 20, height: 20 }}
-                            />
+                            <CheckmarkIcon width={20} height={20} color="#FFFFFF" />
                         </Pressable>
                     </View>
                 </View>

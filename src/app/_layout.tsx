@@ -10,17 +10,7 @@ import UnexpectedError from "./components/UnexpectedError"
 import * as SystemUI from 'expo-system-ui'
 import useAppBootStrap from "../hooks/useAppBootstrap";
 import { useFirstLaunch } from "@/hooks/useFirstLaunch";
-import { Asset } from "expo-asset";
 import { selectStartupReady, useStartupStore } from "@/stores/startup";
-
-const secondaryImages = [
-    require("@/assets/webp/clock.webp"),
-    require("@/assets/webp/fire.webp"),
-    require("@/assets/webp/medal.webp"),
-    require("@/assets/webp/right-arrow.webp"),
-    require("@/assets/webp/left-arrow.webp"),
-    require("@/assets/webp/calendar.webp"),
-]
 
 const SPLASH_FALLBACK_TIMEOUT_MS = 3000;
 
@@ -42,7 +32,6 @@ export default function RootLayout() {
         if (splashHidden.current) return;
         splashHidden.current = true;
         SplashScreen.hide();
-        Asset.loadAsync(secondaryImages).catch(() => { });
     }, []);
 
     useEffect(() => {

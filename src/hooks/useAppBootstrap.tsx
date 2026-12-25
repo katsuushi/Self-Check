@@ -6,12 +6,10 @@ import { useState, useEffect } from "react"
 import { useCurrentDate } from "@/stores/currentDate";
 import { localISODate } from "@/helper/helperfn";
 import { useTimeListener } from "./useTimeListener";
-import { preloadPrimaryImages } from "@/helper/primaryImages";
 
 export default function useAppBootStrap() {
     const { success, error: migrationError } = useMigrations(db, migrations);
     const [rerollDone, setRerollDone] = useState(false)
-    const [preloadDone, setPreloadDone] = useState(false)
     const [storeSet, setStoreSet] = useState(false)
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
 
@@ -34,17 +32,6 @@ export default function useAppBootStrap() {
         }
     }
 
-    const preloadImages = async (isCancelled: () => boolean) => {
-        if (isCancelled()) return;
-        try {
-            await preloadPrimaryImages();
-        } catch {
-            console.warn("Preloading assets failed.")
-        } finally {
-            setPreloadDone(true)
-        }
-    }
-
     const setCurrentDateStore = () => {
         try {
             const { currentDate, updateDate } = useCurrentDate.getState()
@@ -64,7 +51,6 @@ export default function useAppBootStrap() {
 
         let cancelled = false;
 
-        (async () => preloadImages(() => cancelled))();
         setCurrentDateStore();
         void calendarReroll(() => cancelled);
 
@@ -76,7 +62,7 @@ export default function useAppBootStrap() {
 
 
     return {
-        ready: success && rerollDone && preloadDone && storeSet,
+        ready: success && rerollDone && storeSet,
         migrationError: migrationError?.message,
         rerollError: SpawnExceptionMessage,
         dismissRerollError: () => setSpawnExceptionMessage(null),

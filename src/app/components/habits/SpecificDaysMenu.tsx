@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
-import { Image } from "expo-image";
 import type { HabitWeekday, SpecificDaysMenuProps } from "@/types";
 import { HABIT_WEEKDAYS } from "@/helper/habitOptions";
+import CheckmarkIcon from "@/assets/svg/checkmark.svg";
 
 export default function SpecificDaysMenu({
     selectedDays,
@@ -55,10 +55,7 @@ export default function SpecificDaysMenu({
                                     accessibilityState={{ selected: isSelected }}
                                     accessibilityLabel={day.label}
                                 >
-                                    <Image
-                                        source={require("@/assets/webp/checkmark.webp")}
-                                        style={{ width: 16, height: 16, opacity: isSelected ? 1 : 0.25 }}
-                                    />
+                                    <CheckmarkIcon width={16} height={16} color="#FFFFFF" opacity={isSelected ? 1 : 0.25} />
                                     <Text className="text-base text-white">
                                         {day.label}
                                     </Text>
@@ -76,10 +73,7 @@ export default function SpecificDaysMenu({
                             accessibilityRole="button"
                             accessibilityLabel="Save selected days"
                         >
-                            <Image
-                                source={require("@/assets/webp/checkmark.webp")}
-                                style={{ width: 20, height: 20, opacity: canSave ? 1 : 0.25 }}
-                            />
+                            <CheckmarkIcon width={20} height={20} color="#FFFFFF" opacity={canSave ? 1 : 0.25} />
                         </Pressable>
                     </View>
                 </View>

@@ -6,16 +6,16 @@ import { useFocusEffect } from "expo-router";
 import type { ListHabits, HabitDisplayProps } from "@/types";
 import UnexpectedError from "../UnexpectedError";
 import { useCurrentDate } from "@/stores/currentDate";
+import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedRef } from "react-native-reanimated"
 import Sortable from "react-native-sortables"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useStartupStore } from "@/stores/startup";
-import HabitTabs, { ActiveTab, TABS } from "./HabitTabs";
+import HabitTabs, { TABS } from "./HabitTabs";
 import { getHabitsFromTab } from "@/helper/helperfn";
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<ListHabits[]>([])
-    const [activeHabits, setActiveHabits] = useState<ListHabits[]>([])
     const [activeTab, setActiveTab] = useState("All")
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const [loadingHabits, setLoadingHabits] = useState<Boolean>(true);
@@ -31,22 +31,22 @@ export default function HabitGallery(props: HabitDisplayProps) {
         if (res.success) {
             res.data.sort((a, b) => rank(a.id) - rank(b.id))
             setHabits(res.data)
-            setActiveHabits(res.data)
             setLoadingHabits(false)
         }
         else setSpawnExceptionMessage(res.error)
     }, [])
 
+    const activeHabits = getHabitsFromTab(activeTab, habits)
+
     const onSwitchTab = (tab: string) => {
         if (!TABS.includes(tab)) return;
-        const res = getHabitsFromTab(tab, habits)
-        setActiveHabits(res)
         setActiveTab(tab);
     }
 
     const incrementRefreshKey = () => {
         props.updateUI()
     }
+
 
     useFocusEffect(
         useCallback(() => {
@@ -65,6 +65,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
     useEffect(() => {
         if (!loadingHabits) markContentMounted()
     }, [loadingHabits, markContentMounted])
+
 
     const renderHabit = ({ item }: any) => (
         <HabitBody
@@ -97,24 +98,30 @@ export default function HabitGallery(props: HabitDisplayProps) {
                     contentContainerStyle={{ padding: 8, paddingTop: 12, paddingBottom: 160 }}
                 >
                     {!loadingHabits &&
-
-                        <Sortable.Grid
-                            columns={1}
-                            rowGap={14}
-                            data={activeHabits}
-                            keyExtractor={(habit) => String(habit.id)}
-                            scrollableRef={scrollRef}
-                            activeItemScale={1.025}
-                            inactiveItemOpacity={1}
-                            dragActivationDelay={300}
-                            onDragEnd={({ data }) => {
-                                setHabits(data)
-                                AsyncStorage.setItem("habitOrder", JSON.stringify(data.map(habit => habit.id)))
-                            }}
-                            overDrag="none"
-                            renderItem={renderHabit}
-                        />
-
+                        (activeTab === "All" ? (
+                            <Sortable.Grid
+                                columns={1}
+                                rowGap={14}
+                                data={activeHabits}
+                                keyExtractor={(habit) => String(habit.id)}
+                                scrollableRef={scrollRef}
+                                activeItemScale={1.025}
+                                inactiveItemOpacity={1}
+                                dragActivationDelay={300}
+                                itemEntering={null}
+                                itemExiting={null}
+                                onDragEnd={({ data }) => {
+                                    setHabits(data)
+                                    AsyncStorage.setItem("habitOrder", JSON.stringify(data.map(habit => habit.id)))
+                                }}
+                                overDrag="none"
+                                renderItem={renderHabit}
+                            />
+                        ) : (
+                            <View className="w-full gap-[14px]">
+                                {activeHabits.map((item) => renderHabit({ item }))}
+                            </View>
+                        ))
                     }
                 </Animated.ScrollView>
             </GestureHandlerRootView >

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { Image } from "expo-image";
 import ColorPicker, { DEFAULT_COLOR } from "../ColorPicker";
 import HabitTypeSelect from "./HabitTypeSelect";
 import FrequencySelect from "./FrequencySelect";
@@ -9,6 +8,7 @@ import StreakCalculationSelect from "./StreakCalculationSelect";
 import { StreakCalculationType } from "@/types";
 import { DEFAULT_HABIT_OPTIONS, DEFAULT_HABIT_FREQUENCY, DEFAULT_HABIT_TYPE, DEFAULT_STREAK_TYPE, DEFAULT_OVERVIEW_STAT_VISIBILITY, DEFAULT_PRIMARY_STATS } from "@/helper/habitOptions";
 import type { CreateHabitProps, HabitFrequency, HabitType, HabitWeekday } from "@/types";
+import DotsIcon from "@/assets/svg/dots.svg";
 
 export default function CreateHabit({
     isEditing = false,
@@ -179,10 +179,7 @@ export default function CreateHabit({
                                 accessibilityRole="button"
                                 accessibilityLabel="Choose specific days"
                             >
-                                <Image
-                                    source={require("@/assets/webp/dots.webp")}
-                                    style={{ width: 16, height: 16 }}
-                                />
+                                <DotsIcon width={16} height={16} color="#FEFEFE" />
                             </Pressable>
                         </View>
                     )}
