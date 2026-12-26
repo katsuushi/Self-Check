@@ -75,7 +75,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
     }, [])
 
     const onSwitchTab = (tab: string) => {
-        if (!TABS.includes(tab)) return;
+        if (!TABS.includes(tab) || tab === activeTab) return;
         setActiveTab(tab);
     }
 
