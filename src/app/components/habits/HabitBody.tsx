@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useEffect, memo } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
@@ -19,7 +19,7 @@ import CheckmarkGrayedIcon from "@/assets/svg/checkmark-grayed.svg";
 import CheckmarkIcon from "@/assets/svg/checkmark.svg";
 import DotsIcon from "@/assets/svg/dots.svg";
 
-export default function HabitBody({
+function HabitBody({
     id,
     title,
     color,
@@ -157,7 +157,6 @@ export default function HabitBody({
                         onPress={onMark}
                         style={
                             completed ? isTooDark ? { "backgroundColor": "#303030" } : { backgroundColor: color } : needsLogging ? undefined : { "backgroundColor": "#101010" }
-
                         }
                         className={`w-10 h-10 rounded-lg flex items-center justify-center
                             `}
@@ -172,7 +171,7 @@ export default function HabitBody({
                         <View pointerEvents="none">
                             {
 
-                                <CheckmarkIcon width={16} height={16} color={`${isTooLight && completed ? "#FFFFFF" : needsLogging || completed ? "#FFFFFF" : "#5C5C5C"}`} />
+                                <CheckmarkIcon width={16} height={16} color={`${isTooLight && completed ? "#000000" : needsLogging || completed ? "#FFFFFF" : "#5C5C5C"}`} />
                             }
                         </View>
                     </Pressable>
@@ -230,3 +229,5 @@ export default function HabitBody({
         </View >
     );
 }
+
+export default memo(HabitBody)

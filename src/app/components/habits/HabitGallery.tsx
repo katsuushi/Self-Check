@@ -1,6 +1,6 @@
 import { listHabits } from "@/services/listHabits";
 import { normalizeHabitOptions } from "@/helper/habitOptions";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import HabitBody from "./HabitBody";
 import { useFocusEffect } from "expo-router";
 import type { ListHabits, HabitDisplayProps } from "@/types";
@@ -77,7 +77,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
             completed={item.completed}
             streak={item.streak}
             bestStreak={item.bestStreak}
-            habitOptions={normalizeHabitOptions(item.habitOptions)}
+            habitOptions={item.habitOptions}
             createdAt={item.createdAt}
             habitHistory={item.habitHistory}
             needsLogging={item.needsLogging}
@@ -86,12 +86,8 @@ export default function HabitGallery(props: HabitDisplayProps) {
         />
     )
 
-    return (
-        <>
-            <HabitTabs
-                activeTab={activeTab}
-                onSwitch={onSwitchTab}
-            />
+    const HabitGrid = memo(function HabitGrid() {
+        return (
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <Animated.ScrollView
                     ref={scrollRef}
@@ -117,14 +113,25 @@ export default function HabitGallery(props: HabitDisplayProps) {
                                 overDrag="none"
                                 renderItem={renderHabit}
                             />
-                        ) : (
-                            <View className="w-full gap-[14px]">
-                                {activeHabits.map((item) => renderHabit({ item }))}
-                            </View>
-                        ))
+                        )
+                            : (
+                                <View className="w-full gap-[14px]">
+                                    {activeHabits.map((item) => renderHabit({ item }))}
+                                </View>
+                            ))
                     }
                 </Animated.ScrollView>
             </GestureHandlerRootView >
+        )
+    })
+
+    return (
+        <>
+            <HabitTabs
+                activeTab={activeTab}
+                onSwitch={onSwitchTab}
+            />
+            <HabitGrid />
             {SpawnExceptionMessage !== null && (
                 <UnexpectedError
                     description={SpawnExceptionMessage}

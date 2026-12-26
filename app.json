@@ -8,7 +8,6 @@
     "scheme": "selfcheck",
     "userInterfaceStyle": "dark",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.katsuu.selfcheck"
     },
     "backgroundColor": "#000000",
