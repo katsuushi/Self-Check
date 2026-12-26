@@ -12,8 +12,6 @@ import HabitCalendar from "./HabitCalendar";
 import HBStat from "./HBStat";
 import ArrowDownIcon from "@/assets/svg/arrow-down.svg";
 import ArrowUpIcon from "@/assets/svg/arrow-up.svg";
-import CheckmarkBlackIcon from "@/assets/svg/checkmark-black.svg";
-import CheckmarkGrayedIcon from "@/assets/svg/checkmark-grayed.svg";
 import CheckmarkIcon from "@/assets/svg/checkmark.svg";
 import DotsIcon from "@/assets/svg/dots.svg";
 

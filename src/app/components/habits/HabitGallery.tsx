@@ -1,5 +1,5 @@
 import { listHabits } from "@/services/listHabits";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, memo, useCallback, useContext, useEffect, useRef, useState } from "react";
 import HabitBody from "./HabitBody";
 import { useFocusEffect } from "expo-router";
 import type { ListHabits, HabitDisplayProps } from "@/types";
@@ -13,26 +13,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useStartupStore } from "@/stores/startup";
 import HabitTabs, { TABS } from "./HabitTabs";
 
-const HabitTabContext = createContext("All")
-
-const rowStyles = StyleSheet.create({
-    visible: {
-        marginBottom: 14,
-    },
-    hidden: {
-        display: "none",
-    },
-})
-
-const habitKeyExtractor = (habit: ListHabits) => String(habit.id)
-
-function HabitRow({ item, updateUI }: { item: ListHabits, updateUI: () => void }) {
-    const activeTab = useContext(HabitTabContext)
-    const visible = activeTab === "All"
-        || (activeTab === "Completed" ? item.completed : !item.completed)
-
+const HabitRow = memo(function HabitRow({ item, updateUI }: { item: ListHabits, updateUI: () => void }) {
     return (
-        <View style={visible ? rowStyles.visible : rowStyles.hidden}>
+        <View style={rowStyles.visible}>
             <HabitBody
                 id={item.id}
                 title={item.title}
@@ -47,10 +30,17 @@ function HabitRow({ item, updateUI }: { item: ListHabits, updateUI: () => void }
                 needsLogging={item.needsLogging}
                 requiredDays={item.requiredDays ?? undefined}
                 updateUI={updateUI}
+
             />
         </View>
     )
-}
+})
+
+const rowStyles = StyleSheet.create({
+    visible: { marginBottom: 14 },
+    hidden: { display: "none" },
+    offscreen: { position: "absolute", top: 0, left: 0, right: 0, opacity: 0 },
+})
 
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<ListHabits[]>([])
@@ -61,6 +51,14 @@ export default function HabitGallery(props: HabitDisplayProps) {
     const currentDate = useCurrentDate((state) => state.currentDate)
     const scrollRef = useAnimatedRef<Animated.ScrollView>()
     const markContentMounted = useStartupStore((state) => state.markContentMounted)
+    const showAll = activeTab === "All"
+    const showCompleted = activeTab === "Completed"
+    const showNotCompleted = !showAll && !showCompleted
+
+    const renderRows = (completed: boolean) =>
+        habits
+            .filter(h => Boolean(h.completed) === completed)
+            .map(item => <HabitRow key={item.id} item={item} updateUI={props.updateUI} />)
 
     const getHabits = useCallback(async () => {
         const res = await listHabits()
@@ -118,25 +116,41 @@ export default function HabitGallery(props: HabitDisplayProps) {
                     contentContainerStyle={{ padding: 8, paddingTop: 12, paddingBottom: 160 }}
                 >
                     {!loadingHabits && (
-                        <HabitTabContext.Provider value={activeTab}>
-                            <Sortable.Grid
-                                columns={1}
-                                rowGap={0}
-                                data={habits}
-                                keyExtractor={habitKeyExtractor}
-                                scrollableRef={scrollRef}
-                                activeItemScale={1.025}
-                                inactiveItemOpacity={1}
-                                dragActivationDelay={300}
-                                itemEntering={null}
-                                itemExiting={null}
-                                itemsLayoutTransitionMode="reorder"
-                                sortEnabled={activeTab === "All"}
-                                onDragEnd={handleDragEnd}
-                                overDrag="none"
-                                renderItem={renderHabit}
-                            />
-                        </HabitTabContext.Provider>
+                        <View>
+                            {/* never display:none, so the grid keeps its measurements */}
+                            <View
+                                collapsable={false}
+                                style={showAll ? undefined : rowStyles.offscreen}
+                                pointerEvents={showAll ? "auto" : "none"}
+                                accessibilityElementsHidden={!showAll}
+                                importantForAccessibility={showAll ? "auto" : "no-hide-descendants"}
+                            >
+                                <Sortable.Grid
+                                    columns={1}
+                                    rowGap={0}
+                                    data={habits}
+                                    keyExtractor={(habit) => String(habit.id)}
+                                    scrollableRef={scrollRef}
+                                    activeItemScale={1.025}
+                                    inactiveItemOpacity={1}
+                                    dragActivationDelay={300}
+                                    itemEntering={null}
+                                    itemExiting={null}
+                                    itemsLayoutTransitionMode="reorder"
+                                    onDragEnd={handleDragEnd}
+                                    overDrag="none"
+                                    renderItem={renderHabit}
+                                    sortEnabled={showAll}
+                                />
+                            </View>
+
+                            <View style={showCompleted ? undefined : rowStyles.hidden}>
+                                {renderRows(true)}
+                            </View>
+                            <View style={showNotCompleted ? undefined : rowStyles.hidden}>
+                                {renderRows(false)}
+                            </View>
+                        </View>
                     )}
                 </Animated.ScrollView>
             </GestureHandlerRootView >
