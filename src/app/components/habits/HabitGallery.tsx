@@ -1,19 +1,57 @@
 import { listHabits } from "@/services/listHabits";
-import { normalizeHabitOptions } from "@/helper/habitOptions";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import HabitBody from "./HabitBody";
 import { useFocusEffect } from "expo-router";
 import type { ListHabits, HabitDisplayProps } from "@/types";
 import UnexpectedError from "../UnexpectedError";
 import { useCurrentDate } from "@/stores/currentDate";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedRef } from "react-native-reanimated"
 import Sortable from "react-native-sortables"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useStartupStore } from "@/stores/startup";
 import HabitTabs, { TABS } from "./HabitTabs";
-import { getHabitsFromTab } from "@/helper/helperfn";
+
+const HabitTabContext = createContext("All")
+
+const rowStyles = StyleSheet.create({
+    visible: {
+        marginBottom: 14,
+    },
+    hidden: {
+        display: "none",
+    },
+})
+
+const habitKeyExtractor = (habit: ListHabits) => String(habit.id)
+
+function HabitRow({ item, updateUI }: { item: ListHabits, updateUI: () => void }) {
+    const activeTab = useContext(HabitTabContext)
+    const visible = activeTab === "All"
+        || (activeTab === "Completed" ? item.completed : !item.completed)
+
+    return (
+        <View style={visible ? rowStyles.visible : rowStyles.hidden}>
+            <HabitBody
+                id={item.id}
+                title={item.title}
+                description={item.description ?? undefined}
+                color={item.color}
+                completed={item.completed}
+                streak={item.streak}
+                bestStreak={item.bestStreak}
+                habitOptions={item.habitOptions}
+                createdAt={item.createdAt}
+                habitHistory={item.habitHistory}
+                needsLogging={item.needsLogging}
+                requiredDays={item.requiredDays ?? undefined}
+                updateUI={updateUI}
+            />
+        </View>
+    )
+}
+
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<ListHabits[]>([])
     const [activeTab, setActiveTab] = useState("All")
@@ -36,17 +74,19 @@ export default function HabitGallery(props: HabitDisplayProps) {
         else setSpawnExceptionMessage(res.error)
     }, [])
 
-    const activeHabits = getHabitsFromTab(activeTab, habits)
-
     const onSwitchTab = (tab: string) => {
         if (!TABS.includes(tab)) return;
         setActiveTab(tab);
     }
 
-    const incrementRefreshKey = () => {
-        props.updateUI()
-    }
+    const handleDragEnd = useCallback(({ data }: { data: ListHabits[] }) => {
+        setHabits(data)
+        AsyncStorage.setItem("habitOrder", JSON.stringify(data.map(habit => habit.id)))
+    }, [])
 
+    const renderHabit = useCallback(({ item }: { item: ListHabits }) => (
+        <HabitRow item={item} updateUI={props.updateUI} />
+    ), [props.updateUI])
 
     useFocusEffect(
         useCallback(() => {
@@ -66,72 +106,40 @@ export default function HabitGallery(props: HabitDisplayProps) {
         if (!loadingHabits) markContentMounted()
     }, [loadingHabits, markContentMounted])
 
-
-    const renderHabit = ({ item }: any) => (
-        <HabitBody
-            key={item.id}
-            id={item.id}
-            title={item.title}
-            description={item.description ?? undefined}
-            color={item.color}
-            completed={item.completed}
-            streak={item.streak}
-            bestStreak={item.bestStreak}
-            habitOptions={item.habitOptions}
-            createdAt={item.createdAt}
-            habitHistory={item.habitHistory}
-            needsLogging={item.needsLogging}
-            requiredDays={item.requiredDays ?? undefined}
-            updateUI={incrementRefreshKey}
-        />
-    )
-
-    const HabitGrid = memo(function HabitGrid() {
-        return (
-            <GestureHandlerRootView style={{ flex: 1 }}>
-                <Animated.ScrollView
-                    ref={scrollRef}
-                    contentContainerStyle={{ padding: 8, paddingTop: 12, paddingBottom: 160 }}
-                >
-                    {!loadingHabits &&
-                        (activeTab === "All" ? (
-                            <Sortable.Grid
-                                columns={1}
-                                rowGap={14}
-                                data={activeHabits}
-                                keyExtractor={(habit) => String(habit.id)}
-                                scrollableRef={scrollRef}
-                                activeItemScale={1.025}
-                                inactiveItemOpacity={1}
-                                dragActivationDelay={300}
-                                itemEntering={null}
-                                itemExiting={null}
-                                onDragEnd={({ data }) => {
-                                    setHabits(data)
-                                    AsyncStorage.setItem("habitOrder", JSON.stringify(data.map(habit => habit.id)))
-                                }}
-                                overDrag="none"
-                                renderItem={renderHabit}
-                            />
-                        )
-                            : (
-                                <View className="w-full gap-[14px]">
-                                    {activeHabits.map((item) => renderHabit({ item }))}
-                                </View>
-                            ))
-                    }
-                </Animated.ScrollView>
-            </GestureHandlerRootView >
-        )
-    })
-
     return (
         <>
             <HabitTabs
                 activeTab={activeTab}
                 onSwitch={onSwitchTab}
             />
-            <HabitGrid />
+            <GestureHandlerRootView style={{ flex: 1 }}>
+                <Animated.ScrollView
+                    ref={scrollRef}
+                    contentContainerStyle={{ padding: 8, paddingTop: 12, paddingBottom: 160 }}
+                >
+                    {!loadingHabits && (
+                        <HabitTabContext.Provider value={activeTab}>
+                            <Sortable.Grid
+                                columns={1}
+                                rowGap={0}
+                                data={habits}
+                                keyExtractor={habitKeyExtractor}
+                                scrollableRef={scrollRef}
+                                activeItemScale={1.025}
+                                inactiveItemOpacity={1}
+                                dragActivationDelay={300}
+                                itemEntering={null}
+                                itemExiting={null}
+                                itemsLayoutTransitionMode="reorder"
+                                sortEnabled={activeTab === "All"}
+                                onDragEnd={handleDragEnd}
+                                overDrag="none"
+                                renderItem={renderHabit}
+                            />
+                        </HabitTabContext.Provider>
+                    )}
+                </Animated.ScrollView>
+            </GestureHandlerRootView >
             {SpawnExceptionMessage !== null && (
                 <UnexpectedError
                     description={SpawnExceptionMessage}

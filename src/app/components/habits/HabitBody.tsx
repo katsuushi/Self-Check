@@ -1,16 +1,14 @@
 import { useRouter } from "expo-router"
 import { Pressable, Text, View } from "react-native";
-import { useState, useCallback, useEffect, memo } from "react"
+import { useState, useCallback, memo } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
-import { getOverviewStatVisibility } from "@/services/getOverviewStatVisibility";
 import { calculateTotalUnits, hexCalculator, isValidISODate, localISODate } from "@/helper/helperfn";
 import { DEFAULT_OVERVIEW_STAT_VISIBILITY } from "@/helper/habitOptions";
-import type { DayStatus, HabitBodyProps, OverviewStatVisibility, PrimaryStat } from "@/types";
+import type { DayStatus, HabitBodyProps, PrimaryStat } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
 import HabitCalendar from "./HabitCalendar";
-import { habit } from "@/db/schema";
 import HBStat from "./HBStat";
 import ArrowDownIcon from "@/assets/svg/arrow-down.svg";
 import ArrowUpIcon from "@/assets/svg/arrow-up.svg";
@@ -39,10 +37,8 @@ function HabitBody({
     const [markMenuOpen, setMarkMenuOpen] = useState(false);
     const [displayCalendar, setDisplayCalendar] = useState(false);
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
-    const [overviewStatVisibility, setOverviewStatVisibility] = useState<OverviewStatVisibility>(
-        habitOptions.overviewStatVisibility ?? DEFAULT_OVERVIEW_STAT_VISIBILITY
-    );
-    const [oldestDate] = useState(Object.keys(habitHistory).filter(isValidISODate).sort()[0])
+    const overviewStatVisibility = habitOptions.overviewStatVisibility ?? DEFAULT_OVERVIEW_STAT_VISIBILITY;
+    const [oldestDate] = useState(() => Object.keys(habitHistory).filter(isValidISODate).sort()[0])
     const noopEditCell = useCallback(() => { }, []);
     const todayHistoryValue = habitHistory[localISODate()];
     const initialMeasurableAmount = typeof todayHistoryValue === "number" && Number.isFinite(todayHistoryValue) && todayHistoryValue > 0
@@ -52,23 +48,6 @@ function HabitBody({
     const isoCreatedAt = createdAt.toISOString()
     const isTooLight = hexCalculator(color.slice(1, 7)) === "too_light" ? true : false
     const isTooDark = hexCalculator(color.slice(1, 7)) === "too_dark" ? true : false
-
-    useEffect(() => {
-        (async () => {
-            const res = await getOverviewStatVisibility(id);
-            if (res.success) setOverviewStatVisibility(res.data);
-            else setSpawnExceptionMessage(res.error);
-        })();
-    }, [id]);
-
-    useEffect(() => {
-        setOverviewStatVisibility(habitOptions.overviewStatVisibility);
-    }, [
-        habitOptions.overviewStatVisibility.streak,
-        habitOptions.overviewStatVisibility.bestStreak,
-        habitOptions.overviewStatVisibility.total,
-        habitOptions.overviewStatVisibility.createdAt,
-    ]);
 
     const openMeasurableMark = () => {
         setMarkMenuOpen(true);
@@ -126,7 +105,7 @@ function HabitBody({
     }
 
     return (
-        <View className="">
+        <>
             <View className={`px-[0.9rem] flex-row items-center justify-between gap-4 bg-black border-l-4 ${displayCalendar ? 'rounded-none' : "rounded-lg"}`} style={{ height: 60, borderLeftColor: color }}>
                 <Pressable onPress={onOverview} className="flex-1 h-[100%] flex-row justify-start min-w-0 items-center ">
                     <Text
@@ -168,12 +147,7 @@ function HabitBody({
                                     : "Mark complete"
                         }
                     >
-                        <View pointerEvents="none">
-                            {
-
-                                <CheckmarkIcon width={16} height={16} color={`${isTooLight && completed ? "#000000" : needsLogging || completed ? "#FFFFFF" : "#5C5C5C"}`} />
-                            }
-                        </View>
+                        <CheckmarkIcon width={16} height={16} color={`${isTooLight && completed ? "#000000" : needsLogging || completed ? "#FFFFFF" : "#5C5C5C"}`} />
                     </Pressable>
 
                     <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
@@ -226,7 +200,7 @@ function HabitBody({
                     />
                 )
             }
-        </View >
+        </>
     );
 }
 
