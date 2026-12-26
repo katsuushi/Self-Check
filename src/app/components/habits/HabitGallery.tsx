@@ -85,7 +85,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
     }, [])
 
     const renderHabit = useCallback(({ item }: { item: ListHabits }) => (
-        <HabitRow item={item} updateUI={props.updateUI} />
+        <HabitRow key={item.id} item={item} updateUI={props.updateUI} />
     ), [props.updateUI])
 
     useFocusEffect(
