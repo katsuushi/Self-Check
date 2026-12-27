@@ -44,7 +44,7 @@ export default function OverviewStatVisibilityMenu({
     };
 
     const togglePrimaryStat = (stat: PrimaryStat) => {
-        setSelectedPrimaryStats([stat])
+        setSelectedPrimaryStats(selectedPrimaryStats.includes(stat) ? [] : [stat])
     };
 
     const renderOption = (label: string, isSelected: boolean, onPress: () => void) => (

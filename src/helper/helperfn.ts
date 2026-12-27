@@ -1,5 +1,7 @@
 import type { Habit, HabitHistory, HabitOptions, HabitType, HexCalculator, HexValues, ListHabits } from "@/types";
 
+const three_hours = 3600000 * 3
+
 export function localISODate(date = new Date()) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");

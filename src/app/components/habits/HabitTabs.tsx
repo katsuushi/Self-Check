@@ -15,7 +15,7 @@ export default function HabitTabs(prop: HabitTabs) {
     }
 
     return (
-    <View className="h-10 flex-row justify-evenly gap-2">
+    <View className="h-10 flex-row justify-evenly gap-2 mb-2">
 
         {
             TABS.map((value) => (
