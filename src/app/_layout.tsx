@@ -3,7 +3,6 @@ import { LogBox } from 'react-native';
 import { Text, View } from "react-native"
 import { useCallback, useEffect, useRef } from "react"
 import "../../global.css"
-import Logo from "./components/Logo"
 import FirstTimePopup from "./components/FirstTimePopup"
 import UnexpectedError from "./components/UnexpectedError"
 
@@ -56,7 +55,6 @@ export default function RootLayout() {
 
     return (
         <View style={{ flex: 1, backgroundColor: "#000000", }}>
-            <Logo />
             <Stack
                 screenOptions={{
                     headerShown: false,

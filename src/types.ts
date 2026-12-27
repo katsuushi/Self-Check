@@ -129,6 +129,7 @@ export type UnexpectedErrorProps = {
 
 export type AddHabitProps = {
     updateUI: () => void;
+    toggleCreateHabit: () => void;
 };
 
 // Habit list / cards

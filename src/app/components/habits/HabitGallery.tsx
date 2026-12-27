@@ -113,11 +113,10 @@ export default function HabitGallery(props: HabitDisplayProps) {
             <GestureHandlerRootView style={{ flex: 1 }}>
                 <Animated.ScrollView
                     ref={scrollRef}
-                    contentContainerStyle={{ padding: 8, paddingTop: 12, paddingBottom: 160 }}
+                    contentContainerStyle={{ padding: 8, paddingTop: 12, paddingBottom: 180 }}
                 >
                     {!loadingHabits && (
                         <View>
-                            {/* never display:none, so the grid keeps its measurements */}
                             <View
                                 collapsable={false}
                                 style={showAll ? undefined : rowStyles.offscreen}
@@ -154,6 +153,9 @@ export default function HabitGallery(props: HabitDisplayProps) {
                     )}
                 </Animated.ScrollView>
             </GestureHandlerRootView >
+
+
+
             {SpawnExceptionMessage !== null && (
                 <UnexpectedError
                     description={SpawnExceptionMessage}
