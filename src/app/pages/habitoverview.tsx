@@ -29,6 +29,7 @@ import ClockIcon from "@/assets/svg/clock.svg";
 import FireIcon from "@/assets/svg/fire.svg";
 import LeftArrowIcon from "@/assets/svg/left-arrow.svg";
 import MedalIcon from "@/assets/svg/medal.svg";
+import HabitTopbar from "../components/HabitTopbar";
 
 const parseOverviewStatVisibility = (value?: string): OverviewStatVisibility => {
     if (!value) return DEFAULT_OVERVIEW_STAT_VISIBILITY;
@@ -198,6 +199,7 @@ export default function HabitOverview() {
     }, [currentDate])
 
     return (<>
+        <HabitTopbar />
         <View className="flex-1 bg-[#000]">
 
             <View className="w-full h-14 flex-row items-center justify-between px-4 bg-black">
