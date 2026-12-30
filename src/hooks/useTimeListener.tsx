@@ -1,11 +1,11 @@
-import { localISODate } from "@/helper/helperfn"
+import { localISODate, secondaryTimeISODate } from "@/helper/helperfn"
 import { useCurrentDate } from "@/stores/currentDate"
 import { useEffect, useRef } from "react"
 import { AppState } from "react-native"
 
 export const useTimeListener = (ready: boolean, callback: () => void | Promise<void>) => {
     const callbackRef = useRef(callback);
-    const lastTime = useRef(localISODate())
+    const lastTime = useRef(secondaryTimeISODate())
     const updateDate = useCurrentDate.getState().updateDate;
 
     useEffect(() => {
@@ -14,12 +14,14 @@ export const useTimeListener = (ready: boolean, callback: () => void | Promise<v
 
     useEffect(() => {
         if (!ready) return;
-        lastTime.current = localISODate()
+        lastTime.current = secondaryTimeISODate()
 
         const check = async () => {
-            const today = localISODate();
-            if (today === lastTime.current) return;
-            lastTime.current = today;
+            const now = new Date()
+            const today = localISODate(now)
+            const logicalToday = secondaryTimeISODate(now)
+            if (logicalToday === lastTime.current) return;
+            lastTime.current = logicalToday;
             try {
                 await callbackRef.current();
             } finally {

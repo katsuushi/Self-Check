@@ -42,17 +42,28 @@ export const applyHistoryValue = (
     return history;
 }
 
+const DAY_ROLLOVER_MS = 10_800_000;
+
+const localTimeOfDayMs = (date: Date) =>
+    date.getHours() * 3_600_000 +
+    date.getMinutes() * 60_000 +
+    date.getSeconds() * 1_000 +
+    date.getMilliseconds();
+
+export const secondaryTimeISODate = (date = new Date()) => {
+    const day = new Date(date);
+    if (localTimeOfDayMs(date) <= DAY_ROLLOVER_MS) day.setDate(day.getDate() - 1);
+    return localISODate(day);
+};
+
 export const timeDifference = (dayB: Date, dayA: Date = new Date()): number => {
     // day A is a day after day B
     if (Number.isNaN(dayB.getTime())) return NaN;
-    const ms = dayA.getHours() * 3_600_000 +
-        dayA.getMinutes() * 60_000 +
-        dayA.getSeconds() * 1_000 +
-        dayA.getMilliseconds();
-    const localDay = (d: Date) =>
-        Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    const result = Math.round((localDay(dayA) - localDay(dayB)) / 864e5)
-    return ms > 10800000 ? result : result - 1;
+    const toUtcDay = (isoDate: string) => {
+        const [year, month, day] = isoDate.split("-").map(Number);
+        return Date.UTC(year, month - 1, day);
+    };
+    return Math.round((toUtcDay(secondaryTimeISODate(dayA)) - toUtcDay(localISODate(dayB))) / 864e5);
 };
 
 export const calculateTotalUnits = (frequencyType: HabitType, history: HabitHistory) => {
