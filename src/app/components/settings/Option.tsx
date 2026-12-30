@@ -26,7 +26,7 @@ export default function Option(prop: SettingsOption) {
                     {prop.description}
                 </Text>
             </View>
-            <View className="h-8 w-8 items-center justify-center rounded-md border-2 border-white">
+            <View className="h-8 w-8 mr-6 items-center justify-center rounded-md border-2 border-white">
                 {prop.value && (
                     <CheckmarkIcon width={18} height={18} color="#FFFFFF" />
                 )}
