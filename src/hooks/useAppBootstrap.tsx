@@ -6,13 +6,14 @@ import { useState, useEffect } from "react"
 import { useCurrentDate } from "@/stores/currentDate";
 import { localISODate } from "@/helper/helperfn";
 import { useTimeListener } from "./useTimeListener";
+import { useSettings } from "@/stores/settingsStore";
 
 export default function useAppBootStrap() {
     const { success, error: migrationError } = useMigrations(db, migrations);
     const [rerollDone, setRerollDone] = useState(false)
     const [storeSet, setStoreSet] = useState(false)
+    const [loadedSettings, setLoadedSettings] = useState(useSettings.persist.hasHydrated())
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
-
 
     const calendarReroll = async (isCancelled: () => boolean) => {
         const res = await dayReroll()
@@ -30,6 +31,12 @@ export default function useAppBootStrap() {
                 setSpawnExceptionMessage(`Failed to reroll habits: ${failedTitles.join(", ")}.`)
             }
         }
+    }
+
+    const checkSettings = () => {
+        const hydration = useSettings.persist.onFinishHydration(() => setLoadedSettings(true))
+        if (useSettings.persist.hasHydrated()) setLoadedSettings(true)
+        return hydration
     }
 
     const setCurrentDateStore = () => {
@@ -52,13 +59,14 @@ export default function useAppBootStrap() {
         let cancelled = false;
 
         setCurrentDateStore();
+        checkSettings()
         void calendarReroll(() => cancelled);
 
         return () => {
             cancelled = true;
         }
 
-    }, [success])
+    }, [success, loadedSettings])
 
 
     return {
@@ -67,5 +75,4 @@ export default function useAppBootStrap() {
         rerollError: SpawnExceptionMessage,
         dismissRerollError: () => setSpawnExceptionMessage(null),
     }
-
 }

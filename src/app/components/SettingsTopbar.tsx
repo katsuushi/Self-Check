@@ -6,14 +6,13 @@ export default function SettingsTopbar() {
     const router = useRouter();
 
     const onReturn = () => {
-        console.log("ohhhhhhhh")
         router.canGoBack() ? router.back() : router.replace("/pages/habits")
     }
 
     return (
         <View className="bg-black mt-11 h-[8vh] flex flex-row align-center">
             <Pressable
-                onClick={onReturn}
+                onPress={onReturn}
                 className="ml-2 mt-auto mb-auto rounded-[4px] w-11 h-11 flex justify-center items-center active:bg-[#202020]"
             >
                 <LeftArrow width={16} height={16} color="white" className="border border-white" />

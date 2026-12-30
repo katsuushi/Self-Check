@@ -12,6 +12,7 @@ import Sortable from "react-native-sortables"
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useStartupStore } from "@/stores/startup";
 import HabitTabs, { TABS } from "./HabitTabs";
+import { useSettings } from "@/stores/settingsStore";
 
 const HabitRow = memo(function HabitRow({ item, updateUI }: { item: ListHabits, updateUI: () => void }) {
     return (
@@ -44,7 +45,7 @@ const rowStyles = StyleSheet.create({
 
 export default function HabitGallery(props: HabitDisplayProps) {
     const [habits, setHabits] = useState<ListHabits[]>([])
-    const [activeTab, setActiveTab] = useState("All")
+    const [activeTab, setActiveTab] = useState(useSettings().defaultToNotCompleted ? "Not completed" : "All")
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null)
     const [loadingHabits, setLoadingHabits] = useState<Boolean>(true);
     const isFirstRender = useRef(true)
