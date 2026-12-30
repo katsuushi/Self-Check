@@ -1,7 +1,5 @@
 import type { Habit, HabitHistory, HabitOptions, HabitType, HexCalculator, HexValues, ListHabits } from "@/types";
 
-const three_hours = 3600000 * 3
-
 export function localISODate(date = new Date()) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -47,9 +45,14 @@ export const applyHistoryValue = (
 export const timeDifference = (dayB: Date, dayA: Date = new Date()): number => {
     // day A is a day after day B
     if (Number.isNaN(dayB.getTime())) return NaN;
+    const ms = dayA.getHours() * 3_600_000 +
+        dayA.getMinutes() * 60_000 +
+        dayA.getSeconds() * 1_000 +
+        dayA.getMilliseconds();
     const localDay = (d: Date) =>
         Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    return Math.round((localDay(dayA) - localDay(dayB)) / 864e5);
+    const result = Math.round((localDay(dayA) - localDay(dayB)) / 864e5)
+    return ms > 10800000 ? result : result - 1;
 };
 
 export const calculateTotalUnits = (frequencyType: HabitType, history: HabitHistory) => {

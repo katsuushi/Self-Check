@@ -8,7 +8,6 @@ import Option from "../components/settings/Option";
 export default function Settings() {
 
     const [SpawnExceptionMessage, setSpawnExceptionMessage] = useState<string | null>(null);
-    const [defaultToNotCompleted, setDefaultToNotCompleted] = useState(false);
     const settings = useSettings();
 
     const onDefaultToNotCompleted = () => {
