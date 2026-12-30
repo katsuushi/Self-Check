@@ -34,7 +34,15 @@
           "imageWidth": 79
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+        [
+            "expo-build-properties",
+            {
+                "android": {
+                    "buildArchs": ["arm-v8a"]
+                }
+            }
+        ]
     ],
     "experiments": {
       "typedRoutes": true,
