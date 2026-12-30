@@ -16,7 +16,7 @@ export default function UnexpectedError({ description, onClose }: UnexpectedErro
                         </Text>
                         <Pressable
                             onPress={onClose}
-                            className="h-8 w-8 items-center justify-center rounded-md active:bg-white/20"
+                            className="h-8 w-8 items-center justify-center rounded-[4px] active:bg-white/20"
                             accessibilityRole="button"
                             accessibilityLabel="Dismiss error"
                         >

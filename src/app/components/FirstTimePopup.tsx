@@ -18,7 +18,7 @@ export default function FirstTimePopup({ onClose }: FirstTimePopupProps) {
                         onPress={onClose}
                         accessibilityRole="button"
                         accessibilityLabel="Dismiss early build notice"
-                        className="mt-4 w-full items-center justify-center rounded-lg bg-white/10 py-3 active:bg-white/20"
+                        className="mt-4 w-full items-center justify-center rounded-[4px] bg-white/10 py-3 active:bg-white/20"
                     >
                         <Text className="text-base font-semibold text-white">OK</Text>
                     </Pressable>

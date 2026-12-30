@@ -22,7 +22,7 @@ export default function HabitTabs(prop: HabitTabs) {
                 <Pressable
                     onPress={() => onSwitchTab(value)}
                     key={value}
-                    className={`w-[30%] flex items-center justify-center rounded-lg ${prop.activeTab === value ? "bg-white" : "bg-[#000]"}`}
+                    className={`w-[30%] flex items-center justify-center rounded-[4px] ${prop.activeTab === value ? "bg-white" : "bg-[#000]"}`}
                     accessibilityRole="button"
                 >
                     <Text className={`text-center text-xs font-bold ${prop.activeTab === value ? "text-black" : "text-white"}`}>

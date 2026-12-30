@@ -51,7 +51,7 @@ export default function OverviewStatVisibilityMenu({
         <Pressable
             key={label}
             onPress={onPress}
-            className="flex-row bg-[#000] items-center gap-4 rounded-lg px-3 py-2 active:bg-white/10"
+            className="flex-row bg-[#000] items-center gap-4 rounded-[4px] px-3 py-2 active:bg-white/10"
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={label}
@@ -91,7 +91,7 @@ export default function OverviewStatVisibilityMenu({
                                 <Pressable
                                     key={tab.key}
                                     onPress={() => setActiveTab(tab.key)}
-                                    className={`flex-1 items-center rounded-lg px-3 py-2 active:bg-white/10 ${isActive ? "bg-white" : "bg-[#000]"}`}
+                                    className={`flex-1 items-center rounded-[4px] px-3 py-2 active:bg-white/10 ${isActive ? "bg-white" : "bg-[#000]"}`}
                                     accessibilityRole="button"
                                     accessibilityState={{ selected: isActive }}
                                     accessibilityLabel={`${tab.label} tab`}
@@ -136,7 +136,7 @@ export default function OverviewStatVisibilityMenu({
                                 overviewStatVisibility: selectedOverviewVisibility,
                                 primaryStats: selectedPrimaryStats,
                             })}
-                            className="h-12 w-12 items-center justify-center rounded-xl bg-cyan-400 active:bg-cyan-500"
+                            className="h-12 w-12 items-center justify-center rounded-[4px] bg-cyan-400 active:bg-cyan-500"
                             accessibilityRole="button"
                             accessibilityLabel="Save visibility options"
                         >

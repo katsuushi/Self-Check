@@ -77,7 +77,7 @@ export default function DayMarkMenu({
                         <View className="flex-row items-center gap-2">
                             <Pressable
                                 onPress={() => submit(2)}
-                                className="h-11 w-11 items-center justify-center rounded-md active:bg-white/20"
+                                className="h-11 w-11 items-center justify-center rounded-[4px] active:bg-white/20"
                                 accessibilityRole="button"
                                 accessibilityLabel="Skip day"
                             >
@@ -86,7 +86,7 @@ export default function DayMarkMenu({
 
                             <Pressable
                                 onPress={() => submit(0)}
-                                className="h-11 w-11 items-center justify-center rounded-md active:bg-white/20"
+                                className="h-11 w-11 items-center justify-center rounded-[4px] active:bg-white/20"
                                 accessibilityRole="button"
                                 accessibilityLabel="Mark not completed"
                             >
@@ -97,7 +97,7 @@ export default function DayMarkMenu({
                         <Pressable
                             onPress={() => submit(1)}
                             disabled={isMeasurable && !isMeasureValueValid}
-                            className={`ml-4 h-11 w-11 items-center justify-center rounded-md ${!isMeasurable || isMeasureValueValid ? "active:bg-white/20" : ""}`}
+                            className={`ml-4 h-11 w-11 items-center justify-center rounded-[4px] ${!isMeasurable || isMeasureValueValid ? "active:bg-white/20" : ""}`}
                             accessibilityRole="button"
                             accessibilityLabel="Mark completed"
                         >

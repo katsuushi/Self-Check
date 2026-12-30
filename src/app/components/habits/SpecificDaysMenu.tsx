@@ -49,7 +49,7 @@ export default function SpecificDaysMenu({
                                 <Pressable
                                     key={day.value}
                                     onPress={() => toggleDay(day.value)}
-                                    className={`flex-row bg-[#151515] items-center gap-4 rounded-lg px-3 py-2 active:bg-white/10 ${isSelected ? "bg-white/10" : ""
+                                    className={`flex-row bg-[#151515] items-center gap-4 rounded-[4px] px-3 py-2 active:bg-white/10 ${isSelected ? "bg-white/10" : ""
                                         }`}
                                     accessibilityRole="button"
                                     accessibilityState={{ selected: isSelected }}
@@ -68,7 +68,7 @@ export default function SpecificDaysMenu({
                         <Pressable
                             disabled={!canSave}
                             onPress={save}
-                            className={`h-12 w-12 items-center justify-center rounded-xl ${canSave ? "bg-cyan-400 active:bg-cyan-500" : "bg-white/10"
+                            className={`h-12 w-12 items-center justify-center rounded-[4px] ${canSave ? "bg-cyan-400 active:bg-cyan-500" : "bg-white/10"
                                 }`}
                             accessibilityRole="button"
                             accessibilityLabel="Save selected days"

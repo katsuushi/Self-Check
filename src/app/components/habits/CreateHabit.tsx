@@ -72,7 +72,7 @@ export default function CreateHabit({
                     <Pressable
                         disabled={!canSave}
                         onPress={save}
-                        className="h-10 w-10 flex justify-center align-center rounded-md active:bg-white/20"
+                        className="h-10 w-10 flex justify-center align-center rounded-[4px] active:bg-white/20"
                     >
                         <Text
                             className={
@@ -175,7 +175,7 @@ export default function CreateHabit({
                             </Text>
                             <Pressable
                                 onPress={() => setDaysMenuOpen(true)}
-                                className="h-14 items-center justify-center rounded-xl bg-[#000] active:bg-white/10"
+                                className="h-14 items-center justify-center rounded-[4px] bg-[#000] active:bg-white/10"
                                 accessibilityRole="button"
                                 accessibilityLabel="Choose specific days"
                             >

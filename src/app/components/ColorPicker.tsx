@@ -80,7 +80,7 @@ export default function ColorPicker({
             <Pressable
                 onPress={openMenu}
                 style={{ backgroundColor: value }}
-                className="h-12 rounded-xl border border-white/20 active:opacity-80"
+                className="h-12 rounded-[4px] border border-white/20 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel={`Choose ${label.toLowerCase()}`}
                 accessibilityHint="Opens the color picker"
@@ -133,8 +133,8 @@ export default function ColorPicker({
                                                 style={{ backgroundColor: preset }}
                                                 className={
                                                     selected
-                                                        ? "h-7 w-7 rounded-md border-2 border-white"
-                                                        : "h-7 w-7 rounded-md border-2 border-transparent active:opacity-70"
+                                                        ? "h-7 w-7 rounded-[4px] border-2 border-white"
+                                                        : "h-7 w-7 rounded-[4px] border-2 border-transparent active:opacity-70"
                                                 }
                                                 accessibilityRole="button"
                                                 accessibilityLabel={`Use color ${preset}`}
@@ -171,7 +171,7 @@ export default function ColorPicker({
 
                             <Pressable
                                 onPress={closeMenu}
-                                className="mt-4 self-end rounded-xl bg-cyan-400 px-5 py-2 active:bg-cyan-500"
+                                className="mt-4 self-end rounded-[4px] bg-cyan-400 px-5 py-2 active:bg-cyan-500"
                                 accessibilityRole="button"
                             >
                                 <Text className="font-bold text-white">Done</Text>

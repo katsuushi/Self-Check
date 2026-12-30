@@ -135,7 +135,7 @@ function HabitBody({
                         style={
                             completed ? isTooDark ? { "backgroundColor": "#303030" } : { backgroundColor: color } : needsLogging ? undefined : { "backgroundColor": "#101010" }
                         }
-                        className={`w-10 h-10 rounded-lg flex items-center justify-center
+                        className={`w-10 h-10 rounded-[4px] flex items-center justify-center
                             `}
                         accessibilityLabel={
                             habitOptions.type === "measurable"
@@ -148,14 +148,14 @@ function HabitBody({
                         <CheckmarkIcon width={16} height={16} color={`${isTooLight && completed ? "#000000" : needsLogging || completed ? "#FFFFFF" : "#5C5C5C"}`} />
                     </Pressable>
 
-                    <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
+                    <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-[4px] h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
                         {displayCalendar
                             ? <ArrowUpIcon width={12} height={12} color="#FFFFFF" />
                             : <ArrowDownIcon width={12} height={12} color="#FFFFFF" />
                         }
                     </Pressable>
 
-                    <Pressable onPress={onOverview} className="w-10 rounded-lg h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
+                    <Pressable onPress={onOverview} className="w-10 rounded-[4px] h-10 items-center justify-center active:bg-white/10" accessibilityLabel="Edit habit">
                         <DotsIcon width={16} height={16} color="#FEFEFE" />
                     </Pressable>
                 </View>

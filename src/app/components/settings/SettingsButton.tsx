@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import GearIcon from "@/assets/svg/gear.svg"
 import { useRouter } from "expo-router";
 

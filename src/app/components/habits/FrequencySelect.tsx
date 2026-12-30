@@ -24,7 +24,7 @@ export default function FrequencySelect({
             </Text>
             <Pressable
                 onPress={() => setMenuOpen(true)}
-                className="h-14 flex-row items-center justify-between rounded-xl bg-[#000] px-4 active:opacity-80"
+                className="h-14 flex-row items-center justify-between rounded-[4px] bg-[#000] px-4 active:opacity-80"
                 accessibilityRole="button"
                 accessibilityLabel={`${label}: ${selectedLabel}`}
                 accessibilityHint="Opens frequency options"
@@ -59,7 +59,7 @@ export default function FrequencySelect({
                                         <Pressable
                                             key={option.value}
                                             onPress={() => selectFrequency(option.value)}
-                                            className={`rounded-xl px-4 py-3 active:bg-white/10 ${selected ? "bg-white/10" : ""
+                                            className={`rounded-[4px] px-4 py-3 active:bg-white/10 ${selected ? "bg-white/10" : ""
                                                 }`}
                                             accessibilityRole="button"
                                             accessibilityLabel={`${option.label}. ${option.description}`}
