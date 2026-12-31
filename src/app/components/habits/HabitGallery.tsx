@@ -13,6 +13,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useStartupStore } from "@/stores/startup";
 import HabitTabs, { TABS } from "./HabitTabs";
 import { useSettings } from "@/stores/settingsStore";
+import { localISODate } from "@/helper/helperfn";
 
 const HabitRow = memo(function HabitRow({ item, updateUI }: { item: ListHabits, updateUI: () => void }) {
     return (
@@ -58,7 +59,10 @@ export default function HabitGallery(props: HabitDisplayProps) {
 
     const renderRows = (completed: boolean) =>
         habits
-            .filter(h => Boolean(h.completed) === completed)
+            .filter(h => {
+                return Boolean(h.completed) === completed &&
+                    h.needsLogging === true
+            })
             .map(item => <HabitRow key={item.id} item={item} updateUI={props.updateUI} />)
 
     const getHabits = useCallback(async () => {
@@ -67,6 +71,7 @@ export default function HabitGallery(props: HabitDisplayProps) {
         const rank = (id: number) => { const i = order.indexOf(id); return i === -1 ? Infinity : i }
         if (res.success) {
             res.data.sort((a, b) => rank(a.id) - rank(b.id))
+            console.log(res.data)
             setHabits(res.data)
             setLoadingHabits(false)
         }
