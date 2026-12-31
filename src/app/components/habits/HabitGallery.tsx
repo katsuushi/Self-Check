@@ -60,8 +60,12 @@ export default function HabitGallery(props: HabitDisplayProps) {
     const renderRows = (completed: boolean) =>
         habits
             .filter(h => {
-                return Boolean(h.completed) === completed &&
-                    h.needsLogging === true
+                if (completed)
+                    return Boolean(h.completed) === completed ||
+                        !h.needsLogging
+                else
+                    return Boolean(h.completed) === completed &&
+                        h.needsLogging
             })
             .map(item => <HabitRow key={item.id} item={item} updateUI={props.updateUI} />)
 

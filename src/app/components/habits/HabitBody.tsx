@@ -4,7 +4,7 @@ import { useState, useCallback, memo } from "react"
 import DayMarkMenu from "./DayMarkMenu";
 import UnexpectedError from "../UnexpectedError";
 import { editDay } from "@/services/editDay";
-import { calculateTotalUnits, hexCalculator, isValidISODate, localISODate } from "@/helper/helperfn";
+import { calculateTotalUnits, hexCalculator, isValidISODate, localISODate, secondaryTimeISODate } from "@/helper/helperfn";
 import { DEFAULT_OVERVIEW_STAT_VISIBILITY } from "@/helper/habitOptions";
 import type { DayStatus, HabitBodyProps, PrimaryStat } from "@/types";
 import { useHabitDataStore } from "@/stores/habitData";
@@ -46,6 +46,7 @@ function HabitBody({
     const isoCreatedAt = createdAt.toISOString()
     const isTooLight = hexCalculator(color.slice(1, 7)) === "too_light" ? true : false
     const isTooDark = hexCalculator(color.slice(1, 7)) === "too_dark" ? true : false
+    const secondaryDate = secondaryTimeISODate()
 
     const openMeasurableMark = () => {
         setMarkMenuOpen(true);
@@ -145,7 +146,7 @@ function HabitBody({
                                     : "Mark complete"
                         }
                     >
-                        <CheckmarkIcon width={16} height={16} color={`${isTooLight && completed ? "#000000" : needsLogging || completed ? "#FFFFFF" : "#5C5C5C"}`} />
+                        <CheckmarkIcon width={16} height={16} color={`${isTooLight && completed ? "#000000" : habitHistory[secondaryDate] === false || !needsLogging ? "#5C5C5C" : "#FFFFFF"}`} />
                     </Pressable>
 
                     <Pressable onPress={() => setDisplayCalendar(!displayCalendar)} className="w-10 rounded-[4px] h-10 items-center justify-center active:bg-white/10" accessibilityLabel={displayCalendar ? "Arrow pointing up" : "Arrow pointing down"}>
