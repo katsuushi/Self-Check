@@ -7,7 +7,6 @@ export default function SettingsButton() {
     const router = useRouter()
 
     const onRedirect = () => {
-        console.log("REDIRECT!!!!!!!!!!")
         router.push({
             pathname: "/pages/settings"
         })

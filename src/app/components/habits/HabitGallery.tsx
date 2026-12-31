@@ -75,7 +75,6 @@ export default function HabitGallery(props: HabitDisplayProps) {
         const rank = (id: number) => { const i = order.indexOf(id); return i === -1 ? Infinity : i }
         if (res.success) {
             res.data.sort((a, b) => rank(a.id) - rank(b.id))
-            console.log(res.data)
             setHabits(res.data)
             setLoadingHabits(false)
         }
